@@ -12,12 +12,13 @@ func check(ok:bool,label:String):
 func settle():
  for i in range(6):await process_frame
 func click(position:Vector2):
- var motion:=InputEventMouseMotion.new();motion.position=position;root.push_input(motion,true)
- # A real window needs the hover to land before the press (native runs).
- for i in range(3):await process_frame
+ # Keep a stationary viewport gesture together so real cursor motion cannot retarget the release.
+ var motion:=InputEventMouseMotion.new();motion.position=position;motion.global_position=position;root.push_input(motion,true)
  for pressed in [true,false]:
-  var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.position=position;event.pressed=pressed;root.push_input(event,true)
-  await process_frame
+  var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.position=position;event.global_position=position;event.pressed=pressed
+  event.button_mask=MOUSE_BUTTON_MASK_LEFT if pressed else 0
+  root.push_input(event,true)
+ await process_frame
 func key(code:Key):
  var event:=InputEventKey.new();event.keycode=code;event.pressed=true;root.push_input(event,true);await settle()
 func metre()->float:return game.tile.x/4*sqrt(1.5)
