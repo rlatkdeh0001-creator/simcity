@@ -10,12 +10,19 @@ func click(point: Vector2):
  for down in [true,false]:
   var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down;e.position=point;root.push_input(e,true);await process_frame
 func click_lane_card(card:Button,strip:ScrollContainer)->bool:
+ if not card.is_visible_in_tree():
+  var index:=2 if bool(card.get_meta("center_tool")) else int(card.get_meta("travel_dir"))
+  var tabs:=root.find_child("RoadKindTabs",true,false)
+  var tab:Button=tabs.get_child(index)
+  if not await click_control(tab):return false
  strip.ensure_control_visible(card)
  await process_frame;await process_frame
- var point:=card.get_global_rect().get_center()
+ return await click_control(card,strip)
+func click_control(target:Control,strip:ScrollContainer=null)->bool:
+ var point:=target.get_global_rect().get_center()
  var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point;root.push_input(motion,true)
  var hover:=root.gui_get_hovered_control()
- if not strip.get_global_rect().has_point(point) or not (hover==card or (hover!=null and card.is_ancestor_of(hover))):return false
+ if (strip!=null and not strip.get_global_rect().has_point(point)) or not (hover==target or (hover!=null and target.is_ancestor_of(hover))):return false
  for down in [true,false]:
   var e:=InputEventMouseButton.new();e.position=point;e.global_position=point;e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down;e.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
   root.push_input(e,true)

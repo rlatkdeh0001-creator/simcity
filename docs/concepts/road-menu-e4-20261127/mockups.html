@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도로 메뉴 E4 시안 (2026-11-27)</title>
+<link rel="stylesheet" href="mock/fonts.css">
+<script src="mock/layout.js"></script>
+<style>
+:root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:"GameUI","GameKR","Malgun Gothic",sans-serif;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background-size:1920px 1080px}
+#ui{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.abs{position:absolute}
+#drawer{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.ttl{position:absolute;font-size:20px;line-height:24px}
+.strip{position:absolute;overflow:hidden}
+.row{position:absolute;left:0;display:flex;gap:8px;align-items:flex-start}
+.card{position:relative;flex:none;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.card.on{border:3px solid var(--acc)}
+.card img{position:absolute;left:0;top:0;width:100%;object-fit:cover}
+.card .ph{position:absolute;left:6px;top:6px;right:6px;background:var(--line);border:2px dashed var(--ink);border-radius:4px}
+.band{position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--bg);font-size:18px;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden}
+.div{flex:none;width:2px;background:var(--line)}
+.track{position:absolute;height:14px;background:var(--line);border-radius:6px}
+.grab{position:absolute;top:0;height:14px;background:var(--acc);border-radius:6px}
+.hb{position:absolute;height:40px;border-radius:4px;background:var(--bg);border:1px solid var(--line);font-size:20px;line-height:38px;text-align:center;color:var(--ink)}
+.hb.on{background:var(--acc);color:var(--bg);border:0;border-bottom:3px solid var(--ink);line-height:37px}
+.hb.off{color:var(--line)}
+.hb svg{position:absolute;left:50%;top:50%;margin:-7px 0 0 -7px}
+.val{position:absolute;height:40px;font-size:22px;line-height:40px;text-align:center}
+.grid{position:absolute;background:var(--line);border-radius:6px}
+.grid svg,.coll svg{position:absolute;left:50%;top:50%}
+.coll{position:absolute;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.tab{position:absolute;height:44px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--bg);font-size:20px;line-height:43px;text-align:center}
+.tab.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tag{position:absolute;padding:4px 12px;border:1px dashed var(--ink);border-radius:6px;background:var(--bg);font-size:18px;line-height:24px;white-space:nowrap}
+.tag b{color:var(--acc);margin-right:10px}
+#selfcheck{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui"></div>
+<pre id="selfcheck"></pre>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var v=(q.get('v')||'A').toUpperCase();if('ABC'.indexOf(v)<0)v='A';
+var sc=q.get('s')==='2'?'2':'1';
+var Lo=window.LAYOUT,V=Lo.v[v],C=Lo.cards;
+var VN={A:'A 한 줄 스크롤',B:'B 종류 탭',C:'C 두 줄 격자'};
+var SCN={'1':'장면 1 · 4차선','2':'장면 2 · 중앙 6차선 +10 m'};
+var selId=sc==='1'?'local-4':'center-6';
+var kindTab=sc==='1'?'two':'mid';
+var DX=Lo.drawer[0],DW=Lo.drawer[1]-Lo.drawer[0];
+function card(c,h){var id=c[0],on=id===selId;
+  var inner=id.indexOf('center')===0?'<div class="ph" style="height:'+(h-24-12)+'px"></div>':'<img src="mock/'+id+'.png" style="height:'+(h-24)+'px" alt="">';
+  return '<div class="card'+(on?' on':'')+'" data-id="'+id+'" style="width:'+c[2]+'px;height:'+h+'px">'+inner+'<div class="band"><span class="nm">'+c[1]+'</span></div></div>'}
+function cardsHtml(list,h){return list.map(function(c){return card(c,h)}).join('')}
+function dv(h){return '<div class="div" style="height:'+h+'px"></div>'}
+function glyph(plus,off){return '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7H13'+(plus?'M7 1V13':'')+'" fill="none" stroke="'+(off?'#38515e':'#edf4f5')+'" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+// height controls: road_height_controls.gd (276x84). Buttons drawn 40 px tall (code: 38 / 36).
+function heights(x,y){var h=sc==='2'?10:0,s='';
+  [['지하',-10],['지상',0],['고가',10]].forEach(function(m,i){var on=m[1]===h;
+    s+='<div class="hb'+(on?' on':'')+'" id="hm'+i+'" style="left:'+(x+i*92)+'px;top:'+y+'px;width:88px">'+m[0]+'</div>'});
+  var txt=h===0?'0 m':'+10 m',y2=y+44;
+  var hideAdj=(v==='B'&&sc==='2');           // B: centre tool hides -/+
+  if(hideAdj)s+='<div class="val" id="hval" style="left:'+x+'px;top:'+y2+'px;width:276px">'+txt+'</div>';
+  else{var dim=true; // scene 1: 0 m -> disabled (code); scene 2 A/C: centre tool -> disabled (D14)
+    s+='<div class="hb off" id="hminus" style="left:'+x+'px;top:'+y2+'px;width:52px">'+glyph(false,dim)+'</div>';
+    s+='<div class="val" id="hval" style="left:'+(x+56)+'px;top:'+y2+'px;width:164px">'+txt+'</div>';
+    s+='<div class="hb off" id="hplus" style="left:'+(x+224)+'px;top:'+y2+'px;width:52px">'+glyph(true,dim)+'</div>'}
+  return s}
+var GRID_SVG='<svg width="28" height="28" viewBox="0 0 28 28" style="margin:-14px 0 0 -14px"><path d="M3 3H25V25H3ZM10.3 3V25M17.6 3V25M3 10.3H25M3 17.6H25" fill="none" stroke="#edf4f5" stroke-width="2"/></svg>';
+var COLL_SVG='<svg width="16" height="10" viewBox="0 0 16 10" style="margin:-5px 0 0 -8px"><path d="M2 2L8 8L14 2" fill="none" stroke="#edf4f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var dtop=V.top,H=V.h,h='';
+h+='<img class="abs" id="linebox" src="mock/linebox.png" style="left:14px;top:'+(V.line_top-2)+'px" alt="">';
+if(V.tabs){var T=V.tabs,keys=['two','one','mid'];
+  T.names.forEach(function(n,i){h+='<div class="tab'+(keys[i]===kindTab?' on':'')+'" id="tab'+i+'" style="left:'+(T.x+i*(T.w+T.sep))+'px;top:'+T.y+'px;width:'+T.w+'px">'+n+'</div>'})}
+h+='<div id="drawer" style="left:'+DX+'px;top:'+dtop+'px;width:'+DW+'px;height:'+H+'px"></div>';
+h+='<div class="ttl" id="ttl" style="left:32px;top:'+(dtop+10)+'px">도로</div>';
+var sx=Lo.strip_x,sw=Lo.strip_w,cy=dtop+9;
+if(v==='A'){var scroll=sc==='2'?V.overflow:0;
+  h+='<div class="strip" id="strip" style="left:'+sx+'px;top:'+cy+'px;width:'+sw+'px;height:'+V.card_h+'px"><div class="row" style="left:'+(-scroll)+'px">'+
+    cardsHtml(C.two,84)+dv(84)+cardsHtml(C.one,84)+dv(84)+cardsHtml(C.mid,84)+'</div></div>';
+  h+='<div class="track" id="track" style="left:'+sx+'px;top:'+(cy+87)+'px;width:'+sw+'px"><div class="grab" style="left:'+Math.round(scroll*sw/V.content)+'px;width:'+V.grabber+'px"></div></div>'}
+else if(v==='B'){
+  h+='<div class="strip" id="strip" style="left:'+sx+'px;top:'+cy+'px;width:'+sw+'px;height:84px">';
+  ['two','one','mid'].forEach(function(k){h+='<div class="row" data-kind="'+k+'" style="top:0;display:'+(k===kindTab?'flex':'none')+'">'+cardsHtml(C[k],84)+'</div>'});
+  h+='</div>'}
+else{var ch=V.card_h;
+  h+='<div class="strip" id="strip" style="left:'+sx+'px;top:'+cy+'px;width:'+sw+'px;height:'+(2*ch+V.row_gap)+'px">'+
+    '<div class="row" style="top:0">'+cardsHtml(C.two,ch)+'</div>'+
+    '<div class="row" style="top:'+(ch+V.row_gap)+'px">'+cardsHtml(C.one,ch)+dv(ch)+cardsHtml(C.mid,ch)+'</div></div>'}
+var hy=dtop+Math.round((H-84)/2);if(v!=='C')hy=dtop+9;
+h+=heights(Lo.heights_x,hy);
+h+='<div class="grid" id="gridbtn" style="left:'+Lo.grid_x+'px;top:'+(dtop+10)+'px;width:'+Lo.grid_w+'px;height:'+(H-20)+'px">'+GRID_SVG+'</div>';
+h+='<div class="coll" id="coll" style="left:'+Lo.coll_x+'px;top:'+(dtop+10)+'px;width:'+Lo.coll_w+'px;height:'+(H-20)+'px">'+COLL_SVG+'</div>';
+h+='<div class="tag" id="vtag" style="right:24px;top:14px"><b>'+VN[v]+'</b>'+SCN[sc]+' · HTML 시안 · 점선 칸 = 썸네일 자리</div>';
+document.getElementById('stage').style.backgroundImage='url(mock/bg-s'+sc+'.png)';
+document.getElementById('ui').innerHTML=h;
+function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
+var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff'].map(hex);
+function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
+function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
+function check(){
+  var issues=[],ov='.card,.band,.hb,.val,.tab,.tag,.ttl,#drawer';
+  document.querySelectorAll('#ui *').forEach(function(el){
+    var cs=getComputedStyle(el),txt=false,cl=(el.getAttribute('class')||el.id||el.tagName);
+    if(cs.display==='none'||el.closest('[style*="display:none"]'))return;
+    el.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())txt=true});
+    if(txt&&parseFloat(cs.fontSize)<18)issues.push('font '+cs.fontSize+' '+el.textContent.trim().slice(0,10));
+    if(txt&&!okc(cs.color))issues.push('color '+cs.color+' '+cl);
+    if(!okc(cs.backgroundColor))issues.push('bg '+cs.backgroundColor+' '+cl);
+    ['Top','Right','Bottom','Left'].forEach(function(s){if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!okc(cs['border'+s+'Color']))issues.push('border '+cs['border'+s+'Color']+' '+cl)});
+    if(el instanceof SVGElement&&el.tagName!=='svg'&&(!okc(cs.fill)||!okc(cs.stroke)))issues.push('svg '+cs.fill+'/'+cs.stroke);
+    if(parseFloat(cs.opacity)<1)issues.push('opacity '+cs.opacity+' '+cl);
+    if(cs.boxShadow!=='none')issues.push('shadow '+cl);
+    if(/rgba\(/.test(cs.backgroundColor+cs.color)&&cs.backgroundColor!=='rgba(0, 0, 0, 0)')issues.push('alpha '+cl);
+    if(el.matches(ov)&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1))issues.push('overflow '+cl+' '+el.scrollWidth+'x'+el.scrollHeight+'>'+el.clientWidth+'x'+el.clientHeight+' '+el.textContent.trim().slice(0,12));
+    if(el.matches('.hb,.tab')&&el.getBoundingClientRect().height<40)issues.push('button<40 '+cl);
+  });
+  var all=document.querySelectorAll('.card');if(all.length!==14)issues.push('cards '+all.length);
+  var strip=document.getElementById('strip'),S=rr(strip),shown=0,full=0,sel=document.querySelector('.card.on');
+  all.forEach(function(c){if(c.offsetParent===null)return;shown++;var r=rr(c);
+    if(r[1]<S[1]||r[3]>S[3])issues.push('card outside strip vertically '+c.dataset.id);
+    if(r[0]>=S[0]&&r[2]<=S[2])full++});
+  if(v==='B'&&shown>7)issues.push('B shows '+shown);
+  if(!sel||rr(sel)[0]<S[0]||rr(sel)[2]>S[2])issues.push('selected card not fully visible');
+  var R={drawer:rr(document.getElementById('drawer')),linebox:rr(document.getElementById('linebox')),bar:[0,Lo.bottom_bar_top,1920,1080],vtag:rr(document.getElementById('vtag'))};
+  document.querySelectorAll('.tab').forEach(function(e,i){R['tab'+i]=rr(e)});
+  var k=Object.keys(R);
+  for(var i=0;i<k.length;i++)for(var j=i+1;j<k.length;j++){var a=R[k[i]],b=R[k[j]];
+    if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3])issues.push('overlap '+k[i]+' '+k[j])}
+  var D=R.drawer,inner={strip:S,heights:[Lo.heights_x,0,Lo.heights_x+276,0],grid:rr(document.getElementById('gridbtn')),coll:rr(document.getElementById('coll'))};
+  document.querySelectorAll('.hb,.val').forEach(function(e){var r=rr(e);if(r[0]<D[0]||r[2]>D[2]||r[1]<D[1]||r[3]>D[3])issues.push('height ctl outside drawer '+e.id)});
+  if(S[2]+8>Lo.heights_x)issues.push('strip hits heights');
+  if(inner.grid[0]<Lo.heights_x+276+8)issues.push('grid hits heights');
+  if(inner.coll[0]<inner.grid[2]+8)issues.push('coll hits grid');
+  if(inner.coll[2]>D[2]-8)issues.push('coll outside drawer');
+  var tr=document.getElementById('track');if(tr){var Tr=rr(tr);if(Tr[3]>D[3]-4)issues.push('track outside drawer')}
+  document.getElementById('selfcheck').textContent='SELFCHECK '+JSON.stringify({v:v,s:sc,issues:issues,shown:shown,full:full,rects:R})+' ENDCHECK';
+}
+document.fonts.ready.then(function(){setTimeout(check,120)});
+})();
+</script>
+</body>
+</html>

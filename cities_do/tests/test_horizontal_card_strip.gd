@@ -33,9 +33,9 @@ func run():
   var motion:=InputEventMouseMotion.new();motion.position=finish;motion.global_position=finish;motion.relative=finish-start;motion.button_mask=MOUSE_BUTTON_MASK_LEFT;root.push_input(motion,true);await settle();await button(finish,MOUSE_BUTTON_LEFT,false);await settle()
   verify(strip.scroll_horizontal>0 and game.map_zoom==zoom and game.city.roads.is_empty(),"real handle drag scrolls cards without world construction or zoom")
   await wheel(Vector2(800,240),MOUSE_BUTTON_WHEEL_UP);verify(game.map_zoom!=zoom,"wheel over map retains existing zoom")
-  game.road_lane_cards[-1].grab_focus();await settle();verify(strip.scroll_horizontal>0,"focus can reveal the rightmost lane card")
-  root.size=Vector2i(1920,1080);await settle();verify(strip.get_global_rect().end.x<=1920 and game.road_grid_button.get_global_rect().end.x<=1920 and bar.visible==(bar.max_value>bar.page),"1920 keeps controls inside viewport and scrolls the full 14-card row only when it overflows")
-  root.size=Vector2i(2560,1440);await settle();verify(not bar.visible,"2560 hides the horizontal bar when all fourteen cards fit")
+  strip.scroll_horizontal=0;await settle();ordinary[-1].grab_focus();await settle();verify(strip.scroll_horizontal>0,"focus reveals the rightmost card of the overflowing tab")
+  root.size=Vector2i(1920,1080);await settle();verify(strip.get_global_rect().end.x<=1920 and game.road_grid_button.get_global_rect().end.x<=1920 and not bar.visible and bar.max_value<=bar.page,"1920 fits the active tab and fixed controls without horizontal scroll")
+  root.size=Vector2i(2560,1440);await settle();verify(not bar.visible,"2560 needs no horizontal bar for the active tab")
   root.size=Vector2i(1280,820);await settle();verify(strip.get_global_rect().end.x<=1280 and game.road_grid_button.get_global_rect().end.x<=1280,"1280 keeps fixed controls and strip inside viewport")
   root.size=Vector2i(960,640);await settle();verify(strip.get_global_rect().end.x<=960 and game.road_grid_button.get_global_rect().end.x<=960 and bar.visible==(bar.max_value>bar.page),"960 keeps controls inside viewport and shows bar only on actual overflow")
   for card in game.road_lane_cards:

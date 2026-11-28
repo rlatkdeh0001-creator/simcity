@@ -98,6 +98,9 @@ func pick_road(name: String) -> bool:
  var card := node_named(name) as Button
  var strip := node_named("RoadCardStrip") as ScrollContainer
  if not check(card != null and strip.get_node("Cards").is_ancestor_of(card), name + " lives in the original strip"): return false
+ if not card.is_visible_in_tree():
+  var family := 2 if name.begins_with("RoadCenter_") else (1 if name.begins_with("RoadOneWay_") else 0)
+  if not await press(node_named("RoadKindTabs").get_child(family) as Button, "road kind for " + name): return false
  var bar := strip.get_h_scroll_bar()
  var visible := strip.get_global_rect()
  if bar.visible: visible.size.y -= bar.size.y
@@ -126,14 +129,14 @@ func check_cards_and_controls() -> void:
  var expected: Array[String] = []
  for lanes in range(2,9): expected.append("%d차선" % lanes)
  for lanes in range(1,5): expected.append("편도 %d차로" % lanes)
- for lanes in [4,6,8]: expected.append("중앙 %d차선" % lanes)
+ for lanes in [4,6,8]: expected.append("중앙분리 %d차선" % lanes)
  if not check(cards.map(func(card): return card.tooltip_text) == expected, "seven ordinary and four one-way cards preserved; exactly three central cards appended"): return
  for lanes: int in [4,6,8]:
   if not await pick_road(center_name(lanes)): return
   var card := node_named(center_name(lanes)) as Button
   var caption: Control = card.get_node_or_null("NameBand/AssetName") as Control
   if caption == null: caption = card
-  var title := "중앙 %d차선" % lanes
+  var title := "중앙분리 %d차선" % lanes
   var available := caption.size.x - (card.get_theme_stylebox("normal").get_minimum_size().x if caption == card else 0.0)
   var font_size := caption.get_theme_font_size("font_size")
   check(caption.get("text") == title and font_size >= 18 and caption.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available + EPS, "central caption is exact and untruncated at >=18px: " + title)
@@ -167,7 +170,7 @@ func check_cards_and_controls() -> void:
  check(height_is(10), "central PgUp is capped at +10m")
  for name in ["HeightMinus", "HeightPlus"]:
   var button := node_named(name) as Button
-  if not check(button != null and button.disabled and button.self_modulate != Color.WHITE, name + " is disabled and dimmed in central mode"): return
+  if not check(button != null and button.disabled and not button.is_visible_in_tree(), name + " is disabled and hidden in central mode"): return
   # A disabled Godot button should ignore real input and forced signals alike.
   await gesture(button.get_global_rect().get_center())
   check(height_is(10), name + " does not act on a real click")

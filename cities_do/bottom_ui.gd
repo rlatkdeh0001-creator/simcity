@@ -8,6 +8,8 @@ var drawer_scroll: ScrollContainer
 var drawer_box: HBoxContainer
 var transport_tabs: HBoxContainer
 var transport_tab := 0
+var road_kind_tabs: HBoxContainer
+var road_card_strip: ScrollContainer
 var route_overlay
 var has_selected_building := false
 const TRANSPORT_ASSETS := [["bus-stop-01","bus-station-01"],["subway-entrance-01"],["train-station-01"]]
@@ -328,6 +330,19 @@ func build_bottom_hud():
   tab.pressed.connect(select_transport_tab.bind(transport_tabs.get_child_count()))
   transport_tabs.add_child(tab)
  transport_tabs.hide()
+ road_kind_tabs=HBoxContainer.new()
+ road_kind_tabs.name="RoadKindTabs"
+ road_kind_tabs.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ road_kind_tabs.add_theme_constant_override("separation",4)
+ root.add_child(road_kind_tabs)
+ road_kind_tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+ for title in ["양방향","편도","중앙분리"]:
+  var tab:=Button.new()
+  tab.text=title;tab.custom_minimum_size=Vector2(112,44);tab.toggle_mode=true
+  tab.add_theme_font_size_override("font_size",18)
+  tab.pressed.connect(show_road_kind.bind(road_kind_tabs.get_child_count()))
+  road_kind_tabs.add_child(tab)
+ road_kind_tabs.hide()
  build_road_modes(root)
  drawer.visibility_changed.connect(sync_utility_visibility)
  budget_window=preload("res://core/budget_window.gd").new()
@@ -362,6 +377,7 @@ func sync_utility_visibility():
  # Keep above-ground facility models; only their tab-gated network drawing changes.
  var tray_open:=drawer.is_visible_in_tree()
  transport_tabs.visible=tray_open and chosen=="transport"
+ road_kind_tabs.visible=tray_open and chosen=="road"
  if not transport_tabs.visible:close_route_overlay()
  if transit_view!=null and not tray_open and mode!="demolish":
   transit_view.underground=false;transit_view.cancel()
@@ -677,7 +693,7 @@ func select_category(key: String):
  close_route_overlay()
  if transit_line_tool!=null:transit_line_tool.cancel()
  if transit_view!=null:transit_view.cancel();transit_view.underground=false
- road_lane_cards.clear();road_grid_button=null
+ road_lane_cards.clear();road_grid_button=null;road_card_strip=null
  drawer_box.add_theme_constant_override("separation",8 if key=="road" else 16)
  drawer_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL if key=="road" else Control.SIZE_FILL
  hide_asset_info()
@@ -766,6 +782,7 @@ func add_drawer_tool(box:HBoxContainer,key:String,choice:Array):
 func add_road_drawer_controls():
  var group:=ButtonGroup.new()
  var palette:=preload("res://core/horizontal_card_strip.gd").new();palette.name="RoadCardStrip";drawer_box.add_child(palette)
+ road_card_strip=palette
  for count in RoadProfile.LOCAL_LANES:add_road_card(palette.content,group,count,0)
  for count in range(1,RoadProfile.ONE_WAY_WIDTHS.size()+1):add_road_card(palette.content,group,count,1)
  for count in [4,6,8]:add_road_card(palette.content,group,count,0,true)
@@ -775,10 +792,31 @@ func add_road_drawer_controls():
  road_grid_button.add_theme_constant_override("icon_max_width",36);road_grid_button.tooltip_text="격자"
  road_grid_button.pressed.connect(toggle_road_grid);drawer_box.add_child(road_grid_button)
  update_road_lane_cards();update_road_grid_button()
+ show_road_kind(active_road_kind() if mode=="road" else 0)
+
+func road_kind(travel_dir:int,center:bool)->int:
+ return 2 if center else (1 if travel_dir!=0 else 0)
+
+func active_road_kind()->int:
+ return road_kind(road_drawer.travel_dir,road_drawer.center_tool)
+
+func show_road_kind(index:int):
+ if road_card_strip==null:return
+ hide_asset_info()
+ var changed:=false
+ for card in road_lane_cards:
+  var visible_now:=road_kind(card.get_meta("travel_dir"),card.get_meta("center_tool"))==index
+  changed=changed or card.visible!=visible_now
+  card.visible=visible_now
+ if changed:road_card_strip.scroll_horizontal=0
+ for tab:Button in road_kind_tabs.get_children():
+  var active:=tab.get_index()==index
+  tab.set_pressed_no_signal(active)
+  style_drawer_tab(tab,active)
 
 func add_road_card(row:HBoxContainer,group:ButtonGroup,count:int,travel_dir:int,center:bool=false):
  var one_way:=travel_dir==1
- var title:=("중앙 %d차선" if center else ("편도 %d차로" if one_way else "%d차선"))%count
+ var title:=("중앙분리 %d차선" if center else ("편도 %d차로" if one_way else "%d차선"))%count
  var id:=("center-%d" if center else ("one-way-%d" if one_way else "local-%d"))%count
  var path:="res://assets/ui/roads/%s.png"%id
  var card:Button=ThumbnailButton.new()
@@ -812,6 +850,18 @@ func add_road_card(row:HBoxContainer,group:ButtonGroup,count:int,travel_dir:int,
  card.toggle_mode=true;card.button_group=group;card.pressed.connect(select_road_lanes.bind(count,travel_dir,center))
  road_lane_cards.append(card)
 
+func style_drawer_tab(tab:Button,active:bool):
+ var accent:=Color("36b7ff")
+ for state in ["normal","pressed","hover"]:
+  var face:=style(accent if active else Color("142b37"),accent if active or state=="hover" else Color("38515e"))
+  face.corner_radius_top_left=12;face.corner_radius_top_right=12
+  face.corner_radius_bottom_left=0;face.corner_radius_bottom_right=0;face.border_width_bottom=0
+  face.content_margin_top=2;face.content_margin_bottom=2
+  tab.add_theme_stylebox_override(state,face)
+ var ink:=Color("142b37") if active else Color("edf4f5")
+ for color_key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
+  tab.add_theme_color_override(color_key,ink)
+
 func finish_drawer(key:String,heading:VBoxContainer):
  for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/registered_30.json")).assets:
   if key=="transport":break
@@ -842,17 +892,7 @@ func finish_drawer(key:String,heading:VBoxContainer):
    transport_content_minimum=transport_content_minimum.max(probe.get_combined_minimum_size())
    probe.free()
   for tab:Button in transport_tabs.get_children():
-   var active:=tab.get_index()==transport_tab
-   var accent:=Color("36b7ff")
-   for state in ["normal","pressed","hover"]:
-    var face:=style(accent if active else Color("142b37"),accent if active or state=="hover" else Color("38515e"))
-    face.corner_radius_top_left=12;face.corner_radius_top_right=12
-    face.corner_radius_bottom_left=0;face.corner_radius_bottom_right=0;face.border_width_bottom=0
-    face.content_margin_top=2;face.content_margin_bottom=2
-    tab.add_theme_stylebox_override(state,face)
-   var ink:=Color("142b37") if active else Color("edf4f5")
-   for color_key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
-    tab.add_theme_color_override(color_key,ink)
+   style_drawer_tab(tab,tab.get_index()==transport_tab)
  for slot in service_slots():
   if slot.category!=key:continue
   var entry:=slot_asset(slot)
@@ -1207,13 +1247,14 @@ func layout_bottom_hud():
  drawer.offset_top=drawer.offset_bottom-tray_height
  drawer.offset_left=-width_value/2
  drawer.offset_right=width_value/2
- transport_tabs.offset_left=drawer.offset_left
- transport_tabs.offset_right=drawer.offset_left+transport_tabs.get_combined_minimum_size().x
- transport_tabs.offset_bottom=drawer.offset_top
- transport_tabs.offset_top=drawer.offset_top-transport_tabs.get_combined_minimum_size().y
+ for tabs:HBoxContainer in [transport_tabs,road_kind_tabs]:
+  var extent:=tabs.get_combined_minimum_size()
+  tabs.offset_left=drawer.offset_left;tabs.offset_right=drawer.offset_left+extent.x
+  tabs.offset_bottom=drawer.offset_top;tabs.offset_top=drawer.offset_top-extent.y
  if route_overlay.visible:route_overlay.layout_list()
  if road_modes!=null:
   var margin:=344 if drawer.visible and (get_viewport_rect().size.x-width_value)/2<188 else 206
+  if road_kind_tabs.visible:margin+=44
   road_modes.offset_left=16;road_modes.offset_right=172
   road_modes.offset_top=-margin-56;road_modes.offset_bottom=-margin
  if asset_info!=null and asset_info.visible and hovered_card!=null:
@@ -1280,7 +1321,9 @@ func activate_tool(tool: String):
   _:
    zone="" if tool=="build_erase" else ("commercial" if tool=="build_commercial" else ("industrial" if tool=="build_industrial" else "residential"))
    mode="build" if tool.begins_with("build") else tool
- if tool=="road" and road_drawer!=null:road_drawer.arm_cursor()
+ if tool=="road" and road_drawer!=null:
+  road_drawer.arm_cursor()
+  show_road_kind(active_road_kind())
  update_road_modes()
  refresh()
 

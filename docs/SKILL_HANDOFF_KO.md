@@ -1,5 +1,9 @@
 # CITIES_DO 스킬 인계장
 
+## E4e 도로 종류 탭 (2026-11-29, cities-gpt)
+
+로컬 `software-development/godot-windows-validation/references/hud-integration.md`(상위 저장소·고정 SHA 없음, 스킬 MIT): 숨김 전후 슬롯을 고정하고 실제 부모 테마의 hover 여백을 맞춘 뒤, 인접 버튼에 포인터를 둔 채 rect를 대조한다. `bottom_ui.gd`·`core/road_height_controls.gd`, 격리본 `run_dotnet.py ... godot --path <scratch>/cities_do --script res://tests/test_road_menu_tabs_ui.gd`로 검증했다. [검수와 확인 대기](../artifacts/e4e-road-menu-tabs-20261129/REVIEW_NOTES.md), [시험·그림 해시](../artifacts/e4e-road-menu-tabs-20261129/verification.json). 패키징·전체 회귀·성능 측정·push는 하지 않았다.
+
 ## 화물 기관차 v3 색상만 변경 (2026-11-18, cities-asset)
 
 `tools/build_rail_freight_v3.py`: 기존 열차 Dark `30383b`를 바퀴8·대차 틀6개 슬롯에만 적용. v2 형상/다른 재질 그대로,4536tri/10×3×3.8m. 신규 v3 blend/build/spec/preview/GLB/8방향 PNG 및 catalog 참조, render_manifest 교정값 동일. v1/v2 보존.
