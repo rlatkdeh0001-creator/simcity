@@ -2,6 +2,8 @@
 
 ## E4e 도로 종류 탭 (2026-11-29, cities-gpt)
 
+병합 전 후속: 실제 GL에서 대중교통 카드 두 개의 `button_down`·`button_up`과 `pressed`를 구분해 대조했다. 정지 클릭을 한 입력 묶음으로 전송하되 도구 전환·노선 생성 단언은 유지한다. 첫 전수 실패와 표적 재시험 결과는 [대중교통 입력 검증](../artifacts/e4e-road-menu-tabs-20261129/REVIEW_NOTES.md#main-반영-전-대중교통-입력-검증)에 구분했다.
+
 로컬 `software-development/godot-windows-validation/references/hud-integration.md`(상위 저장소·고정 SHA 없음, 스킬 MIT): 숨김 전후 슬롯을 고정하고 실제 부모 테마의 hover 여백을 맞춘 뒤, 인접 버튼에 포인터를 둔 채 rect를 대조한다. `bottom_ui.gd`·`core/road_height_controls.gd`, 격리본 `run_dotnet.py ... godot --path <scratch>/cities_do --script res://tests/test_road_menu_tabs_ui.gd`로 검증했다. [검수와 확인 대기](../artifacts/e4e-road-menu-tabs-20261129/REVIEW_NOTES.md), [시험·그림 해시](../artifacts/e4e-road-menu-tabs-20261129/verification.json). 패키징·전체 회귀·성능 측정·push는 하지 않았다.
 
 ## 화물 기관차 v3 색상만 변경 (2026-11-18, cities-asset)
