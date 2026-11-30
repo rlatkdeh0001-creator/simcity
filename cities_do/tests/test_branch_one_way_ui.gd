@@ -204,6 +204,9 @@ func choose_one_way(lanes: int) -> bool:
  var card := control("RoadOneWay_%d" % lanes) as Button
  if not check(strip != null and card != null, "normal one-way %d card exists" % lanes):
   return false
+ if not card.is_visible_in_tree():
+  if not await click_control(control("RoadKindTabs").get_child(1) as Button, "one-way road kind"):
+   return false
  var view := strip.get_global_rect()
  var bar := strip.get_h_scroll_bar()
  if bar.visible:

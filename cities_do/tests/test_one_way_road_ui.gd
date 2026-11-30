@@ -67,7 +67,20 @@ func key(code: Key) -> void:
 func press(control: Control, label: String) -> bool:
  if not check(is_instance_valid(control) and control.is_visible_in_tree() and root.get_visible_rect().has_point(control.get_global_rect().get_center()), label + " has a viewport target"):
   return false
- await click(control.get_global_rect().get_center())
+ # Use one viewport gesture for a stationary UI click. Drag tests still advance frames.
+ var target := control.get_global_rect().get_center()
+ var motion := InputEventMouseMotion.new()
+ motion.position = target; motion.global_position = target; motion.relative = target - pointer
+ pointer = target
+ root.push_input(motion, true)
+ var hovered := root.gui_get_hovered_control()
+ if not check(hovered == control or (hovered != null and control.is_ancestor_of(hovered)), label + " owns the actual mouse target"): return false
+ for down: bool in [true, false]:
+  var event := InputEventMouseButton.new()
+  event.position = target; event.global_position = target; event.button_index = MOUSE_BUTTON_LEFT
+  event.pressed = down; event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+  root.push_input(event, true)
+ await settle()
  return true
 
 func node_named(name: String) -> Control:
@@ -218,23 +231,11 @@ func scroll_to(card: Button) -> bool:
 func pick_card(text: String) -> bool:
  var card := card_for(text)
  if not check(card != null, "real road card exists: " + text): return false
+ if not card.is_visible_in_tree():
+  var family := 1 if text.begins_with("편도 ") else 0
+  if not await press(node_named("RoadKindTabs").get_child(family) as Button, "road kind for " + text): return false
  if not await scroll_to(card): return false
- var target := card.get_global_rect().get_center()
- if not check(card.is_visible_in_tree() and root.get_visible_rect().has_point(target), "road card " + text + " has a viewport target"): return false
- # Deliver the motion and its matching click as one GUI gesture. Leaving an
- # engine frame between press and release lets native pointer motion retarget it.
- var motion := InputEventMouseMotion.new()
- motion.position = target; motion.global_position = target; motion.relative = target - pointer
- pointer = target
- root.push_input(motion, true)
- var hovered := root.gui_get_hovered_control()
- if not check(hovered == card or (hovered != null and card.is_ancestor_of(hovered)), "card owns the actual mouse target: " + text): return false
- for down: bool in [true, false]:
-  var event := InputEventMouseButton.new()
-  event.position = target; event.global_position = target; event.button_index = MOUSE_BUTTON_LEFT
-  event.pressed = down; event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-  root.push_input(event, true)
- await settle()
+ if not await press(card, "road card " + text): return false
  return check(card.button_pressed and game.mode == "road", "viewport card click arms road tool: " + text)
 
 func check_card(n: int) -> bool:
@@ -266,7 +267,7 @@ func check_drawer_copy() -> void:
  var allowed := ["도로", "지하", "지상", "고가", "−", "+", "0 m", "⌄", "⌃", "▾", "▴", "˅", "∨", "닫기"]
  for n in range(2,9): allowed.append("%d차선" % n)
  for n in range(1,5): allowed.append("편도 %d차로" % n)
- for n in [4,6,8]: allowed.append("중앙 %d차선" % n)
+ for n in [4,6,8]: allowed.append("중앙분리 %d차선" % n)
  var extras: Array[String] = []
  for c in game.drawer_box.find_children("*", "Control", true, false):
   if not c.is_visible_in_tree() or not (c is Label or c is Button) or c.text.is_empty(): continue
@@ -444,6 +445,7 @@ func ui_regression() -> void:
  await replace_city()
  await frame_on(Vector2(55.25,53.25), Vector2(960,418), .95)
  if not await open_roads("road category"): return
+ if not await press(node_named("RoadKindTabs").get_child(1) as Button, "one-way road kind"): return
  var names: Array = []
  for child in strip().get_node("Cards").get_children():
   if child is Button and card_title(child).begins_with("편도 "): names.append(card_title(child))

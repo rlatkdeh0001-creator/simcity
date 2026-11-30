@@ -19,11 +19,15 @@ func run():
  verify(button!=null,"transport reuses existing tool chooser for rail")
  verify(game.get("transit_view")!=null,"main owns independent transit drawing adapter")
  if button!=null and game.get("transit_view")!=null:
-  var motion:=InputEventMouseMotion.new()
-  motion.position=button.get_global_rect().get_center();root.push_input(motion,true)
-  await process_frame
+  # Keep the stationary card click together; native motion can otherwise cancel release.
+  var p:Vector2=button.get_global_rect().get_center()
+  var motion:=InputEventMouseMotion.new();motion.position=p;motion.global_position=p;root.push_input(motion,true)
+  var hover:=root.gui_get_hovered_control()
+  verify(hover==button or (hover!=null and button.is_ancestor_of(hover)),"rail card receives the viewport click")
   for down in [true,false]:
-   var event:=InputEventMouseButton.new();event.position=button.get_global_rect().get_center();event.button_index=MOUSE_BUTTON_LEFT;event.pressed=down;root.push_input(event,true);await process_frame
+   var event:=InputEventMouseButton.new();event.position=p;event.global_position=p;event.button_index=MOUSE_BUTTON_LEFT;event.pressed=down
+   event.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0;root.push_input(event,true)
+  await process_frame
   verify(game.mode=="rail" and game.road_modes.visible,"rail reuses existing three-mode palette")
   var roads=game.city.roads.duplicate(true);var zones=game.city.zone_designations.duplicate(true)
   await click(game,Vector2(10,20));game.pointer=Vector2(30,20)

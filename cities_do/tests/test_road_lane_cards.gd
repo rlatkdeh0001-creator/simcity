@@ -53,9 +53,18 @@ func run():
   verify(not game.road_grid_enabled and not game.road_grid_button.button_pressed,"grid choice survives category changes")
   for size in [Vector2i(1920,1080),Vector2i(1280,820),Vector2i(960,640)]:
    root.size=size;await process_frame;await process_frame
-   var good:=true
-   for i in range(game.road_lane_cards.size()-1):good=good and game.road_lane_cards[i].get_global_rect().end.x<=game.road_lane_cards[i+1].get_global_rect().position.x
-   verify(good,"card order has no overlapping card rectangles "+str(size))
+   var tabs:HBoxContainer=game.find_child("RoadKindTabs",true,false)
+   for family in range(3):
+    var tab:Button=tabs.get_child(family)
+    var point:=tab.get_global_rect().get_center()
+    var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point;root.push_input(motion,true)
+    for down:bool in [true,false]:
+     var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down;e.position=point;e.global_position=point;root.push_input(e,true)
+    await process_frame;await process_frame
+    var visible:Array=game.road_lane_cards.filter(func(card):return card.is_visible_in_tree())
+    var good:bool=tab.button_pressed and visible.size()==[7,4,3][family]
+    for i in range(visible.size()-1):good=good and visible[i].get_global_rect().end.x<=visible[i+1].get_global_rect().position.x
+    verify(good,"each tab has exact card count and ordered nonoverlapping rectangles %s: %s"%[size,tab.text])
    if game.road_grid_button.get_global_rect().end.x>size.x:print("LAYOUT_OVERFLOW ",size," row_right=",game.road_grid_button.get_global_rect().end.x," report-only per user; layout unchanged")
  game.queue_free();await process_frame
  print("RESULT %d/%d road lane card checks passed"%[checks-failures,checks]);quit(1 if failures else 0)

@@ -1,0 +1,333 @@
+{
+  "base": "5c028d38b7a0eae66838924776787962b3831161",
+  "captures": [
+    {
+      "center_tool": false,
+      "crop": [
+        8,
+        628,
+        1904,
+        252
+      ],
+      "height_m": 0.0,
+      "height_minus_visible": true,
+      "height_plus_visible": true,
+      "lanes": 4,
+      "size": [
+        1920,
+        1080
+      ],
+      "tab": "양방향",
+      "travel_dir": 0,
+      "png": "ordinary-1920.png",
+      "crop_png": "ordinary-1920-crop.png",
+      "sha256": "7bf3bcb990299cfe0b69d37e32e2034ca4b6326b2ee940661db9b08dc2d1a44e",
+      "crop_sha256": "48865149bf3d987a87c570b1f0f366923f566e0d9c154858b2ff800759803851"
+    },
+    {
+      "center_tool": false,
+      "crop": [
+        8,
+        628,
+        1904,
+        252
+      ],
+      "height_m": 0.0,
+      "height_minus_visible": false,
+      "height_plus_visible": false,
+      "lanes": 2,
+      "size": [
+        1920,
+        1080
+      ],
+      "tab": "편도",
+      "travel_dir": 1,
+      "png": "one-way-1920.png",
+      "crop_png": "one-way-1920-crop.png",
+      "sha256": "e77a45c1fc05ae241139d459ca3aeaa754fd9ccac5fb07063b76bd0cef479c84",
+      "crop_sha256": "bb1d2fbc417ffdd34bca3b62b6ac5ac0e05a035bb6973ebb398f9e3268e40c02"
+    },
+    {
+      "center_tool": true,
+      "crop": [
+        8,
+        628,
+        1904,
+        252
+      ],
+      "height_m": 10.0,
+      "height_minus_visible": false,
+      "height_plus_visible": false,
+      "lanes": 6,
+      "size": [
+        1920,
+        1080
+      ],
+      "tab": "중앙분리",
+      "travel_dir": 0,
+      "png": "median-1920.png",
+      "crop_png": "median-1920-crop.png",
+      "sha256": "c509e37ee9a73c36ac027f0815db32933253d463f04b6a0710216f9cab53d7fe",
+      "crop_sha256": "017e92e1ab510ef174537dce28cf16ddab85959fff36f9e3483095b4386263fd"
+    },
+    {
+      "center_tool": false,
+      "crop": [
+        8,
+        368,
+        1264,
+        252
+      ],
+      "height_m": 0.0,
+      "height_minus_visible": true,
+      "height_plus_visible": true,
+      "lanes": 4,
+      "size": [
+        1280,
+        820
+      ],
+      "tab": "양방향",
+      "travel_dir": 0,
+      "png": "small-1280.png",
+      "crop_png": "small-1280-crop.png",
+      "sha256": "783e841a61aa2450d7875aae3ce7962138394df4d9a3dcd0f3b1601b32b8c505",
+      "crop_sha256": "5e4c4139c21f66530ba5c2d5a1fc2ea863c2f03f9bff2c1c4893f166e5faff39"
+    }
+  ],
+  "runs": [
+    {
+      "batch": "check-04",
+      "mode": "headless",
+      "suites": [
+        {
+          "name": "test_road_menu_tabs_ui",
+          "checks": 114,
+          "run": "check-04",
+          "log_sha256": "fa08dd9621c41219fa194d6312fbe3e6bc31964f92e89b068d4f70fa73a4c108"
+        }
+      ]
+    },
+    {
+      "batch": "check-small-04",
+      "mode": "headless-small",
+      "suites": [
+        {
+          "name": "test_road_menu_tabs_ui",
+          "checks": 114,
+          "run": "check-small-04",
+          "log_sha256": "fa08dd9621c41219fa194d6312fbe3e6bc31964f92e89b068d4f70fa73a4c108"
+        }
+      ]
+    },
+    {
+      "batch": "rehearsal-1920",
+      "mode": "native",
+      "suites": [
+        {
+          "name": "test_road_menu_tabs_ui",
+          "checks": 114,
+          "run": "rehearsal-1920",
+          "log_sha256": "9f1c8bb19c603b85872c695d0434d9a11a0bc8714fbf1f7ff8b8d88684af695a"
+        }
+      ]
+    },
+    {
+      "batch": "rehearsal-1280",
+      "mode": "small",
+      "suites": [
+        {
+          "name": "test_road_menu_tabs_ui",
+          "checks": 114,
+          "run": "rehearsal-1280",
+          "log_sha256": "9f1c8bb19c603b85872c695d0434d9a11a0bc8714fbf1f7ff8b8d88684af695a"
+        }
+      ]
+    },
+    {
+      "batch": "headless-final-02",
+      "mode": "headless",
+      "suites": [
+        {
+          "name": "test_horizontal_card_strip",
+          "checks": 27,
+          "run": "headless-final-02",
+          "log_sha256": "6e6c1cf8eca8e6660a7a738e4cb7f3909ea67b28dabc8d6e7342b1cdc67dfa40"
+        },
+        {
+          "name": "test_road_lane_cards",
+          "checks": 74,
+          "run": "headless-final-02",
+          "log_sha256": "10e13382c01982fbe1d1c1f10cbd5747105643e14012264d3d44a6dfd295f921"
+        },
+        {
+          "name": "test_road_toolbar_cleanup",
+          "checks": 50,
+          "run": "headless-final-02",
+          "log_sha256": "d5d0834503e8659ebc177156fce6e0bbd26974f2f8180b159bded1cf7a81d76d"
+        },
+        {
+          "name": "test_center_flyover_ui",
+          "checks": 384,
+          "run": "headless-final-02",
+          "log_sha256": "32cdb32625cb51c6bccdd7a7f0b74c9be91465bfd1ed81f3e17fd3703c1b903d"
+        },
+        {
+          "name": "test_one_way_road_ui",
+          "checks": 435,
+          "run": "headless-final-02",
+          "log_sha256": "cd5c753ead7da52c6323d61713bf258973505471045d6193ace5f05b7fb0e82f"
+        },
+        {
+          "name": "test_branch_one_way_ui",
+          "checks": 248,
+          "run": "headless-final-02",
+          "log_sha256": "3f2917d2cf5b9715cbd96f51795d8c904e2a555a1bce8fa7c183cf047416bb36"
+        },
+        {
+          "name": "test_main_bottom_ui",
+          "checks": 149,
+          "run": "headless-final-02",
+          "log_sha256": "342419b78f7abab7bcc0afeaba19f0d57007dacfcd6a144caf4c7bec5550e0af"
+        },
+        {
+          "name": "test_play_tools",
+          "checks": 26,
+          "run": "headless-final-02",
+          "log_sha256": "019d3b011d6c219d39a4a7a33d08ba6502d0e95fe589d72374913fde9d3a3d32"
+        },
+        {
+          "name": "test_road_mode_ui",
+          "checks": 14,
+          "run": "headless-final-02",
+          "log_sha256": "72dc03355d70eefa4ebcd40b8e67119d4e195f7bf5f6b1711b4f87cb094a2621"
+        },
+        {
+          "name": "test_road_profile_connections",
+          "checks": 50,
+          "run": "headless-final-02",
+          "log_sha256": "66aec78b814958d2e6a4e42dc8f9817aff5d951a68b79abf35ce43522407d128"
+        },
+        {
+          "name": "test_underground_road_ui",
+          "checks": 115,
+          "run": "e2-headless-final",
+          "log_sha256": "7dd2855075f0f739f21a3a7a83aff44b88b0bf1947c71eeb9326d1ef3928ebf8"
+        },
+        {
+          "name": "test_elevated_road_ui",
+          "checks": 60,
+          "run": "headless-final-02",
+          "log_sha256": "94d1ff85a1406a589d824985eb6c9641172eea57f1890e045c2a983caf18b597"
+        },
+        {
+          "name": "test_road_junction_spacing_input",
+          "checks": 95,
+          "run": "headless-final-02",
+          "log_sha256": "c9727cbebcdb74993f92c06ac3afad15e25010856ba8f86599a7334aa6b194f5"
+        },
+        {
+          "name": "test_transport_tabs",
+          "checks": 126,
+          "run": "headless-final-02",
+          "log_sha256": "684ac62f204da6c26c16487665af56f1290c6a27a81c8b022066249d1ce7cd20"
+        },
+        {
+          "name": "test_underground_rail_ui",
+          "checks": 68,
+          "run": "headless-final-02",
+          "log_sha256": "bfadfc87ad3f7f8b4136ac2127b1d6c1eccfa9d1c6437b54c3b6f7963eec50a2"
+        },
+        {
+          "name": "test_elevated_rail_ui",
+          "checks": 25,
+          "run": "headless-final-02",
+          "log_sha256": "7749d129bb3037eb2da37c326622ebe4d9b9f58210036811c537ab947682f45c"
+        }
+      ]
+    },
+    {
+      "batch": "native-final",
+      "mode": "native",
+      "suites": [
+        {
+          "name": "test_road_toolbar_cleanup",
+          "checks": 50,
+          "run": "native-final",
+          "log_sha256": "e669983597394c717c5fd46ec5a40cdfeaae8024f27e88a5f351a683c7bb9665"
+        },
+        {
+          "name": "test_center_flyover_ui",
+          "checks": 384,
+          "run": "native-final",
+          "log_sha256": "408374506867d1f0ef030da98d949af64f00aea3726103851b3b53f4df7e5c04"
+        },
+        {
+          "name": "test_one_way_road_ui",
+          "checks": 435,
+          "run": "native-final",
+          "log_sha256": "1ca985735cacad39caabd5449d1539e292b5bd9978ce8f5055a075601de61bc4"
+        },
+        {
+          "name": "test_branch_one_way_ui",
+          "checks": 249,
+          "run": "native-final",
+          "log_sha256": "85434c057f81d7d5cbc2593bfb10e49e0b9a5b4fc5c8f0fafedbc8e22ba14859"
+        },
+        {
+          "name": "test_main_bottom_ui",
+          "checks": 149,
+          "run": "native-final",
+          "log_sha256": "37e4ae3a575c6484f2283ca962675fb912a6f2737701f77c715c0926477cc25e"
+        },
+        {
+          "name": "test_road_profile_connections",
+          "checks": 50,
+          "run": "native-final",
+          "log_sha256": "f8cba42e2a940f3788bb2935c4187e63b1c5aa71c3d9b7dc8f3514ba72d7ab75"
+        },
+        {
+          "name": "test_underground_road_ui",
+          "checks": 115,
+          "run": "e2-native-final",
+          "log_sha256": "d61588c2afe58bac9e62f524c6760c45a17017fb9fe9c8fe48524960f57c0125"
+        },
+        {
+          "name": "test_road_junction_spacing_input",
+          "checks": 95,
+          "run": "native-final",
+          "log_sha256": "0c6e6fd9c997cbcc2d499e83034aa60ad68d160d2b943d165ed7a4874b621cc3"
+        },
+        {
+          "name": "test_transport_hud_presentation",
+          "checks": 42,
+          "run": "native-final",
+          "log_sha256": "4b790d6b818a013414814186076c3723ce30cfc45a96b78cd76093e576872d91"
+        }
+      ]
+    },
+    {
+      "batch": "capture-1920",
+      "mode": "native",
+      "suites": [
+        {
+          "name": "test_road_menu_tabs_ui",
+          "checks": 125,
+          "run": "capture-1920",
+          "log_sha256": "694a6af88ee30aa8347b77b2e526f393ca3dd486a14896173b6bdab4c37652c7"
+        }
+      ]
+    },
+    {
+      "batch": "capture-1280",
+      "mode": "small",
+      "suites": [
+        {
+          "name": "test_road_menu_tabs_ui",
+          "checks": 119,
+          "run": "capture-1280",
+          "log_sha256": "3add11f5df3ba47ba23ac8ed4a6e7e6dc932c37c820e967c87b1c4d738a8027e"
+        }
+      ]
+    }
+  ]
+}

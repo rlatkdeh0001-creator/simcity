@@ -6,9 +6,21 @@ func check(ok:bool,label:String):
  if not ok:failures+=1;printerr("FAIL "+label)
 func _initialize():run.call_deferred()
 func click(p:Vector2):
- var motion:=InputEventMouseMotion.new();motion.position=p;root.push_input(motion,true);await process_frame
+ # Dispatch one stationary gesture, then let the UI lay out the next action.
+ var motion:=InputEventMouseMotion.new();motion.position=p;motion.global_position=p;root.push_input(motion,true)
  for down in [true,false]:
-  var event:=InputEventMouseButton.new();event.position=p;event.button_index=MOUSE_BUTTON_LEFT;event.pressed=down;root.push_input(event,true);await process_frame
+  var event:=InputEventMouseButton.new();event.position=p;event.global_position=p;event.button_index=MOUSE_BUTTON_LEFT;event.pressed=down
+  event.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0;root.push_input(event,true)
+ await process_frame
+func open_creation(game,button:Button,kind:String)->bool:
+ if button!=null:await click(button.get_global_rect().get_center())
+ var action:Button=game.route_overlay.create_buttons.get(kind)
+ var opened:bool=button!=null and game.route_overlay.is_visible_in_tree() and action!=null and action.is_visible_in_tree()
+ check(opened,"chooser click opens the creation action: "+kind)
+ if not opened:
+  game.free();quit(1);return false
+ await click(action.get_global_rect().get_center())
+ return true
 func run():
  root.size=Vector2i(1280,820)
  var game=load("res://main.tscn").instantiate();game.paused=true;root.add_child(game);await process_frame
@@ -19,16 +31,14 @@ func run():
  var button=game.drawer_box.find_child("Tool_transit_line",true,false)
  check(button!=null,"existing chooser provides minimal line action")
  if button!=null:
-  await click(button.get_global_rect().get_center())
-  await click(game.route_overlay.create_buttons.rail.get_global_rect().get_center())
+  if not await open_creation(game,button,"rail"):return
   check(game.route_overlay.visible and game.transit_line_tool.kind=="rail","native overlay creation button activates rail stop selection")
   await click(game.route_overlay.stations[game.city.public_facilities.lots[0].id])
   game.drawer.hide();await process_frame
   check(game.mode=="select" and game.transit_line_tool.stops.is_empty(),"closing chooser cancels hidden line selection")
   game.select_category("transport");await process_frame
   button=game.drawer_box.find_child("Tool_transit_line",true,false)
-  await click(button.get_global_rect().get_center())
-  await click(game.route_overlay.create_buttons.rail.get_global_rect().get_center())
+  if not await open_creation(game,button,"rail"):return
   for index:int in [0,1,0]:await click(game.route_overlay.stations[game.city.public_facilities.lots[index].id])
   check(game.city.transit_lines.size()==1,"native first second first stop clicks create operating loop")
   game.city.enable_simulation_worker();game.city.simulation.worker.Suspend()
@@ -46,8 +56,7 @@ func run():
   game.city=load("res://tests/test_scheduled_buses.gd").fixture(4) if kind=="bus" else load("res://tests/transit_operations_fixture.gd").rail_city("metro" if kind=="metro" else "rail")
   game.map_zoom=.5;game.origin=Vector2(550,-80);game.refresh();game.select_transport_tab(["bus","metro","freight"].find(kind));await process_frame
   var action=game.drawer_box.find_child("Tool_transit_line",true,false)
-  await click(action.get_global_rect().get_center())
-  await click(game.route_overlay.create_buttons[kind].get_global_rect().get_center())
+  if not await open_creation(game,action,kind):return
   for index:int in [0,1,0]:await click(game.route_overlay.stations[game.city.public_facilities.lots[index].id])
   check(game.city.transit_lines.size()==1,"native route workflow "+kind)
   game.city.enable_simulation_worker();game.city.simulation.worker.Suspend()
