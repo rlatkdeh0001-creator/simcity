@@ -1,0 +1,79 @@
+{
+  "id": "small-2x2-motel-01",
+  "name": "새벽 외랑 모텔",
+  "zone": "commercial",
+  "category": "small_commercial",
+  "density": "small",
+  "footprint_cells": [
+    2,
+    2
+  ],
+  "cell_meters": 4,
+  "lot_meters": [
+    8,
+    8
+  ],
+  "floors": 2,
+  "occupied_storeys": 2,
+  "storey_height_m": 3.05,
+  "footprint_status": "user-specified",
+  "front": "+Z",
+  "front_coordinate_space": "gltf/Godot",
+  "front_blender": "-Y",
+  "up_blender": "+Z",
+  "floor_reference_m": 0.12,
+  "plinth_min_z_m": -0.12,
+  "vertex_bounds_m": [
+    [
+      -4.0,
+      -4.0,
+      -0.11999999731779099
+    ],
+    [
+      4.0,
+      4.0,
+      6.670000076293945
+    ]
+  ],
+  "measured_dimensions_m": [
+    8.0,
+    8.0,
+    6.790000073611736
+  ],
+  "image_size": [
+    900,
+    1100
+  ],
+  "anchor_px": [
+    449.9997,
+    939.9965
+  ],
+  "lot_corners_px": [
+    [
+      44.9997,
+      737.4965
+    ],
+    [
+      449.9997,
+      939.9965
+    ],
+    [
+      854.9996,
+      737.4966
+    ],
+    [
+      449.9997,
+      534.9966
+    ]
+  ],
+  "camera_elevation_degrees": 30,
+  "camera_azimuth_degrees": -45,
+  "orthographic_scale": 15.364296913146973,
+  "approval_status": "pending-user-review",
+  "game_registered": false,
+  "source": "Original scripted Blender geometry and meshed system font; no external models or textures.",
+  "scope": "Lodging source and review only; no runtime registration.",
+  "industrial_structure_only": false,
+  "lodging": true,
+  "lodging_type": "motel"
+}

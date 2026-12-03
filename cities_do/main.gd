@@ -93,7 +93,7 @@ func _ready():
 	# Rebuild only obsolete cached tiles; keep existing building records/footprints.
 	if city.roads.any(func(r):return r.kind=="local" and not is_equal_approx(r.width,Model.RoadProfile.width_for_record(r,city.config.road_width))) or city.zoning_grid.parcels.values().any(func(p):return p.v>=Model.Config.MAX_ZONING_DEPTH):city._update_zoning_for_road({})
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	for asset in city.catalog.entries:
+	for asset in city.catalog.all_appearances():
 		var texture: Texture2D = load(asset.texture)
 		if texture != null:
 			building_textures[asset.id] = texture

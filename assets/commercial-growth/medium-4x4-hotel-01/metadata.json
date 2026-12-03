@@ -1,0 +1,79 @@
+{
+  "id": "medium-4x4-hotel-01",
+  "name": "메리디언 비즈니스 호텔",
+  "zone": "commercial",
+  "category": "medium_commercial",
+  "density": "medium",
+  "footprint_cells": [
+    4,
+    4
+  ],
+  "cell_meters": 4,
+  "lot_meters": [
+    16,
+    16
+  ],
+  "floors": 6,
+  "occupied_storeys": 6,
+  "storey_height_m": 3.05,
+  "footprint_status": "user-specified",
+  "front": "+Z",
+  "front_coordinate_space": "gltf/Godot",
+  "front_blender": "-Y",
+  "up_blender": "+Z",
+  "floor_reference_m": 0.12,
+  "plinth_min_z_m": -0.12,
+  "vertex_bounds_m": [
+    [
+      -8.0,
+      -8.0,
+      -0.11999999731779099
+    ],
+    [
+      8.0,
+      8.0,
+      19.290000915527344
+    ]
+  ],
+  "measured_dimensions_m": [
+    16.0,
+    16.0,
+    19.410000912845135
+  ],
+  "image_size": [
+    900,
+    1100
+  ],
+  "anchor_px": [
+    449.9998,
+    1034.0419
+  ],
+  "lot_corners_px": [
+    [
+      44.9998,
+      831.5418
+    ],
+    [
+      449.9998,
+      1034.0419
+    ],
+    [
+      854.9998,
+      831.5419
+    ],
+    [
+      449.9998,
+      629.0419
+    ]
+  ],
+  "camera_elevation_degrees": 30,
+  "camera_azimuth_degrees": -45,
+  "orthographic_scale": 30.728593826293945,
+  "approval_status": "pending-user-review",
+  "game_registered": false,
+  "source": "Original scripted Blender geometry and meshed system font; no external models or textures.",
+  "scope": "Lodging source and review only; no runtime registration.",
+  "industrial_structure_only": false,
+  "lodging": true,
+  "lodging_type": "hotel"
+}

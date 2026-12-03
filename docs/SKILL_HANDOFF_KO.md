@@ -1,5 +1,9 @@
 # CITIES_DO 스킬 인계장
 
+## E5b P6 숙박 상업
+
+기존 로컬 `software-development/test-driven-development`, `godot-windows-validation`(references/derived-asset-validation.md), `requesting-code-review` 사용. 신규 도구·외부 라이선스 없음(로컬 지침, upstream/pin 없음). `tools/export_lodging.py`는 원본을 저장하지 않고 GLB만 파생한다. `test_lodging_intake.gd`·`review_e5b_lodging.gd`로 구 저장 복원, 일반 성장 보존, 실제 방향 모델·간판을 확인했다. [엔진 명령·결과·미적용 범위](../artifacts/e5b-asset-intake-20261204/P6/RESULT.md).
+
 ## E4e 도로 종류 탭 (2026-11-29, cities-gpt)
 
 병합 전 후속: 실제 GL에서 대중교통 카드 두 개의 `button_down`·`button_up`과 `pressed`를 구분해 대조했다. 정지 클릭을 한 입력 묶음으로 전송하되 도구 전환·노선 생성 단언은 유지한다. 첫 전수 실패와 표적 재시험 결과는 [대중교통 입력 검증](../artifacts/e4e-road-menu-tabs-20261129/REVIEW_NOTES.md#main-반영-전-대중교통-입력-검증)에 구분했다.
