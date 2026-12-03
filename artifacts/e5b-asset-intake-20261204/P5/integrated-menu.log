@@ -1,0 +1,30 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_road_menu_tabs_ui.gd:161)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_road_menu_tabs_ui.gd:161)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_road_menu_tabs_ui.gd:161)
+RESULT 114/114 road menu tab checks passed

@@ -822,7 +822,7 @@ func add_road_card(row:HBoxContainer,group:ButtonGroup,count:int,travel_dir:int,
  var path:="res://assets/ui/roads/%s.png"%id
  var card:Button=ThumbnailButton.new()
  row.add_child(card)
- if (not one_way and not center) or FileAccess.file_exists(path) or ResourceLoader.exists(path):
+ if not one_way or FileAccess.file_exists(path) or ResourceLoader.exists(path):
   card.set_asset({"id":"road-"+id,"name":title,"preview":path},path)
  else:
   # Until the studio PNG is rendered, keep the tool usable without borrowed or generated art.
