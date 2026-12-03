@@ -81,6 +81,7 @@ func test_motion(kind: String):
  var first_id := ""
  var first: Vector2 = Vector2.ZERO
  var return_near_start := false
+ var first_slot_returned := false
  for step in range(300):
   ops.advance(city,0.25)
   var poses: Array = city.transit_state.visible
@@ -100,12 +101,14 @@ func test_motion(kind: String):
     elif pose.heading.dot(old.heading)<-0.95:reversed=true
    previous[pose.id]=pose
    if reversed and pose.id==first_id and pose.position.distance_to(first)<4:return_near_start=true
+  if reversed and poses[0].id==first_id and poses[0].position.distance_to(first)<4:first_slot_returned=true
   if step>12 and city.transit_state.lines[line.line.id].status=="dwelling":
    var train:Dictionary = city.transit_state.trains[line.line.id]
    if kind=="metro" or absf(train.distance-train.plan.legs[0].length)<0.001:dwelled=true
  check(non_teleport and not previous.is_empty(), "stable car IDs move continuously through reversal "+kind)
  if kind=="rail":check(previous.size()==6 and facing_kept,"same six express cars keep their facing through reversal")
  check(reversed and dwelled and return_near_start, "dwell and reverse at far terminal and physically return "+kind)
+ check(first_slot_returned, "original car returns within 4m in published slot zero "+kind)
 
 func test_geometry(city, kind: String, switches: Dictionary):
  var geometry := View.build_geometry(city)
