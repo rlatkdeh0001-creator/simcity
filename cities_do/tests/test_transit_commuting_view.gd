@@ -45,7 +45,7 @@ func run():
  for i in range(120):
   await process_frame
   if not game.building_views.busy and game.building_views.queue.is_empty():break
- check(game.world_renderer.transit_cars.size()==3,"normal renderer displays full existing train consist")
+ check(game.world_renderer.transit_cars.size()==6,"normal renderer displays full express consist")
  for sprite in game.world_renderer.transit_cars.values():check(sprite.texture!=null,"original train sprite present")
  check(DisplayServer.get_name()!="headless","real normal viewport backend")
  check(root.get_visible_rect().size==Vector2(1920,1080),"native 1920x1080 viewport")

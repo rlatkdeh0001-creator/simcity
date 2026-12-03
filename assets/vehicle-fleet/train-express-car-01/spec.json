@@ -1,0 +1,89 @@
+{
+  "id": "train-express-car-01",
+  "name": "급행열차 객차",
+  "category": "rail_passenger",
+  "style": "express_six",
+  "status": "approved_for_registration",
+  "simulation_enabled": false,
+  "body_length_m": 4.56,
+  "overall_length_m": 4.75,
+  "length_m": 4.75,
+  "width_m": 3.0,
+  "height_m": 3.4,
+  "measured_dimensions_lwh_m": [
+    4.75,
+    3,
+    3.4
+  ],
+  "triangles": 1300,
+  "gauge_m": 1.435,
+  "rail_top_z_m": 0,
+  "coupler_height_m": 1.0,
+  "coupler_anchors_blender": [
+    [
+      0,
+      -2.28,
+      1.0
+    ],
+    [
+      0,
+      2.28,
+      1.0
+    ]
+  ],
+  "coupler_contact_heads_blender": [
+    [
+      0,
+      -2.375,
+      1.0
+    ],
+    [
+      0,
+      2.375,
+      1.0
+    ]
+  ],
+  "coupled_body_gap_m": 0.19,
+  "coupled_contact_gap_m": 0,
+  "contact_faces": [
+    "front",
+    "rear"
+  ],
+  "frame_blender": {
+    "forward": "-Y",
+    "left": "+X",
+    "up": "+Z"
+  },
+  "frame_gltf": {
+    "forward": "+Z",
+    "left": "+X",
+    "up": "+Y"
+  },
+  "origin": "vehicle length/width centre at rail top; identity object transform",
+  "pantograph_count": 0,
+  "pantograph": "None in the approved express-six exterior. Legacy train-loco-01/v3 has one recessed unit; train-passenger-01/v3 has none.",
+  "source": "assets/vehicle-fleet/train-express-car-01/vehicle.blend",
+  "source_glb": "assets/vehicle-fleet/train-express-car-01/vehicle.glb",
+  "source_preview": "assets/vehicle-fleet/train-express-car-01/preview.png",
+  "model": "res://assets/vehicles/train-express-car-01.glb",
+  "preview": "res://assets/vehicles/sprites/train-express-car-01/045.png",
+  "render": {
+    "resolution": [
+      430,
+      245
+    ],
+    "camera_elevation_deg": 30,
+    "angles_deg": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ]
+  },
+  "delivery_scope": "Source GLB and preview supplied locally. res:// model and sprite paths are registration targets only; not produced in the game.",
+  "reproduce": "blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P assets/vehicle-fleet/train-express-car-01/build.py"
+}

@@ -72,7 +72,7 @@ func run():
  var geometry: Dictionary = game.transit_view.geometry
  check(geometry.get("crossovers",{}).size()==2,"two retained surface crossover meshes")
  check(geometry.catenary.any(func(c):return c.has("crossover_key")),"ground display emits X wires")
- check(game.world_renderer.transit_cars.size()==3,"same crossing composition contains three retained train sprites")
+ check(game.world_renderer.transit_cars.size()==6,"same crossing composition contains six retained train sprites")
  for i in range(100):
   await process_frame
   if not game.building_views.busy and game.building_views.queue.is_empty():break

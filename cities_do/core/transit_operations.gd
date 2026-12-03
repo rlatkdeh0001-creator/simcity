@@ -301,7 +301,7 @@ func advance_buses(city,seconds:float):
 static func consist(kind:String)->Array:
  if kind=="metro":return [["subway-car-01",16.0],["subway-car-01",16.0],["subway-car-01",16.0],["subway-car-01",16.0]]
  if kind=="freight":return [["train-loco-freight-01",10.0],["train-flatcar-01",8.0],["train-flatcar-01",8.0]]
- return [["train-loco-01",10.0],["train-passenger-01",11.0],["train-passenger-01",11.0]]
+ return [["train-express-cab-01",5.5],["train-express-car-01",4.75],["train-express-car-01",4.75],["train-express-car-01",4.75],["train-express-car-01",4.75],["train-express-cab-01",5.5]]
 static func poses(id:int,train:Dictionary)->Array:
  var cars:Array=consist(train.kind);var length:=0.0
  for car:Array in cars:length+=car[1]
@@ -316,6 +316,7 @@ static func poses(id:int,train:Dictionary)->Array:
   reversed=phase>=forward.length
   leg=train.plan.legs[int(reversed)]
   position=phase-float(forward.length) if reversed else phase
+ if train.kind=="rail":return express_poses(id,cars,leg,position,is_turnback,reversed)
  for i in range(cars.size()):
   var car:Array=cars[i]
   var car_offset:=offset-float(car[1])/2
@@ -324,6 +325,33 @@ static func poses(id:int,train:Dictionary)->Array:
   result.append(pose);offset-=float(car[1])
   if train.kind=="freight" and i==1:
    var cargo:Dictionary=pose.duplicate(true);cargo.id=str(pose.id)+":cargo";cargo.asset_id="container-20ft-01";cargo.height_m=1.2;cargo.cargo=true;result.append(cargo)
+ return result
+## The middle coupling is the timetable reference: a straight 32 m platform
+## leaves 1 m beyond each nose. Work outwards so adjacent rigid cars share
+## a contact even on bends. A reversal changes travel, never a car's identity.
+static func express_poses(id:int,cars:Array,leg:Dictionary,position:float,open:bool,reversed:bool)->Array:
+ var result:Array=[];result.resize(cars.size())
+ for half:int in [1,-1]:
+  var chainage:=position
+  var contact:Vector2=(Planner.sample_leg(leg,chainage) if open else Planner.sample(leg,chainage)).position
+  var direction:int=-half if reversed else half
+  for i:int in (range(2,-1,-1) if half==1 else range(3,6)):
+   var car:Array=cars[i];var pitch:float=car[1]
+   var step:=pitch;var end:Vector2
+   # Arc length is at least the chord. Close the small chord deficit, also
+   # at track-piece seams. The straight case needs only one sample.
+   for iteration in range(12):
+    var s:=chainage+direction*step
+    end=(Planner.sample_leg(leg,s) if open else Planner.sample(leg,s)).position
+    var missing:=pitch-contact.distance_to(end)
+    if absf(missing)<.0001 or iteration==11:break
+    step+=missing
+   var mid:=chainage+direction*step*.5
+   var pose:=Planner.sample_leg(leg,mid) if open else Planner.sample(leg,mid)
+   var forward:=contact.direction_to(end)*half
+   pose.position=(contact+end)*.5;pose.heading=-forward if i==cars.size()-1 else forward
+   pose.merge({"id":"%d:%d"%[id,i],"line_id":id,"asset_id":car[0],"length_m":pitch,"width_m":3.0,"kind":"rail","height_m":0.0})
+   result[i]=pose;contact=end;chainage+=direction*step
  return result
 static func body(pose:Dictionary)->PackedVector2Array:
  var along:Vector2=pose.heading*(float(pose.length_m)/2+1.0)

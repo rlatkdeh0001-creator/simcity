@@ -44,10 +44,10 @@ func run():
   game.city.enable_simulation_worker();game.city.simulation.worker.Suspend()
   for i in range(6):game.city.simulation.resume();game.city.advance_society(2);game.city.simulation.validation_publish()
   game.world_renderer.synchronize();await process_frame
-  check(game.city.transit_state.visible.size()==3,"actual worker publishes running full train")
+  check(game.city.transit_state.visible.size()==6,"actual worker publishes running full train")
   check(game.world_renderer.get("transit_cars")!=null,"renderer consumes immutable operational snapshots")
   if game.world_renderer.get("transit_cars")!=null:
-   check(game.world_renderer.transit_cars.size()==3,"three retained original sprites")
+   check(game.world_renderer.transit_cars.size()==6,"six retained express sprites")
    for sprite in game.world_renderer.transit_cars.values():check(sprite.texture!=null,"real sprite texture loads")
   check(game.traffic.has_method("sprite_path"),"sprite resolver follows approved version catalogue")
   if game.traffic.has_method("sprite_path"):check("-v3/" in game.traffic.sprite_path("train-loco-01",Vector2.RIGHT),"approved locomotive v3 not obsolete original")
@@ -82,7 +82,7 @@ func run():
  for kind:String in ["rail","metro"]:
   var fixture:Dictionary=load("res://tests/transit_operations_fixture.gd").populate(game,kind,3)
   await process_frame
-  check(fixture.snapshot.visible.size()==(4 if kind=="metro" else 3),"parent capture fixture uses actual worker "+kind)
+  check(fixture.snapshot.visible.size()==(4 if kind=="metro" else 6),"parent capture fixture uses actual worker "+kind)
   for sprite in game.world_renderer.transit_cars.values():
    check(sprite.get_parent()==(game.transit_view.metro_layer if kind=="metro" else game.world_renderer.actors),"fixture city swap reparents retained vehicle "+kind)
   if kind=="rail":

@@ -33,9 +33,17 @@ func run() -> void:
 	stage.add_child(camera)
 	var catalog:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/vehicles/catalog.json"))
 	var manifest_path:="res://assets/vehicles/original_render_manifest.json"
+	var only:=PackedStringArray()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):only=arg.trim_prefix("--only=").split(",",false)
+		if arg.begins_with("--calibration-output="):manifest_path=arg.trim_prefix("--calibration-output=")
+	if not only.is_empty() and manifest_path=="res://assets/vehicles/original_render_manifest.json":
+		push_error("A selective render requires its own calibration output");quit(1);return
 	var additions:Array=[]
 	for entry:Dictionary in catalog.vehicles:
-		if entry.get("rig_schema","")!="recovered-original":continue
+		if not only.is_empty():
+			if entry.id not in only:continue
+		elif entry.get("rig_schema","")!="recovered-original":continue
 		var model:Node3D=load(entry.model).instantiate()
 		stage.add_child(model)
 		var diagonal:=Vector2(entry.length_m,entry.width_m).length()
@@ -60,7 +68,10 @@ func run() -> void:
 		model.queue_free()
 		await process_frame
 	var manifest:Dictionary={"vehicles":additions}
+	if not only.is_empty() and additions.size()!=only.size():
+		push_error("Not all requested vehicle IDs were found");quit(1);return
 	var output:=FileAccess.open(manifest_path,FileAccess.WRITE)
+	if not output:push_error("Cannot write calibration: "+manifest_path);quit(1);return
 	output.store_string(JSON.stringify(manifest,"  ")+"\n")
 	output.close()
 	stage.queue_free()
