@@ -1,0 +1,200 @@
+{
+  "base": "c120586afd663f425a233d8e27575904fab104b7",
+  "source_sha256": {
+    "cities_do/core/city_model.gd": "8a181c6aa49dd1661503e4187e912a00f6e32419ba851a4d33177509d845b1ea",
+    "cities_do/core/city_simulation_worker.gd": "53595b8cac5f173a9ced327069d0deb7480e9a9c311276e536ccac08665cf8fd",
+    "cities_do/core/dispatch_curve.gd": "e83b84cd6f6a5492c263e3687bb7b97562a9772ad548a2124ff32a299a2fcfd1",
+    "cities_do/core/dispatch_ribbon.gd": "b98631bc2abf28a29dd343a1227aaf83590bff5b29569db182b6e88ebf15fe8a",
+    "cities_do/core/route_overlay.gd": "1614349869d93d3b59a634b4941d21e2b32af77d6fe738ca1bbe0cbc53f0327f",
+    "cities_do/core/scheduled_bus_simulation.gd": "561fa90ee95e40f2b64c497918985c8ce4b06488fa35a71341bcbad54e6fb4ac",
+    "cities_do/core/transit_operation_config.json": "081c5f25c0198d717c8a37f182f99fc42e1c7c9fc122882878405095045a9c9f",
+    "cities_do/core/transit_operations.gd": "c6eb90283805bce4f71e58879b9b01e14890699415fbfaaf98bb3c91401d0746",
+    "cities_do/tests/test_dispatch_bus_boundary.gd": "a2fe06b07d98e6c23f773f074615c78ae50b77029c0141b2375bb3e0eebf5b13",
+    "cities_do/tests/test_dispatch_buses.gd": "f60a1ed66c5442609613db7c5e92c0dfc8ef1387f76f4a3e226832d6d2256673",
+    "cities_do/tests/test_dispatch_curve_neighbors.gd": "4e2402e130db0c81228e7f24ef23feb646e1eed6177b9a5592796cbcf347c5e8",
+    "cities_do/tests/test_dispatch_fleet_publication.gd": "e963a401cbf73142726d1b591289e623936c88b624509215f148a505c5e0e901",
+    "cities_do/tests/test_dispatch_rail.gd": "4b38b057c343ffbe73075aecaa7f89729718d8f3d91279c80ae9abb56d320420",
+    "cities_do/tests/test_dispatch_ribbon.gd": "62ba6505f8b38f326e15d575a5d3d0b1e58f7eb2a370bc4f1f23615cbe6f1360"
+  },
+  "suites": [
+    {
+      "suite": "dispatch_bus_boundary",
+      "mode": "headless",
+      "checks": 2,
+      "failed": 0,
+      "log_sha256": "1c245a6e87987efb2f28827c82a2ca1bd13c531de42ac86d355a286f244d5f5f",
+      "entry_sha256": "a2fe06b07d98e6c23f773f074615c78ae50b77029c0141b2375bb3e0eebf5b13"
+    },
+    {
+      "suite": "terminal_turnback_edit",
+      "mode": "headless",
+      "checks": 20,
+      "failed": 0,
+      "log_sha256": "5f82e0edd090cbdbdc19e95bbb06b7fbe4661874d826e9a16934364bfcf09f59",
+      "entry_sha256": "56d8f31b2a60091dadf90116f797f1621c07ab5fad316e14dcd7fdddaf4692c9"
+    },
+    {
+      "suite": "dispatch_fleet_publication",
+      "mode": "headless",
+      "checks": 14,
+      "failed": 0,
+      "log_sha256": "b15f6d0bf72aadabd202b52d1b8a1aae5639aa2c56b32ef9b32ff846a3d55546",
+      "entry_sha256": "e963a401cbf73142726d1b591289e623936c88b624509215f148a505c5e0e901"
+    },
+    {
+      "suite": "dispatch_rail",
+      "mode": "headless",
+      "checks": 65,
+      "failed": 0,
+      "log_sha256": "1a6300cd8b10f8ae0ff4c11668cd75f127707340e5fe38690f1e3252c0b19e58",
+      "entry_sha256": "4b38b057c343ffbe73075aecaa7f89729718d8f3d91279c80ae9abb56d320420"
+    },
+    {
+      "suite": "dispatch_buses",
+      "mode": "headless",
+      "checks": 43,
+      "failed": 0,
+      "log_sha256": "18316b649dcdeb23e51a6d802907a3a5831f79f7d927d29f11b4595512c6c823",
+      "entry_sha256": "f60a1ed66c5442609613db7c5e92c0dfc8ef1387f76f4a3e226832d6d2256673"
+    },
+    {
+      "suite": "transit_operations_fifo",
+      "mode": "headless",
+      "checks": 20,
+      "failed": 0,
+      "log_sha256": "fdf6353860528e65f36987cba2c62a5df781890159f4fce2e2ac1cdcf39bb7ef",
+      "entry_sha256": "410e4fb0e2244fd85ab4324aa4dfe0af01738f3101e492c01ef856f928fa6258"
+    },
+    {
+      "suite": "scheduled_buses",
+      "mode": "headless",
+      "checks": 121,
+      "failed": 0,
+      "log_sha256": "1256d953ef70feaa63a6c46f7230c134cb0da5307f75fc61adbbcdcb2cb8051c",
+      "entry_sha256": "f1916d8ba3ec8acd80541da53dc7dfd55c08befcae48316eb4f413fae600aac7"
+    },
+    {
+      "suite": "one_way_buses",
+      "mode": "headless",
+      "checks": 263,
+      "failed": 0,
+      "log_sha256": "d842146951698db43443ca736ad6c8a9afa5d012df3af6375e7181ff3502b728",
+      "entry_sha256": "c098a18c0299038dc767a66303c45288a33ec93ea0f049003c1893e20634174e"
+    },
+    {
+      "suite": "e4c_short_pair_bus",
+      "mode": "headless",
+      "checks": 37,
+      "failed": 0,
+      "log_sha256": "5b38c7121e4aa562a9f5dfe97ca036cad4ab4c9dfd8392a409cc5cad5ccf1fdc",
+      "entry_sha256": "503d8944e67961d4d316eb9cc63b3466fd522cdec065e2416946d7c1078b5659"
+    },
+    {
+      "suite": "transit_commuting_bus_replacement",
+      "mode": "headless",
+      "checks": 54,
+      "failed": 0,
+      "log_sha256": "57d7ecf51ba849f16459e71a4e2047614e67da4d138bffbd53b32de1066f5090",
+      "entry_sha256": "ad3886b1fccce4aebaf89823884c5d342b1cd205ae5136f307a2190788852ede"
+    },
+    {
+      "suite": "transit_operation_safety",
+      "mode": "headless",
+      "checks": 15,
+      "failed": 0,
+      "log_sha256": "1397f473c8ab669537c9564b5ba690493f917b6446f497eae722db3aa1904ed9",
+      "entry_sha256": "da3f9eac9d75d616f0664b801309377b1c730c2cfa6d924a017aa20cdb8bd4dc"
+    },
+    {
+      "suite": "terminal_turnback",
+      "mode": "headless",
+      "checks": 68,
+      "failed": 0,
+      "log_sha256": "e87f9895f9056817d5821c5d9ffbb10b2cada52c46ef5d4c461f69d211d91859",
+      "entry_sha256": "e03baf412bb3b8a24873b180cab2743e9ac1e52655f70a776efaacd1f1a1f9e3"
+    },
+    {
+      "suite": "review_fix_regen",
+      "mode": "headless",
+      "checks": 58,
+      "failed": 0,
+      "log_sha256": "ceeb9543df290e31c9531559b4a66cdc41719dabe81c00b252caf7e100f54bde",
+      "entry_sha256": "728674bc5bd2897917b4f61ad82b762e4a049ef2590165b02c87fbf075217f20"
+    },
+    {
+      "suite": "transit_operations",
+      "mode": "headless",
+      "checks": 39,
+      "failed": 0,
+      "log_sha256": "e5f4d6787af39afc2e3e96305632b429e42065a1f42f946f29132c6fa28b407c",
+      "entry_sha256": "63852709304918d8a9699093f506138bfbdfe5e7f25c6b84bd695347d264c793"
+    },
+    {
+      "suite": "express_six",
+      "mode": "headless",
+      "checks": 30,
+      "failed": 0,
+      "log_sha256": "244a99b2dd6defd54fb4816d00c2aef994c4e3c23bda305641d744c6226a42e1",
+      "entry_sha256": "21559ef08b15fd89830bc92ccd093b21d79c647f53067e49ebe2284bfc1923b6"
+    },
+    {
+      "suite": "transit_operations_view",
+      "mode": "native",
+      "checks": 71,
+      "failed": 0,
+      "log_sha256": "dde8f8d7258a62e28d4594ac6b32ab584563e0383193368e1f9e2f736fdefbe1",
+      "entry_sha256": "d231325cc67e05f04a57389282b9082ec84866c7dcfe89a9d9f307b735e4a483"
+    },
+    {
+      "suite": "dispatch_ribbon",
+      "mode": "native",
+      "checks": 75,
+      "failed": 0,
+      "log_sha256": "f9af7fe82f1c61de81758398d5100831b3030183258d793ae076937b7232d2ff",
+      "entry_sha256": "62ba6505f8b38f326e15d575a5d3d0b1e58f7eb2a370bc4f1f23615cbe6f1360"
+    },
+    {
+      "suite": "route_overlay",
+      "mode": "headless",
+      "checks": 54,
+      "failed": 0,
+      "log_sha256": "20d0a914220c3c014aef5af355c4f986cfbf096265d5f1bb6cf2c8f9df01981f",
+      "entry_sha256": "a14fb775dc79f380b83b64a2b41e4b49d663f5044fffc140926e106585fb609c"
+    },
+    {
+      "suite": "dispatch_curve_neighbors",
+      "mode": "headless",
+      "checks": 33,
+      "failed": 0,
+      "log_sha256": "f3be1d885c444d20abec19bd9b75777ccd6ff2f1a76c96a5d04e0534bb354d16",
+      "entry_sha256": "4e2402e130db0c81228e7f24ef23feb646e1eed6177b9a5592796cbcf347c5e8"
+    }
+  ],
+  "integrated_checks": 1082,
+  "integrated_failed": 0,
+  "native_checks": 146,
+  "native_frames": {
+    "s1.png": "93650d1471eb54ea7bd96c8e835b2b92504d7af12b83198068539d70504b95e6",
+    "s2.png": "602241d0c3af9893b33df146cbcfb622aca6ae3e0ef39d7a1c83673ca471ab3f"
+  },
+  "capture_scope": "Pinned real C ribbon and model in native GL before combined operations; final integrated rehearsal with no PNG writes. Capture/rehearsal counts not added together.",
+  "capture_inputs": {
+    "core/dispatch_ribbon.gd": "b98631bc2abf28a29dd343a1227aaf83590bff5b29569db182b6e88ebf15fe8a",
+    "core/route_overlay.gd": "1614349869d93d3b59a634b4941d21e2b32af77d6fe738ca1bbe0cbc53f0327f",
+    "tests/test_dispatch_ribbon.gd": "62ba6505f8b38f326e15d575a5d3d0b1e58f7eb2a370bc4f1f23615cbe6f1360",
+    "core/dispatch_curve.gd": "e83b84cd6f6a5492c263e3687bb7b97562a9772ad548a2124ff32a299a2fcfd1",
+    "core/city_model.gd": "8a181c6aa49dd1661503e4187e912a00f6e32419ba851a4d33177509d845b1ea",
+    "core/transit_operation_config.json": "081c5f25c0198d717c8a37f182f99fc42e1c7c9fc122882878405095045a9c9f"
+  },
+  "capture_modes": [
+    "DISPATCH_RIBBON checks=71 passed=71 failed=0",
+    "DISPATCH_RIBBON checks=75 passed=75 failed=0",
+    "DISPATCH_RIBBON checks=79 passed=79 failed=0"
+  ],
+  "inherited_warnings": [
+    "WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.",
+    "WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.",
+    "WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource."
+  ],
+  "validation_log_sha256": "26eb7d0157b92c599737a12fcc2b2bd174211bc2df801463cd6b158a46d51d30"
+}

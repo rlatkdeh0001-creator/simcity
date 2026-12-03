@@ -62,8 +62,13 @@ static func _restore_object(target,snapshot:Dictionary):
 static func _copy(value:Variant)->Variant:
  return bytes_to_var(var_to_bytes(value))
 func boot(checkpoint:Dictionary)->Dictionary:
+ var problem:=Model.validate_transit_lines(checkpoint.model.values.get("transit_lines",[]))
+ if not problem.is_empty():return _error(problem)
  city=Model.new()
  _restore_object(city,checkpoint.model)
+ # Pre-E6 checkpoints stored one physical vehicle and no editable hourly schedule.
+ for line:Dictionary in city.transit_lines:
+  if not line.has("dispatch_curve"):line.dispatch_curve=Model.DispatchCurve.counts({},1)
  city._detached_worker=true
  if not checkpoint.model.values.has("loans"):
   city.loans.last_day=city.clock.day();city.loans.evaluated_day=city.clock.day()
