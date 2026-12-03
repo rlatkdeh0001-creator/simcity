@@ -30,7 +30,7 @@ func run():
  var result:Dictionary=worker.run_step({"base_tick":0,"base_revision":0},float(city.config.development_interval_seconds),1)
  check(result.has("transit_state"),"worker publishes scheduled transit state")
  if result.has("transit_state"):
-  check(result.transit_state.visible.size()==3,"32 metre train consists of locomotive and two real cars")
+  check(result.transit_state.visible.map(func(p):return p.asset_id)==["train-express-cab-01","train-express-car-01","train-express-car-01","train-express-car-01","train-express-car-01","train-express-cab-01"],"worker publishes two express cabs around four passenger cars")
   var first:Dictionary=result.transit_state.duplicate(true)
   for i in range(2,21):result=worker.run_step({"base_tick":i-1,"base_revision":0},float(city.config.development_interval_seconds),i)
   check(result.transit_state.visible!=first.visible,"accepted logical ticks move full consist")
@@ -51,11 +51,11 @@ func run():
   var operation=load("res://core/transit_operations.gd").new()
   operation.advance(sample_city,1.0)
   var initial:Dictionary=sample_city.transit_state.duplicate(true)
-  check(initial.visible.size()==(4 if kind in ["metro","freight"] else 3),"full original consist inventory "+kind)
+  check(initial.visible.size()==(6 if kind=="rail" else 4),"full consist inventory "+kind)
   var total:=0.0
   for pose:Dictionary in initial.visible:
    if not pose.get("cargo",false):total+=pose.length_m
-  check(total==({"rail":32.0,"metro":64.0,"freight":26.0}[kind]),"physical consist length "+kind)
+  check(total==({"rail":30.0,"metro":64.0,"freight":26.0}[kind]),"physical consist length "+kind)
   operation.advance(sample_city,1.0)
   check(sample_city.transit_state.visible==initial.visible,"full dwell before departure "+kind)
   var last_departure:float=-INF;var departures:=0;var bounded:=true;var dwelled:=false;var schedule:=true

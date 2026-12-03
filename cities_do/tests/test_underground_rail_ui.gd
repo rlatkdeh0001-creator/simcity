@@ -103,7 +103,7 @@ func test_warning_b():
 ## Same worker flow as transit_operations_fixture.populate: fixed development steps until a rail car matches.
 func advance_until(city,matches:Callable)->Dictionary:
  var target:Dictionary={}
- for step in range(400):
+ for step in range(800):
   city.simulation.resume();city.advance_society(city.config.development_interval_seconds);city.simulation.validation_publish()
   for pose:Dictionary in city.transit_state.get("visible",[]):
    if pose.kind=="rail" and matches.call(pose):target=pose
@@ -133,7 +133,7 @@ func train_depth_probes(target:Dictionary,structure:Dictionary):
  var renderer=game.world_renderer
  var previous:Array=game.city.transit_state.visible
  var retained:Sprite2D=renderer.transit_cars.get(target.id)
- # Move only the renderer's copy of the real locomotive pose along its own track.
+ # Move only the renderer's copy of the real lead cab pose along its own track.
  # The west descent starts at x=16 and drops 10m over 72 cells.
  for expected_depth:float in [0.0,-2.0,-4.0,-4.5,-5.0,-6.0]:
   var pose:=target.duplicate();pose.position.x=(16.0-expected_depth*7.2)*4
@@ -167,7 +167,7 @@ func native_capture(trench_path:String,underground_path:String):
  # Real stations, line and trains: ground -> 3.5% trench -> portal -> tunnel under a road -> back up.
  var city=load("res://core/city_model.gd").new(210,100,42)
  city.population_enabled=false;city.happiness_enabled=false;city.funds=1000000
- city.config.development_interval_seconds=.5 # Sample the moving consist finely enough to straddle -5m on publication.
+ city.config.development_interval_seconds=.25 # At 12m/s each publication advances at most 3m, less than a car pitch.
  city.add_road(PackedVector2Array([Vector2(2,40),Vector2(110,40)]),"local",true,4)
  for x:float in [30.0,70.0]:check(city.public_facilities.place("train-station-01",Vector2(x,33.0),0,true).ok,"capture station")
  var a:PackedVector2Array=city.public_facilities.lots[0].internal_points
@@ -191,10 +191,11 @@ func native_capture(trench_path:String,underground_path:String):
  game.city=city
  city.enable_simulation_worker();city.simulation.worker.Suspend()
  var portal_x:=16.0+201.6/4.0
- # One moving consist straddles -5m, with its lead car still on the open side of the portal.
+ # At x=52 the slope reaches -5m. The next centre trails the lead cab by 5.125m.
+ # Pick a frame with only that cab below -5m, still on the open side of the portal.
  var target:=await advance_until(city,func(pose:Dictionary):
   var p:Vector2=pose.position/4
-  return pose.asset_id=="train-loco-01" and pose.heading.x>0 and p.x>52.2 and p.x<54.5 and absf(p.y-(y+30))<1)
+  return pose.asset_id=="train-express-cab-01" and pose.heading.x>0 and p.x>52.1 and p.x<53.2 and absf(p.y-(y+30))<1)
  game.public_controller.cancel();game.select_transport_tab(2);game.mode="select"
  var span:=absf((game.world_renderer.iso(Vector2(portal_x+6,y+30))-game.world_renderer.iso(Vector2(16,y+30))).x)
  game.map_zoom=clampf(1500.0/span,.6,1.6)
@@ -228,12 +229,12 @@ func native_capture(trench_path:String,underground_path:String):
    check(not sprite.is_visible_in_tree() and sprite.get_parent() in rail_trenches and float(sprite.get_meta("rail_trench_surface_fraction",1.0))<.5,"car %s is in the trench but its surface roof sliver is hidden"%pose.id)
    var bounds:=Rect2(game.origin+(sprite.position+sprite.offset*sprite.scale)*game.map_zoom,sprite.texture.get_size()*sprite.scale*game.map_zoom)
    check(frame.encloses(bounds) and (not game.drawer.visible or not bounds.intersects(game.drawer.get_global_rect())),"shallow car %s fits in the viewport clear of the drawer"%pose.id)
- check(shallow_sprites.size()==2 and deep_sprites.size()==1,"one descending consist straddles -5m: %s"%str(depths))
+ check(shallow_sprites.size()==5 and deep_sprites.size()==1,"one descending express consist straddles -5m: %s"%str(depths))
  game.transit_view.underground=true;game.transit_view.sync_visibility()
  check(game.transit_view.metro_layer.visible and not deep_sprites.is_empty() and deep_sprites.all(func(sprite):return not sprite.is_visible_in_tree()),"the deep open-trench car stays hidden in underground view")
- check(not shallow_sprites.is_empty() and shallow_sprites.all(func(sprite):return sprite.is_visible_in_tree()),"both retained shallow coaches reappear in underground view")
+ check(not shallow_sprites.is_empty() and shallow_sprites.all(func(sprite):return sprite.is_visible_in_tree()),"all five retained shallow cars reappear in underground view")
  game.transit_view.underground=false;game.transit_view.sync_visibility()
- check(not shallow_sprites.is_empty() and shallow_sprites.all(func(sprite):return not sprite.is_visible_in_tree()),"both retained coaches hide again on returning to surface view")
+ check(not shallow_sprites.is_empty() and shallow_sprites.all(func(sprite):return not sprite.is_visible_in_tree()),"all five retained shallow cars hide again on returning to surface view")
  var trench_poles:=0
  for node in game.world_renderer.catenary_nodes:
   if node.get_parent() in rail_trenches:trench_poles+=1
@@ -258,7 +259,7 @@ func native_capture(trench_path:String,underground_path:String):
  var tunnel_cars:=0
  for sprite in game.world_renderer.transit_cars.values():
   if sprite.is_visible_in_tree() and sprite.get_parent()==game.transit_view.metro_layer:tunnel_cars+=1
- check(lead!=null and lead.is_visible_in_tree() and tunnel_cars==3,"the full consist in the covered tunnel draws on the underground layer like a metro train: %d"%tunnel_cars)
+ check(lead!=null and lead.is_visible_in_tree() and tunnel_cars==6,"the full consist in the covered tunnel draws on the underground layer like a metro train: %d"%tunnel_cars)
  if not underground_path.is_empty():
   await RenderingServer.frame_post_draw
   var image:=root.get_texture().get_image()

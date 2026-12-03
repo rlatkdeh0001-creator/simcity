@@ -74,24 +74,37 @@ func test_motion(kind: String):
  var ops = load("res://core/transit_operations.gd").new()
  var previous: Dictionary = {}
  var non_teleport := true
+ var facing_kept := true
+ var cab_moved_forward := false
  var reversed := false
  var dwelled := false
+ var first_id := ""
  var first: Vector2 = Vector2.ZERO
  var return_near_start := false
  for step in range(300):
   ops.advance(city,0.25)
   var poses: Array = city.transit_state.visible
   if poses.is_empty():continue
-  if previous.is_empty():first = poses[0].position
+  if previous.is_empty():first = poses[0].position;first_id = poses[0].id
   for pose: Dictionary in poses:
    if previous.has(pose.id):
     var old: Dictionary = previous[pose.id]
     if pose.position.distance_to(old.position)>4.1:non_teleport=false
-    if pose.heading.dot(old.heading)<-0.95:reversed=true
+    if kind=="rail":
+     # The original lead cab now travels backwards; the car bodies do not turn around.
+     if pose.heading.dot(old.heading)<=0.0:facing_kept=false
+     if pose.id==first_id:
+      var along_nose:float = (pose.position-old.position).dot(pose.heading)
+      if along_nose>0.01:cab_moved_forward=true
+      elif along_nose< -0.01 and cab_moved_forward and dwelled:reversed=true
+    elif pose.heading.dot(old.heading)<-0.95:reversed=true
    previous[pose.id]=pose
-  if reversed and poses[0].position.distance_to(first)<4:return_near_start=true
-  if step>12 and city.transit_state.lines[line.line.id].status=="dwelling":dwelled=true
+   if reversed and pose.id==first_id and pose.position.distance_to(first)<4:return_near_start=true
+  if step>12 and city.transit_state.lines[line.line.id].status=="dwelling":
+   var train:Dictionary = city.transit_state.trains[line.line.id]
+   if kind=="metro" or absf(train.distance-train.plan.legs[0].length)<0.001:dwelled=true
  check(non_teleport and not previous.is_empty(), "stable car IDs move continuously through reversal "+kind)
+ if kind=="rail":check(previous.size()==6 and facing_kept,"same six express cars keep their facing through reversal")
  check(reversed and dwelled and return_near_start, "dwell and reverse at far terminal and physically return "+kind)
 
 func test_geometry(city, kind: String, switches: Dictionary):
@@ -204,7 +217,7 @@ func test_fifo():
  var exported: Dictionary = city.simulation.export_validation_state()
  check(exported.get("transit_lines",[])==city.transit_lines and city.transit_lines.size()==1 and city.transit_lines[0].id==2 and city.transit_lines[0].stops==ids, "native worker receives final FIFO order")
  check(exported.get("next_transit_line_id",-1)==3 and city.funds==initial_funds, "native worker watermark and no charge")
- check(city.transit_state.visible.size()==3 and city.terminal_crossovers().values().all(func(x):return x.line_ids==[2]), "one surviving crossover owner with published full consist")
+ check(city.transit_state.visible.size()==6 and city.terminal_crossovers().values().all(func(x):return x.line_ids==[2]), "one surviving crossover owner with published full consist")
  var adapter = load("res://core/city_simulation_worker.gd").new()
  var boot: Dictionary = adapter.boot(exported.get("checkpoint",{}))
  check(boot.ok and adapter.city.terminal_crossovers()==city.terminal_crossovers(), "checkpoint reconstructs deterministic ownership")
