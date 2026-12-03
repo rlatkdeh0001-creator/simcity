@@ -43,6 +43,7 @@ static func catenary_draw_pieces(source:Dictionary)->Array:
 ## E3a: rail decks are rebuilt with roads or transit geometry, then catenary depths follow them.
 var structure_signature:Variant=null
 var structure_generation:=0
+var street_props=preload("res://core/street_props_view.gd").new()
 func sync_transit_structures():
  if elevated==null or actors==null:return
  var key:=hash([view.city.get_instance_id(),view.city.roads,view.city.width,view.city.height,view.transit_view.generation])
@@ -54,7 +55,9 @@ func sync_transit_structures():
   if underground!=null:underground.rebuild()
   transit_snapshot_signature=null
  sync_catenary()
- if rebuilt:sync_transit_cars() # An unchanged pose still needs its new trench and wall.
+ if rebuilt:
+  street_props.update(self,0.0)
+  sync_transit_cars() # An unchanged pose still needs its new trench and wall.
 ## Deck catenary draws after its own deck surface and trains, before the near barrier face.
 func deck_catenary_depth(commands:Array,fronts:Array,depth:float)->float:
  var best:=-INF
@@ -451,6 +454,7 @@ func paint(canvas:CanvasItem,kind:String):
   "roads":
    for shape in road_shapes:canvas.draw_colored_polygon(shape[0],shape[1])
    for polygon in stripes:canvas.draw_colored_polygon(polygon,Color("e8e7dc"))
+   for polygon in street_props.ground_marks:canvas.draw_colored_polygon(polygon,Color("e8e7dc"))
    for polygon in direction_arrows:canvas.draw_colored_polygon(polygon,Color("e8e7dc"))
    for polygon in arrows:canvas.draw_colored_polygon(polygon,Boundary.PAINT)
   "marks":

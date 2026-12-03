@@ -417,7 +417,9 @@ static func crossing_allowed(route:Dictionary,road:Dictionary)->bool:
    var c:Vector2=road.points[j-1];var d:Vector2=road.points[j]
    if absf((b-a).normalized().cross((d-c).normalized()))<0.00001:continue
    var hit:Variant=Geometry2D.segment_intersects_segment(a,b,c,d)
-   if hit!=null:crossings.append(hit)
+   if hit!=null:
+    if road.get("kind")=="highway":return false
+    crossings.append(hit)
  for strip:PackedVector2Array in ribbons(route):
   for pavement:PackedVector2Array in ribbons(road):
    for overlap:PackedVector2Array in Geometry2D.intersect_polygons(strip,pavement):

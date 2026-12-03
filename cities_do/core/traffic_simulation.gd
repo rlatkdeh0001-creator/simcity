@@ -7,6 +7,7 @@ var network
 var vehicles: Array[Dictionary] = []
 var reservations := {} # junction ID -> vehicle ID; retained until rear clearance.
 var waiting := {}
+var street_stops := {} # Derived active stop chainages; do not overwrite authored signals.
 var signals := {} # lane ID -> {progress in metres, red}. A controlled stop line.
 var paused := false
 var elapsed := 0.0
@@ -109,6 +110,7 @@ func _receiving_clear(vehicle: Dictionary, connector: Dictionary, occupancy: Dic
 	var room: float=destination.length-vehicle.min_gap
 	for other in occupancy.get(destination.id,[]):
 		if other.id!=vehicle.id:room=minf(room,other.progress-other.length/2)
+	for line:float in street_stops.get(destination.id,[]):room=minf(room,line)
 	return room>=vehicle.length+vehicle.min_gap*2
 
 func _short_pair_second(vehicle: Dictionary, first: Dictionary) -> Dictionary:
@@ -141,10 +143,9 @@ func _short_pair_clear(vehicle: Dictionary, first: Dictionary, second: Dictionar
 	if exit.length - vehicle.min_gap < room_needed or not _receiving_clear(vehicle, second, occupancy):
 		return false
 	for lane_id in [first.id, first.to, second.id]:
-		if signals.get(lane_id, {}).get("red", false):
+		if is_finite(_next_red_line(lane_id,-INF)):
 			return false
-	var exit_signal: Dictionary = signals.get(second.to, {})
-	if exit_signal.get("red", false) and exit_signal.progress < room_needed:
+	if _next_red_line(second.to,-INF) < room_needed:
 		return false
 	if vehicle.has("stop_distance"):
 		var to_first: float = network.lanes[vehicle.lane].length - vehicle.progress
@@ -184,9 +185,16 @@ func _refresh_short_pair(vehicle: Dictionary, occupancy: Dictionary):
 					reservations.erase(junction)
 			vehicle.erase("short_pair")
 
+func _next_red_line(lane_id:int,front:float)->float:
+	var nearest:=INF
+	var signal_line:Dictionary=signals.get(lane_id,{})
+	if signal_line.get("red",false) and signal_line.progress>=front-.0001:nearest=signal_line.progress
+	for line:float in street_stops.get(lane_id,[]):
+		if line>=front-.0001:nearest=minf(nearest,line)
+	return nearest
+
 func _red_ahead(vehicle: Dictionary) -> bool:
-	if not signals.has(vehicle.lane) or not signals[vehicle.lane].red:return false
-	return signals[vehicle.lane].progress>=vehicle.progress+vehicle.length/2-.0001
+	return is_finite(_next_red_line(vehicle.lane,vehicle.progress+vehicle.length/2))
 
 func _reserve_junctions(occupancy: Dictionary):
 	var by_id := {}
@@ -256,8 +264,8 @@ func _constraint(vehicle: Dictionary, occupancy: Dictionary) -> Dictionary:
 			if gap < best.gap:
 				best = {"gap":gap,"speed":other.speed}
 			break
-		if signals.has(lane_id) and signals[lane_id].red:
-			var line: float = signals[lane_id].progress
+		var line:=_next_red_line(lane_id,progress+vehicle.length*.5-travelled)
+		if is_finite(line):
 			var distance: float = travelled+line-progress-vehicle.length/2
 			# Already committed past the line: never snap a vehicle backwards.
 			if distance >= -0.0001 and distance < best.gap: best = {"gap":maxf(0,distance),"speed":0.0}

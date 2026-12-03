@@ -10,14 +10,22 @@ var config:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://cor
 var signature:int=0
 var plans:Dictionary={}
 var conflict_zones:Array=[]
+var street=preload("res://core/street_controls.gd").new()
+var bus_bindings:Dictionary={}
+var street_timeline:Array=[]
 func rebuild(city):
  var key:int=hash([city.transit_routes,city.roads,city.public_facilities.lots,city.transit_lines])
  if key==signature:return
  signature=key;plans.clear()
+ street.build(city);bus_bindings.clear()
  conflict_zones.clear()
  for x:Dictionary in Crossover.owned(city).values():conflict_zones.append(Crossover.conflict_zone(x))
  for line:Dictionary in city.transit_lines:
-  if line.kind!="bus":plans[line.id]=Planner.new().rail_plan(city,line)
+  if line.kind!="bus":
+   plans[line.id]=Planner.new().rail_plan(city,line)
+   var half_length:=0.0
+   for car:Array in consist(line.kind):half_length+=float(car[1])*.5
+   street.index_plan(line.id,plans[line.id],half_length)
 func advance(city,seconds:float):
  if seconds<=0:return
  rebuild(city)
@@ -29,6 +37,8 @@ func advance(city,seconds:float):
  for id:Variant in state.lines.keys():
   if not keep.has(id):state.lines.erase(id)
  var accumulator:float=state.get("accumulator",0.0)+seconds
+ street_timeline.clear()
+ var has_buses:bool=city.transit_lines.any(func(line):return line.kind=="bus")
  while accumulator+0.0000001>=STEP:
   state.seconds+=STEP
   for line:Dictionary in city.transit_lines:
@@ -79,6 +89,8 @@ func advance(city,seconds:float):
     if train.get("departure_pending",false) and train.distance>old:
      train.departures+=1;train.last_departure=state.seconds;train.departure_pending=false
    else:train.distance=old;train.speed=0.0;state.lines[line.id].status="waiting"
+  street.step(state,STEP,config)
+  if has_buses and not state.street_controls.is_empty():street_timeline.append(state.street_controls)
   accumulator-=STEP
  state.accumulator=accumulator
  state.visible=[]
@@ -287,7 +299,18 @@ func advance_buses(city,seconds:float):
    asset.max_speed=config.bus_speed_mps
    found=not bus_simulation.spawn_line(asset,plan,line).is_empty()
   state.lines[line.id]={"status":"running" if found else "waiting"}
- bus_simulation.update(seconds)
+ if street_timeline.is_empty():
+  bus_simulation.street_stops.clear();bus_simulation.update(seconds)
+ else:
+  if bus_bindings.is_empty():bus_bindings=street.bind(bus_network)
+  # Feed the same accepted fixed samples to the bus, not just the final light
+  # of an entire publication. Preserve the bus fractional-time remainder.
+  var remaining:=seconds
+  for controls:Dictionary in street_timeline:
+   street.apply(bus_simulation,bus_bindings,controls)
+   var slice:=minf(remaining,STEP-bus_simulation.accumulator)
+   bus_simulation.update(slice);remaining-=slice
+  if remaining>0:bus_simulation.update(remaining)
  var visible:Array=[];var paths:Dictionary={};var previous_paths:Dictionary=saved.get("route_paths",{})
  for vehicle:Dictionary in bus_simulation.vehicles:
   # Fill missing provenance on the first unchanged tick of a legacy checkpoint.

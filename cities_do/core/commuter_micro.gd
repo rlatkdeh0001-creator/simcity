@@ -35,8 +35,9 @@ func _constraint(vehicle: Dictionary, occupancy: Dictionary) -> Dictionary:
    var gap: float = travelled+other.progress-progress-(vehicle.length+other.length)*.5
    if gap<best.gap:best={"gap":gap,"speed":other.speed}
    break
-  if signals.has(lane_id) and signals[lane_id].red:
-   var distance: float = travelled+signals[lane_id].progress-progress-vehicle.length*.5
+  var line:=_next_red_line(lane_id,progress+vehicle.length*.5-travelled)
+  if is_finite(line):
+   var distance: float = travelled+line-progress-vehicle.length*.5
    if distance>=-.0001 and distance<best.gap:best={"gap":maxf(0,distance),"speed":0.0}
   var next_index := index+1
   if next_index<vehicle.route.size():

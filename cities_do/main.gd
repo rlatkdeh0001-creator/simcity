@@ -342,8 +342,9 @@ func _process(delta: float):
 	if water_overlay != null: water_overlay.update_state(delta)
 	if treasury_label != null: treasury_label.text = "자금: %s" % city.Economy.format_amount(city.funds)
 	if power_overlay != null: power_overlay.update_state(delta)
+	if world_renderer!=null:world_renderer.street_props.update(world_renderer,delta)
 	if traffic != null and traffic.running:
-		traffic.update(delta)
+		traffic.update_city(city,delta)
 		queue_redraw()
 
 
