@@ -53,34 +53,40 @@ func build_graph(city,kind:String):
 func rail_plan(city,line:Dictionary)->Dictionary:
  nodes.clear();edges.clear();outgoing.clear();node_heights.clear()
  var kind:String="metro" if line.kind=="metro" else "rail"
- var targets:Array[int]=[]
+ # A stop may be served on any of its pairs. These are alternative goal nodes,
+ # never edges: arrival must continue on the same physical track.
+ var targets:Array=[]
  var stations:Array[Dictionary]=[]
  for id:Variant in line.stops:
   var found:=false
   for lot:Dictionary in city.public_facilities.lots:
    if lot.id!=id or lot.get("internal_kind","")!=kind:continue
-   var p:PackedVector2Array=lot.internal_points
-   targets.append(node((p[0]+p[-1])*2));stations.append(lot);found=true;break
+   var alternatives:Array[int]=[]
+   for p:PackedVector2Array in preload("res://core/transit_routes.gd").station_pairs(lot):
+    alternatives.append(node((p[0]+p[-1])*2))
+   if alternatives.is_empty():return failure()
+   targets.append(alternatives);stations.append(lot);found=true;break
   if not found:return failure()
  build_graph(city,kind)
  if targets.size()<2:return failure()
  var best:Dictionary={}
  if not line.get("turnback",false):
-  for start:int in outgoing.get(targets[0],[]):
-   var candidate:=cycle(start,targets)
-   if not candidate.is_empty() and (best.is_empty() or candidate.length<best.length):best=candidate
+  for platform:int in targets[0]:
+   for start:int in outgoing.get(platform,[]):
+    var candidate:=cycle(start,targets)
+    if not candidate.is_empty() and (best.is_empty() or candidate.length<best.length):best=candidate
  if best.is_empty():
   if not line.get("turnback",false) and not line.get("allow_turnback",false):return failure()
   var open := _open_path(targets, stations, city, line)
   return open if not open.is_empty() else Crossover.failure()
- var center:=PackedVector2Array([nodes[targets[0]]]);var hosts:Array=[]
+ var center:=PackedVector2Array([nodes[edges[best.edges[0]].a]]);var hosts:Array=[]
  var stop_vertices:Array[int]=[0];var next_stop:=1
  # Review fix 2: one route id per plan segment, so each car knows the route it runs on.
  var routes:=PackedInt32Array()
  for id:int in best.edges:
   center.append(nodes[edges[id].b]);routes.append(edges[id].host)
   if not edges[id].host in hosts:hosts.append(edges[id].host)
-  if next_stop<targets.size() and edges[id].b==targets[next_stop]:stop_vertices.append(center.size()-1);next_stop+=1
+  if next_stop<targets.size() and edges[id].b in targets[next_stop]:stop_vertices.append(center.size()-1);next_stop+=1
  var network=Network.new()
  var points:PackedVector2Array=network._offset(center,4.15 if kind=="metro" else 2.0,true)
  var distances:=PackedFloat64Array([0.0])
@@ -89,10 +95,13 @@ func rail_plan(city,line:Dictionary)->Dictionary:
  for i in range(stop_vertices.size()):stops.append({"id":line.stops[i],"distance":distances[stop_vertices[i]]})
  return {"ok":true,"points":points,"distances":distances,"length":distances[-1],"stops":stops,"hosts":hosts,"kind":kind,"routes":routes}
 
-func _open_path(targets: Array[int], stations: Array[Dictionary], city, line: Dictionary) -> Dictionary:
+func _open_path(targets: Array, stations: Array[Dictionary], city, line: Dictionary) -> Dictionary:
+ # Multi-pair through stations do not synthesize a terminal switch. Regular
+ # v2 and metro terminals retain their explicit line-owned turnback policy.
+ if targets[0].size()!=1 or targets[-1].size()!=1:return {}
  var best: Dictionary = {}
  var chosen: Array = []
- for start: int in outgoing.get(targets[0], []):
+ for start: int in outgoing.get(targets[0][0], []):
   var first := _switch_at(stations[0], edges[start].heading)
   if first.is_empty() or not Crossover.available(city, first):continue
   var fixed: Array = line.get("terminal_ports", [])
@@ -110,14 +119,14 @@ func _open_path(targets: Array[int], stations: Array[Dictionary], city, line: Di
    best = candidate
    chosen = [first, last]
  if best.is_empty():return {}
- var center := PackedVector2Array([nodes[targets[0]]])
+ var center := PackedVector2Array([nodes[targets[0][0]]])
  var vertices: Array[int] = [0]
  var hosts: Array = []
  var edge_hosts := PackedInt32Array()
  for id: int in best.edges:
   center.append(nodes[edges[id].b]);edge_hosts.append(edges[id].host)
   if not edges[id].host in hosts:hosts.append(edges[id].host)
-  if vertices.size() < targets.size() and edges[id].b == targets[vertices.size()]:vertices.append(center.size()-1)
+  if vertices.size() < targets.size() and edges[id].b in targets[vertices.size()]:vertices.append(center.size()-1)
  var forward := _turnback_leg(center, vertices, line.stops, chosen[0], edge_hosts)
  var backwards := PackedVector2Array(center);backwards.reverse()
  var back_hosts := edge_hosts.duplicate();back_hosts.reverse()
@@ -174,19 +183,19 @@ func _turnback_leg(center: PackedVector2Array, vertices: Array[int], ids: Array,
  lead.append_array(routes)
  return {"points":points,"distances":distances,"length":distances[-1],"stops":stops,"routes":lead}
 
-func cycle(start:int,targets:Array[int],finishes:Dictionary={ })->Dictionary:
+func cycle(start:int,targets:Array,finishes:Dictionary={ })->Dictionary:
  var first:Dictionary=edges[start]
- var stage:int=2 if first.b==targets[1] else 1
+ var stage:int=2 if first.b in targets[1] else 1
  var key:String="%d:%d"%[start,stage]
  var pending:Array[String]=[key];var costs:Dictionary={key:first.length};var states:Dictionary={key:[start,stage]};var previous:Dictionary={}
  while not pending.is_empty():
   pending.sort_custom(func(a,b):return float(costs[a])<float(costs[b]))
   var current:String=pending.pop_front();var state:Array=states[current];var incoming:Dictionary=edges[state[0]]
   var port := -1
-  if not finishes.is_empty() and state[1]==targets.size() and incoming.b==targets[-1]:
+  if not finishes.is_empty() and state[1]==targets.size() and incoming.b in targets[-1]:
    for finish_port: int in finishes:
     if Vector2(finishes[finish_port].axis).dot(incoming.heading)<-0.99999:port=finish_port;break
-  if port>=0 or (finishes.is_empty() and state[1]==targets.size() and incoming.b==targets[0] and incoming.heading.dot(first.heading)>.965):
+  if port>=0 or (finishes.is_empty() and state[1]==targets.size() and incoming.b==first.a and incoming.heading.dot(first.heading)>.965):
    var result:Array[int]=[];var cursor:String=current
    while true:
     result.push_front(states[cursor][0])
@@ -197,7 +206,7 @@ func cycle(start:int,targets:Array[int],finishes:Dictionary={ })->Dictionary:
    var following:Dictionary=edges[next]
    if incoming.heading.dot(following.heading)<.965:continue
    var progress:int=state[1]
-   if progress<targets.size() and following.b==targets[progress]:progress+=1
+   if progress<targets.size() and following.b in targets[progress]:progress+=1
    var next_key:String="%d:%d"%[next,progress]
    var cost:float=costs[current]+following.length
    if costs.has(next_key) and float(costs[next_key])<=cost:continue

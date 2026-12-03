@@ -159,7 +159,7 @@ func _bind_demolition_toggle() -> void:
 
 func _toggle_demolition_from_hud(toggle: Callable) -> void:
 	# The HUD cancels placement (clearing the station tool) before assigning demolition mode.
-	var was_train_station: bool=mode=="public_placement" and public_controller.asset_id=="train-station-01"
+	var was_train_station: bool=mode=="public_placement" and city.TransitRoutes.is_rail_station(public_controller.asset_id)
 	toggle.call()
 	if was_train_station and mode=="demolish":_demolition_preference="rail"
 
@@ -535,7 +535,7 @@ func station_removal_draft(kind:String,id:int)->Variant:
 	if kind!="public_facility":return null
 	var owned:=false
 	for lot:Dictionary in city.public_facilities.lots:
-		if lot.id==id and lot.has("internal_route_id"):owned=true
+		if lot.id==id and lot.has("internal_kind"):owned=true
 	if not owned:return null
 	var after:Dictionary=Operations.draft(city)
 	after.public_facilities.lots=after.public_facilities.lots.filter(func(lot):return lot.id!=id)

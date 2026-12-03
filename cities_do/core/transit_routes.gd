@@ -55,6 +55,29 @@ static func station_ports(spec:Dictionary,center:Vector2,front:Vector2)->Diction
   ports.append({"kind":"rail","point":point,"outward":side*(-1 if i==0 else 1),"rail_top_z_m":float(ends[i][2])})
  return {"ok":true,"points":points,"ports":ports,"width_m":float(spec.trackway_width_m),"track_offsets_m":offsets,"platform_length_m":float(spec.platform_length_m),"max_consist_length_m":float(spec.max_consist_length_m)}
 
+## central-station-v3/spec.json (bc03b69): four separate 32m through pairs.
+## Each centreline uses the ordinary 7.6m double-track profile, not an 8-track fan.
+static func central_station_ports(center:Vector2,front:Vector2)->Dictionary:
+ var side:=Vector2(front.y,-front.x)
+ var pairs:Array[PackedVector2Array]=[];var ports:Array[Dictionary]=[]
+ for y_m:float in [-12.0,0.0,12.0,24.0]:
+  var mid:=center-front*y_m/METRES_PER_CELL
+  var ends:=PackedVector2Array()
+  for sign_value:float in [-1.0,1.0]:
+   var outward:=side*sign_value
+   var point:=mid+outward*16.0/METRES_PER_CELL
+   ends.append(point);ports.append({"kind":"rail","point":point,"outward":outward,"rail_top_z_m":0.0})
+  pairs.append(ends)
+ return {"pairs":pairs,"ports":ports}
+
+## Read both multi-pair lots and the original v2/metro checkpoint schema.
+static func station_pairs(lot:Dictionary)->Array:
+ if lot.has("internal_pairs"):return lot.internal_pairs
+ return [lot.internal_points] if lot.has("internal_points") else []
+
+static func is_rail_station(asset_id:String)->bool:
+ return asset_id in ["train-station-01","central-station"]
+
 ## Validate detached transport before changing any worker state.
 static func snapshot_error(rows:Variant,width:int,height:int)->String:
  if not rows is Array:return "transit routes must be an array"
@@ -175,13 +198,15 @@ static func plan(city,points:PackedVector2Array,kind:String,ignore_id:int=-1,hei
  var occupied:Array=[]
  for building:Dictionary in city.buildings:occupied.append(city.footprint(building))
  for lot:Dictionary in city.public_facilities.lots:
-  if kind=="rail" and lot.get("internal_kind","")=="rail" and lot.has("internal_points"):
-   var corridor:=profile("rail");corridor.points=lot.internal_points
+  if kind=="rail" and lot.get("internal_kind","")=="rail":
+   var corridor:=profile("rail")
    var pieces:Array[PackedVector2Array]=[lot.polygon]
-   for strip:PackedVector2Array in ribbons(corridor):
-    var remaining:Array[PackedVector2Array]=[]
-    for piece:PackedVector2Array in pieces:remaining.append_array(Geometry2D.clip_polygons(piece,strip))
-    pieces=remaining
+   for pair:PackedVector2Array in station_pairs(lot):
+    corridor.points=pair
+    for strip:PackedVector2Array in ribbons(corridor):
+     var remaining:Array[PackedVector2Array]=[]
+     for piece:PackedVector2Array in pieces:remaining.append_array(Geometry2D.clip_polygons(piece,strip))
+     pieces=remaining
    occupied.append_array(pieces)
   else:occupied.append(lot.polygon)
  for facility:Dictionary in city.power.plants+city.water.facilities:occupied.append(city.power_plant_footprint(facility))
@@ -244,7 +269,7 @@ static func plan(city,points:PackedVector2Array,kind:String,ignore_id:int=-1,hei
  return result
 
 static func station_contact_only(route:Dictionary,polygon:PackedVector2Array,ports:PackedVector2Array)->bool:
- if route.kind!="rail" or ports.size()!=2:return false
+ if route.kind!="rail" or ports.is_empty():return false
  var contact:=false
  for end:Vector2 in [route.points[0],route.points[-1]]:
   for port:Vector2 in ports:

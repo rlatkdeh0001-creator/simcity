@@ -1,0 +1,9 @@
+{
+  "source_commit": "bc03b69",
+  "facilities": [
+    {"id":"clock-square","name":"시계탑 광장","engine":"landmark","width":8,"depth":8,"height_m":25.45,"model":"res://assets/landmarks/clock-square.glb","preview":"res://assets/landmarks/clock-square.png","price_key":"landmark.clock-square.construction","milestone":4,"population":5000,"requirement":"parks","minimum":5,"effects":{"happiness_points":5,"radius_m":1500,"nearby_commercial_sales_bonus":0.10}},
+    {"id":"central-station","name":"중앙역","engine":"landmark","width":8,"depth":16,"model":"res://assets/landmarks/central-station.glb","preview":"res://assets/landmarks/central-station.png","price_key":"landmark.central-station.construction","milestone":6,"population":25000,"requirement":"passenger_lines","minimum":1,"effects":{"traffic_reduction":0.10,"neighbor_freight_cost_reduction":0.15,"tourism":"standard"}},
+    {"id":"world-expo","name":"국제 박람회장","engine":"landmark","width":8,"depth":8,"height_m":13.18,"model":"res://assets/landmarks/world-expo.glb","preview":"res://assets/landmarks/world-expo.png","price_key":"landmark.world-expo.construction","milestone":7,"population":50000,"requirement":"trading_neighbors","minimum":3,"effects":{"export_unit_price_bonus":0.15,"neighbor_relations":"increase","tourism":"large"}},
+    {"id":"sky-tower","name":"스카이타워","engine":"landmark","width":8,"depth":8,"height_m":92.0,"model":"res://assets/landmarks/sky-tower.glb","preview":"res://assets/landmarks/sky-tower.png","price_key":"landmark.sky-tower.construction","milestone":8,"population":100000,"requirement":"stage_five_buildings","minimum":20,"effects":{"city_happiness_points":3,"immigration_bonus":0.20,"tourism":"maximum"}}
+  ]
+}

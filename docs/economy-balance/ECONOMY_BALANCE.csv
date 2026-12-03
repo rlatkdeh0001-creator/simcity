@@ -1,4 +1,8 @@
 ﻿분류,항목ID,항목명,값,단위,상태,대상,현재근거,메모
+랜드마크,landmark.clock-square.construction,시계탑 광장 건설비,50000,D/개,설계 임시 적용,clock-square,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
+랜드마크,landmark.central-station.construction,중앙역 건설비,150000,D/개,설계 임시 적용,central-station,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
+랜드마크,landmark.world-expo.construction,국제 박람회장 건설비,300000,D/개,설계 임시 적용,world-expo,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
+랜드마크,landmark.sky-tower.construction,스카이타워 건설비,600000,D/개,설계 임시 적용,sky-tower,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
 관리정보,sheet.purpose,경제 수치 통합 관리대장,단일 편집 원본,설명,참고,전체,docs/SKILL_HANDOFF_KO.md,공공시설 1B 가격·용량은 런타임이 이 CSV에서 읽음. 내보내기용 복사본은 tools/sync_public_economy.py로 동기화. 다른 분야의 제안/미정값은 적용하지 않음.
 기본설정,currency.code,재화 영문명,doth,문자,적용중,도시,cities_do/core/economy_config.gd,
 기본설정,currency.name_ko,재화 한국어 발음,도쓰,문자,적용중,도시,cities_do/core/economy_config.gd,
@@ -116,6 +120,11 @@
 유지비,water_sewage.pair.upkeep,상하수관 한 쌍 월 유지비,2,doth/(8m·게임월),제안,상수관+하수관 함께 8m,docs/WATER_SEWAGE_KO.md,상수관 16+하수관 20 합산 건설비; 유지비 각 1 합산. 개별 관 항목과 중복 청구하지 않음. 미승인·미차감.
 전기 거래요금,power.highly_developed.import,전력 수입,0.0024,doth/kWh,적용중,엄청 발전한 마을,cities_do/core/power_grid.gd,내부 소비 우선. 실제 거래 kWh로 계산; 계약한도 미적용. 주민 전기 사용료와 별개.
 전기 거래요금,power.highly_developed.export,전력 수출,0.001,doth/kWh,적용중,엄청 발전한 마을,cities_do/core/power_grid.gd,내부 소비 우선. 실제 거래 kWh로 계산; 계약한도 미적용. 주민 전기 사용료와 별개.
+랜드마크,landmark.world_expo.export_price,국제 박람회장 수출 단가 배수,1.15,기본 수출 단가 대비 배수,기획 수치 임시·P1 적용,연결된 이웃에 실제 판매한 전력·상수,cities_do/core/public_facilities.gd,수입·하수 위탁 비용과 수출 물량은 불변. 일반 상품 거래는 미구현.
+랜드마크,landmark.clock_square.radius,시계탑 광장 행복도 반경,1500,m,기획 수치 임시·P1 적용,시계탑 중심에서 건물 중심까지 직선거리,cities_do/simulation/HappinessCore.World.cs,경계 포함.
+랜드마크,landmark.clock_square.happiness,시계탑 광장 행복도 가산,5,행복도 점,기획 수치 임시·P1 적용,반경 안 건물,cities_do/simulation/HappinessCore.World.cs,공급 및 일별 변동 상한 유지.
+랜드마크,landmark.sky_tower.happiness,스카이타워 행복도 가산,3,행복도 점,기획 수치 임시·P1 적용,도시 전체 건물,cities_do/simulation/HappinessCore.World.cs,시계탑 범위에서는 합산.
+랜드마크,landmark.sky_tower.immigration,스카이타워 이주 증가율,20,기본 입주 가구 수 대비 %,기획 수치 임시·P1 적용,실제 이주 가구,cities_do/simulation/PopulationState.cs,기본 5가구 입주당 1가구 추가 시도. 빈집과 기존 입주 조건 유지.
 수도 거래요금,water.highly_developed.water_import,상수 수입,0.04,doth/m³,적용중,엄청 발전한 마을,cities_do/core/water_tariffs.json,하수 외부 처리는 도시가 이웃에 지불하는 비용. 실제 거래 m³로 계산; 주민 수도 사용료와 별개.
 수도 거래요금,water.highly_developed.water_export,상수 수출,0.015,doth/m³,적용중,엄청 발전한 마을,cities_do/core/water_tariffs.json,하수 외부 처리는 도시가 이웃에 지불하는 비용. 실제 거래 m³로 계산; 주민 수도 사용료와 별개.
 수도 거래요금,water.highly_developed.sewage_disposal,하수 외부 처리,0.03,doth/m³,적용중,엄청 발전한 마을,cities_do/core/water_tariffs.json,하수 외부 처리는 도시가 이웃에 지불하는 비용. 실제 거래 m³로 계산; 주민 수도 사용료와 별개.

@@ -100,7 +100,9 @@ func _set_transit_line(index:int,kind:String,stops:Array,options:Dictionary)->Di
 		seen[id]=true
 		var found:=false
 		for lot:Dictionary in public_facilities.lots:
-			if lot.id==id and lot.public_asset_id=={"bus":"bus-stop-01","rail":"train-station-01","freight":"train-station-01","metro":"subway-entrance-01"}[kind]:found=true
+			if lot.id!=id:continue
+			if kind in ["rail","freight"]:found=TransitRoutes.is_rail_station(lot.public_asset_id)
+			else:found=lot.public_asset_id=={"bus":"bus-stop-01","metro":"subway-entrance-01"}[kind]
 		if not found:return TransitRoutes.failure("invalid_stop","종류가 같은 정류장을 선택하세요")
 	var defaults:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://core/transit_operation_config.json"))
 	var line:Dictionary={"id":next_transit_line_id,"kind":kind,"stops":stops.duplicate(),"enabled":true,"headway_seconds":defaults.headway_seconds,"dwell_seconds":defaults.dwell_seconds}
@@ -386,6 +388,7 @@ func enable_simulation_worker()->void:
 	simulation=load("res://core/city_simulation.gd").new(self)
 
 func _simulation_world_changed()->void:
+	if utilities!=null:utilities.export_price_dirty=true
 	if simulation!=null:simulation.note_world()
 
 func _defer_simulation_edit(action:Callable)->bool:
@@ -1105,7 +1108,7 @@ func _apply_power_state(state: Dictionary):
 
 func advance_power(hours: float) -> Dictionary:
 	if not is_finite(hours) or hours<=0: return power_state()
-	var state: Dictionary = power.solve(power_consumers(),utility_balance(),hours)
+	var state: Dictionary = power.solve(power_consumers(),utility_balance(),hours,utilities.export_price_multiplier())
 	power.imported_kwh += state.import_kw*hours
 	power.exported_kwh += state.export_kw*hours
 	power.pending_doth += state.revenue_doth-state.cost_doth
@@ -1153,12 +1156,12 @@ func _apply_water_state(state: Dictionary):
 		building.sewage_ratio=service.sewage_ratio
 
 func water_state() -> Dictionary:
-	var state: Dictionary=water.solve(water_consumers(),utility_balance())
+	var state: Dictionary=water.solve(water_consumers(),utility_balance(),0.0,utilities.export_price_multiplier())
 	_apply_water_state(state)
 	return state
 
 func advance_water(days: float) -> Dictionary:
-	var state: Dictionary=water.advance(water_consumers(),days,utility_balance())
+	var state: Dictionary=water.advance(water_consumers(),days,utility_balance(),utilities.export_price_multiplier())
 	water.pending_doth+=state.revenue_doth-state.cost_doth
 	var nearest_integer := roundf(water.pending_doth)
 	if absf(water.pending_doth-nearest_integer)<.000000001: water.pending_doth=nearest_integer

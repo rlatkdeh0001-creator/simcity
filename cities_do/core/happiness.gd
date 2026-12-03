@@ -83,6 +83,7 @@ func _rebuild(city):
   elif asset in ["elementary-school","high-school","technical-college","university"]:
    kind="education";school=["elementary-school","high-school","technical-college","university"].find(asset);capacity=float(f.capacity.get("students",0))
   elif asset.begins_with("park-"):kind="park"
+  elif asset in ["clock-square","sky-tower"]:kind=asset
   elif asset in ["power-coal","power-oil","waste-incinerator"]:kind="pollution"
   if not kind.is_empty():facilities.append({"id":f.id,"road":f.get("front_road_id",-1),"position":f.position*4,"polygon":_shape(f.polygon),"kind":kind,"capacity":capacity,"school_stage":school})
  var edges:=PackedFloat64Array()

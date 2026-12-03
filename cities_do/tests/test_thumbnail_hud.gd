@@ -26,7 +26,7 @@ func run():
  print("RESULT %d/%d thumbnail HUD checks passed" % [checks-failed,checks])
  quit(1 if failed else 0)
 func check_cards(game):
- var expected: Dictionary={"fire":3,"police":4,"health":4,"education":4,"park":10}
+ var expected: Dictionary={"fire":3,"police":4,"health":4,"education":4,"park":14}
  var total:=0
  var before: String=JSON.stringify(game.city.buildings)+str(game.city.funds)
  var lots_before: Array=game.city.public_facilities.lots.duplicate(true)
@@ -56,13 +56,15 @@ func check_cards(game):
    card.pressed.emit()
    await process_frame
    var windows: Array=game.find_children("ServiceAssetPreview","Window",true,false)
-   if game.city.public_facilities.price(id)>game.city.utility_balance():
+   if entry.get("engine","")=="landmark":
+    verify(card.disabled and windows.is_empty() and game.public_controller.asset_id.is_empty(),id+" locked card cannot be force activated")
+   elif game.city.public_facilities.price(id)>game.city.utility_balance():
     verify(windows.is_empty() and game.mode!="public_placement" and game.public_controller.asset_id.is_empty() and game.money_toast!=null and game.money_toast.visible,str(card.name)+" insufficient funds blocks ghost and shows approved card bubble")
    else:
     verify(windows.is_empty() and game.mode=="public_placement" and game.public_controller.asset_id==id and not entry.is_empty(),str(card.name)+" selects its actual affordable GLB ghost without changing the C card")
    for window in windows:window.close_requested.emit()
    await process_frame
- verify(total==25,"all 25 PNG-backed cards in these categories use C cards")
+ verify(total==29,"all 29 PNG-backed cards in these categories use C cards")
  verify(before==JSON.stringify(game.city.buildings)+str(game.city.funds) and game.city.public_facilities.lots==lots_before,"thumbnail activation alone never builds or charges")
 
 func imported_model(path: String) -> PackedScene:

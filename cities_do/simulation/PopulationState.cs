@@ -268,15 +268,31 @@ public partial class PopulationState : RefCounted
         InvalidateManagedSnapshots();
         _elapsedDays+=seconds/86400.0;foreach(var p in _people) {double old=p.Age;p.Age+=seconds/(86400.0*12);AdvanceHappinessAge(p,old);}
     }
+    private bool _skyTowerActive;
+    private int _immigrationFifths;
+    public void SetSkyTowerActive(bool active){_skyTowerActive=active;if(!active)_immigrationFifths=0;}
+    public void RestoreImmigrationFifths(int fifths)
+    {if(fifths<0||fifths>=5)throw new ArgumentOutOfRangeException(nameof(fifths));_immigrationFifths=fifths;}
+    private bool AdmitHousehold(List<Building> buildings)
+    {
+        foreach(var b in buildings)
+        {
+            if(b.Zone!="residential"||HomeCount(b.Id)>=_homes[b.Id]||!AcceptsHouseholds(b.Id))continue;
+            var h=new Household {Id=_nextHousehold++,Home=-1};_households.Add(h);Move(h,b.Id);
+            for(int i=0;i<_immigrantAdults;i++)Add(h.Id,RandomEducation(),_rng.RandfRange(20,50),"immigrant");
+            return true;
+        }
+        return false;
+    }
     private void AdvanceInternal(double seconds,List<Building> buildings,bool advanceAges=true)
     {
         if(advanceAges)AdvanceAges(seconds);
         _cohortEnd=_people.Count;_deferMatching=true;SyncInternal(buildings);_deferMatching=false;
-        if(!_households.Any(h=>h.Home==-1)&&(!_taxEnabled||_departedHouseholds==0||_works.Values.Any(w=>FreeLaborSlots(w).Any(n=>n>0))))foreach(var b in buildings)
+        if(!_households.Any(h=>h.Home==-1)&&(!_taxEnabled||_departedHouseholds==0||_works.Values.Any(w=>FreeLaborSlots(w).Any(n=>n>0))))
         {
-            if(b.Zone!="residential"||HomeCount(b.Id)>=_homes[b.Id]||!AcceptsHouseholds(b.Id))continue;
-            var h=new Household {Id=_nextHousehold++,Home=-1};_households.Add(h);Move(h,b.Id);
-            for(int i=0;i<_immigrantAdults;i++)Add(h.Id,RandomEducation(),_rng.RandfRange(20,50),"immigrant");break;
+            // Earn one fifth only on a real baseline admission. Never bank unfillable bonus households.
+            if(AdmitHousehold(buildings)&&_skyTowerActive&&++_immigrationFifths==5)
+            {_immigrationFifths=0;AdmitHousehold(buildings);}
         }
         while(_birthDay<(int)Math.Floor(_elapsedDays)) {_birthDay++;foreach(var h in _households)if(h.Home!=-1&&_rng.Randf()<_birthProbability)BirthInternal(h.Id);}
     }
