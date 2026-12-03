@@ -1,0 +1,28 @@
+{
+  "id": "express-six",
+  "status": "concept_only",
+  "front_blender": "-Y and +Y (outward end cabs)",
+  "length_m": 30.0,
+  "width_m": 3,
+  "height_m": 3.4,
+  "nose_m": 2.6,
+  "car_pitch_m": [
+    5.5,
+    4.75,
+    4.75,
+    4.75,
+    4.75,
+    5.5
+  ],
+  "rail_top_z_m": 0,
+  "triangles": 7920,
+  "triangles_per_car": [
+    1360,
+    1300,
+    1300,
+    1300,
+    1300,
+    1360
+  ],
+  "builder": "build.py"
+}
