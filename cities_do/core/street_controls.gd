@@ -3,6 +3,7 @@ extends RefCounted
 const Paths=preload("res://core/road_junctions.gd")
 const Profile=preload("res://core/road_profile.gd")
 const Height=preload("res://core/road_height.gd")
+const Dispatch=preload("res://core/dispatch_curve.gd")
 const WARNING_LEAD:=6.0
 const ARM_TIME:=3.0
 const WARN_ONLY:=1.0
@@ -99,11 +100,17 @@ func step(state:Dictionary,dt:float,config:Dictionary):
   var train:Dictionary=state.trains[consist_id]
   var line_id:int=train.get("line_id",consist_id)
   if not passages.has(line_id) or train.visible.is_empty() or train.get("restart",false):continue
+  var at_origin:bool=train.get("departure_pending",false)
+  var release:float=train.dwell_until
+  if at_origin:release=maxf(release,Dispatch.rail_slot_time(train,state.get("lines",{}).get(line_id,{})))
   for pass_:Dictionary in passages[line_id]:
    var lap:float=train.plan.length;var gap:=fposmod(pass_.at-train.distance,lap)
    var extent:float=pass_.extent
    if gap<=extent or lap-gap<=extent:active[pass_.id]=true;continue
-   var t:=maxf(0,WARNING_LEAD-maxf(0,train.dwell_until-now))
+   # A clear crossing on the first approach needs one full warning before the
+   # scheduled departure. Distant crossings still wait for the moving train.
+   if at_origin and release-now>WARNING_LEAD:continue
+   var t:=WARNING_LEAD if at_origin else maxf(0,WARNING_LEAD-maxf(0,release-now))
    var speed:float=train.speed;var vmax:float=config[train.kind+"_speed_mps"]
    var accel:float=config.rail_acceleration_mps2;var up:=clampf((vmax-speed)/accel,0,t)
    var reach:=speed*up+.5*accel*up*up+vmax*(t-up)

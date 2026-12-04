@@ -52,3 +52,9 @@ static func absolute_hour(clock)->int:
 static func target(city,line:Dictionary,plan:Dictionary,config:Dictionary,bus_network=null)->int:
  var limit:=maximum(lap_seconds(line,plan,config,bus_network),config)
  return counts(line,limit)[posmod(absolute_hour(city.clock),HOURS)]
+
+## Timetable gate shared by actual rail departures and the level-crossing predictor.
+## Legacy single-consist slots are already included in the dwell deadline.
+static func rail_slot_time(train:Dictionary,info:Dictionary)->float:
+ if not train.get("departure_pending",false) or info.is_empty() or info.get("custom_slots",false):return -INF
+ return float(info.last_departure)+float(info.headway_seconds)

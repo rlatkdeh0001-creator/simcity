@@ -188,7 +188,7 @@ func _step_train(train:Dictionary,service:Dictionary,state:Dictionary)->String:
  if state.seconds<train.dwell_until:return "dwelling"
  # A legacy one-train timetable is already gated by its explicit departure
  # slots in _start_dwell; do not add an entire circuit after a route edit.
- if train.departure_pending and not info.custom_slots and state.seconds+.0000001<info.last_departure+info.headway_seconds:return "dwelling"
+ if train.departure_pending and state.seconds+.0000001<Dispatch.rail_slot_time(train,info):return "dwelling"
  var remaining:float=train.target-train.distance
  if remaining<.0001:
   train.speed=0.0;train.next_stop=(train.next_stop+1)%plan.stops.size()
