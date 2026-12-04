@@ -180,8 +180,17 @@ func test_line_deletion():
 	if city == null: return
 	if not check(city.add_road(PackedVector2Array([Vector2(90,50), Vector2(65,50)]), "local", true, 4).ok, "add a controlled junction to the line"): return
 	var ops := Ops.new(); var queued := false
-	for i in 300:
-		ops.advance(city, .1)
+	const POLL_SECONDS := 0.1
+	var polls := 300 # Original approach window on an unsignalled junction.
+	ops.rebuild(city)
+	var street = ops.get("street")
+	if street != null:
+		# This fixture has one junction. Read its configured phases, not a presumed cycle length.
+		var arm: Dictionary = street.approaches.values()[0]
+		var cycle_seconds: float = (street.GREEN + street.CHANGE) * arm.groups
+		polls += roundi(cycle_seconds * 1.10 / POLL_SECONDS)
+	for i in polls:
+		ops.advance(city, POLL_SECONDS)
 		if not city.transit_state.bus.waiting.is_empty() and not city.transit_state.bus.reservations.is_empty(): queued = true; break
 	if not check(queued, "line has an actual queued approach and live reservation"): return
 	check(city.remove_transit_line(1).ok, "delete operating service")
