@@ -5,11 +5,14 @@ const Crossover=preload("res://core/terminal_crossover.gd")
 const RoadProfile=preload("res://core/road_profile.gd")
 const RoadHeight=preload("res://core/road_height.gd")
 const Junctions=preload("res://core/road_junctions.gd")
+const Dispatch = preload("res://core/dispatch_curve.gd")
+const Clock = preload("res://core/city_clock.gd")
 const STEP:=1.0/30.0
 var config:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://core/transit_operation_config.json"))
 var signature:int=0
 var plans:Dictionary={}
 var conflict_zones:Array=[]
+var short_turnbacks:Dictionary={}
 var street=preload("res://core/street_controls.gd").new()
 var bus_bindings:Dictionary={}
 var street_timeline:Array=[]
@@ -18,84 +21,195 @@ func rebuild(city):
  if key==signature:return
  signature=key;plans.clear()
  street.build(city);bus_bindings.clear()
- conflict_zones.clear()
- for x:Dictionary in Crossover.owned(city).values():conflict_zones.append(Crossover.conflict_zone(x))
+ conflict_zones.clear();short_turnbacks.clear()
+ var zones:Dictionary={}
+ for x:Dictionary in Crossover.owned(city).values():
+  var zone:=Crossover.conflict_zone(x)
+  zones[x.key]=zone;conflict_zones.append(zone)
  for line:Dictionary in city.transit_lines:
-  if line.kind!="bus":
-   plans[line.id]=Planner.new().rail_plan(city,line)
-   var half_length:=0.0
-   for car:Array in consist(line.kind):half_length+=float(car[1])*.5
-   street.index_plan(line.id,plans[line.id],half_length)
+  if line.kind=="bus":continue
+  var plan:=Planner.new().rail_plan(city,line);plans[line.id]=plan
+  var half_length:=0.0
+  for car:Array in consist(line.kind):half_length+=float(car[1])*.5
+  street.index_plan(line.id,plan,half_length)
+  if plan.get("turnback",false):
+   var block:=_short_turnback(plan,line.kind,zones)
+   if not block.is_empty():short_turnbacks[line.id]=block
+
+# If neither directed track fits a whole train between the two exclusive X
+# zones, opposing trains can't pass: each rear would hold the other's exit.
+# Keep that terminal pair single-occupancy rather than spawning a gridlock.
+static func _short_turnback(plan:Dictionary,kind:String,zones:Dictionary)->String:
+ var ports:Array[String]=[]
+ for pair:Array in plan.terminal_ports:ports.append("%d:%d"%[pair[0],pair[1]])
+ if not zones.has(ports[0]) or not zones.has(ports[1]):return "" # No committed pair in a draft.
+ var length:=2.0 # body() adds one metre beyond each nose
+ for car:Array in consist(kind):length+=float(car[1])
+ for i in range(2):
+  var leg:Dictionary=plan.legs[i]
+  var departure:=_protected_span(leg,zones[ports[i]].polygon)
+  var arrival:=_protected_span(leg,zones[ports[1-i]].polygon)
+  if arrival.x-departure.y>=length:return ""
+ ports.sort();return "|".join(ports)
+
+# Entry and exit chainages of a crossover on one actual offset rail.
+static func _protected_span(leg:Dictionary,polygon:PackedVector2Array)->Vector2:
+ var span:=Vector2(INF,-INF)
+ for i in range(1,leg.points.size()):
+  var a:Vector2=leg.points[i-1];var b:Vector2=leg.points[i]
+  for j in polygon.size():
+   var p:Variant=Geometry2D.segment_intersects_segment(a,b,polygon[j-1],polygon[j])
+   if p!=null:
+    var s:float=leg.distances[i-1]+a.distance_to(p)
+    span.x=minf(span.x,s);span.y=maxf(span.y,s)
+ return span
+
 func advance(city,seconds:float):
- if seconds<=0:return
+ if seconds<=0 or not is_finite(seconds):return
  rebuild(city)
  var state:Dictionary=city.transit_state
- var keep:Dictionary={}
- for line:Dictionary in city.transit_lines:keep[line.id]=true
- for id:Variant in state.trains.keys():
-  if not keep.has(id):state.trains.erase(id)
- for id:Variant in state.lines.keys():
-  if not keep.has(id):state.lines.erase(id)
  var accumulator:float=state.get("accumulator",0.0)+seconds
  street_timeline.clear()
- var has_buses:bool=city.transit_lines.any(func(line):return line.kind=="bus")
- while accumulator+0.0000001>=STEP:
-  state.seconds+=STEP
-  for line:Dictionary in city.transit_lines:
-   if line.kind=="bus":continue
-   var plan:Dictionary=plans.get(line.id,{})
-   var train:Dictionary=state.trains.get(line.id,{})
-   if not plan.get("ok",false):
-    # A cut path stops the consist where it is; once rejoined it restarts from the line start.
-    if not train.is_empty():train.restart=true
-    state.lines[line.id]={"status":"blocked"};continue
-   if not train.is_empty() and (train.get("restart",false) or train.plan!=plan):
-    if train.get("restart",false) or route_changed(train.plan,plan):
-     # Route path changed (any reason): the same consist, its load and counters kept,
-     # goes back to the first stop of the new path. It is placed there by the spawn
-     # rule below (clear first stop, else waiting and not drawn) and leaves on headway.
-     train.merge({"plan":plan.duplicate(true),"distance":0.0,"speed":0.0,"next_stop":1,"target":float(plan.stops[1].distance),"departure_pending":true,"visible":[]},true)
-     train.erase("restart")
-    else:
-     # Same path and stops in new track pieces (e.g. a branch laid on the line): it keeps
-     # running where it is; only the per-segment route IDs of the new plan are taken over.
-     train.plan=plan.duplicate(true)
-   if train.is_empty() or train.visible.is_empty():
-    var moved:=not train.is_empty()
-    if not moved:train={"plan":plan.duplicate(true),"distance":0.0,"speed":0.0,"next_stop":1,"target":float(plan.stops[1].distance),"dwell_until":state.seconds+line.dwell_seconds,"departures":0,"departure_pending":true,"last_departure":-INF,"kind":line.kind,"visible":[]}
-    var initial:=poses(line.id,train)
-    if not clear(initial,state.trains,line.id,conflict_zones):state.lines[line.id]={"status":"waiting"};continue
-    if moved:train.dwell_until=maxf(state.seconds+line.dwell_seconds,ceil(state.seconds/line.headway_seconds)*line.headway_seconds)
-    train.visible=initial;state.trains[line.id]=train
-   state.lines[line.id]={"status":"dwelling" if state.seconds<train.dwell_until else "running","departures":train.departures}
-   if state.seconds<train.dwell_until:continue
-   var remaining:float=train.target-train.distance
-   if remaining<.0001:
-    train.speed=0.0;train.next_stop=(train.next_stop+1)%plan.stops.size()
-    var lap:float=floor(train.distance/plan.length)
-    train.target=lap*plan.length+float(plan.stops[train.next_stop].distance)
-    if train.target<=train.distance+.001:train.target+=plan.length
-    train.dwell_until=state.seconds+line.dwell_seconds
-    if train.next_stop==1:
-     train.dwell_until=maxf(train.dwell_until,ceil(state.seconds/line.headway_seconds)*line.headway_seconds);train.departure_pending=true
-    continue
-   var target:float=minf(float(config[line.kind+"_speed_mps"]),sqrt(2*float(config.rail_braking_mps2)*remaining))
-   var speed:float=move_toward(train.speed,target,float(config.rail_acceleration_mps2 if target>train.speed else config.rail_braking_mps2)*STEP)
-   var old:float=train.distance
-   train.distance+=minf(remaining,speed*STEP)
-   var candidate:=poses(line.id,train)
-   if clear(candidate,state.trains,line.id,conflict_zones):
-    train.visible=candidate;train.speed=speed
-    if train.get("departure_pending",false) and train.distance>old:
-     train.departures+=1;train.last_departure=state.seconds;train.departure_pending=false
-   else:train.distance=old;train.speed=0.0;state.lines[line.id].status="waiting"
-  street.step(state,STEP,config)
-  if has_buses and not state.street_controls.is_empty():street_timeline.append(state.street_controls)
+ var sample_streets:bool=not street.bars.is_empty() and city.transit_lines.any(func(line):return line.kind=="bus")
+ if sample_streets:street_timeline.append(state.get("street_controls",{}))
+ var services:Array=[]
+ if accumulator+.0000001>=STEP:services=_rail_services(city,state)
+ var end_hour:=Dispatch.absolute_hour(city.clock)
+ var seconds_into_hour:float=city.clock.game_seconds-end_hour*3600.0
+ while accumulator+.0000001>=STEP:
   accumulator-=STEP
+  state.seconds+=STEP
+  # run_step has already credited this interval to the detached city's clock.
+  # Sample each fixed step, not just the final hour of a worker publication.
+  var hour:=end_hour
+  if city._detached_worker:hour=maxi(0,end_hour+floori((seconds_into_hour-accumulator*Clock.SCALE+.0000001)/3600.0))
+  for service:Dictionary in services:_step_service(service,state,hour)
+  street.step(state,STEP,config)
+  if sample_streets:street_timeline.append(state.street_controls)
  state.accumulator=accumulator
  state.visible=[]
  for train:Dictionary in state.trains.values():state.visible.append_array(train.visible.duplicate(true))
  advance_buses(city,seconds)
+
+# Build transient membership once per accepted interval, in dispatch order.
+# The primary always has the original positive line ID; extra keys come from
+# a persistent, disjoint negative namespace. No shadow copies of live trains.
+func _rail_services(city,state:Dictionary)->Array:
+ var keep:Dictionary={};var groups:Dictionary={};var services:Array=[]
+ for line:Dictionary in city.transit_lines:
+  keep[line.id]=true
+  if line.kind!="bus":groups[line.id]=[]
+ for key:int in state.trains.keys():
+  var train:Dictionary=state.trains[key]
+  var owner:int=train.get("line_id",key) # pre-E6: one record keyed by line ID
+  if not groups.has(owner):state.trains.erase(key);continue
+  groups[owner].append(key);train.line_id=owner;train.consist_id=key
+ for key:Variant in state.lines.keys():
+  if not keep.has(key):state.lines.erase(key)
+ for line:Dictionary in city.transit_lines:
+  if line.kind=="bus":continue
+  var plan:Dictionary=plans[line.id]
+  var keys:Array=groups[line.id]
+  var info:Dictionary=state.lines.get(line.id,{})
+  var primary:Dictionary=state.trains.get(line.id,{})
+  if not info.has("last_departure"):
+   info.last_departure=primary.get("last_departure",-INF);info.departures=primary.get("departures",0)
+  state.lines[line.id]=info
+  for key:int in keys:_replan_train(state.trains[key],plan)
+  if not plan.get("ok",false):info.status="blocked";continue
+  var lap:=Dispatch.lap_seconds(line,plan,config)
+  services.append({"line":line,"plan":plan,"keys":keys,"info":info,"lap":lap})
+ return services
+
+func _replan_train(train:Dictionary,plan:Dictionary):
+ if not plan.get("ok",false):train.restart=true;return # Freeze in place until reconnected.
+ if not train.get("restart",false) and train.plan==plan:return
+ if train.get("restart",false) or route_changed(train.plan,plan):
+  # Preserve the train object, load, IDs and history. All obsolete occupancies
+  # are withdrawn before the first consist competes for its new start berth.
+  train.merge({"distance":0.0,"speed":0.0,"next_stop":1,"target":float(plan.stops[1].distance),"departure_pending":true,"visible":[]},true)
+  train.erase("restart")
+ train.plan=plan
+
+func _step_service(service:Dictionary,state:Dictionary,hour:int):
+ var line:Dictionary=service.line;var info:Dictionary=service.info;var keys:Array=service.keys
+ if info.get("dispatch_hour",-1)!=hour:
+  info.dispatch_hour=hour
+  var counts:=Dispatch.counts(line,Dispatch.maximum(service.lap,config))
+  info.target_count=counts[posmod(hour,24)]
+  # Old scripted scenarios may set an explicit single-consist timetable.
+  # It does not override an hourly fleet request.
+  info.custom_slots=float(line.headway_seconds)!=float(config.headway_seconds) and counts.max()==1
+ info.headway_seconds=float(service.lap)/int(info.target_count)
+ var status:="waiting"
+ var origin_taken:=false
+ for i in range(keys.size()-1,-1,-1):
+  var train:Dictionary=state.trains[keys[i]]
+  # Newest surplus services finish their lap; never remove a moving train,
+  # or a train dwelling at an intermediate stop. A renewed peak cancels this.
+  if i>=int(info.target_count) and train.departure_pending:
+   state.trains.erase(keys[i]);keys.remove_at(i)
+ for key:int in keys:
+  var train:Dictionary=state.trains[key]
+  var outcome:=_step_train(train,service,state)
+  if train.departure_pending:origin_taken=true
+  if outcome=="running" or (outcome=="dwelling" and status!="running"):status=outcome
+ # Approach the next slot in time to dwell. Never accrue 'missed slots' that
+ # can depart together when a blocked berth becomes free.
+ if keys.size()<int(info.target_count) and not origin_taken and state.seconds+line.dwell_seconds+.0000001>=info.last_departure+info.headway_seconds:
+  var key:int=line.id if keys.is_empty() else -int(state.get("next_rail_consist_id",1))
+  var train:={"line_id":line.id,"consist_id":key,"plan":service.plan,"distance":0.0,"speed":0.0,"next_stop":1,"target":float(service.plan.stops[1].distance),"departures":0,"departure_pending":true,"last_departure":-INF,"kind":line.kind,"visible":[]}
+  if _place_at_origin(train,service,state,false):
+   keys.append(key);state.trains[key]=train
+   if key<0:state.next_rail_consist_id=1-key
+   if status!="running":status="dwelling"
+ info.status=status
+ info.active_count=keys.size()
+
+func _place_at_origin(train:Dictionary,service:Dictionary,state:Dictionary,reset:bool)->bool:
+ if short_turnbacks.has(train.line_id):
+  for other:Dictionary in state.trains.values():
+   if other.consist_id!=train.consist_id and not other.visible.is_empty() and short_turnbacks.get(other.line_id,"")==short_turnbacks[train.line_id]:return false
+ var initial:=poses(train.consist_id,train)
+ if not clear(initial,state.trains,train.consist_id,conflict_zones):return false
+ train.visible=initial
+ _start_dwell(train,service,state.seconds,reset)
+ return true
+
+func _start_dwell(train:Dictionary,service:Dictionary,now:float,terminal_slot:bool):
+ train.dwell_until=now+service.line.dwell_seconds
+ if terminal_slot and service.info.custom_slots:
+  var interval:float=service.line.headway_seconds
+  train.dwell_until=maxf(train.dwell_until,ceil(now/interval)*interval)
+
+func _step_train(train:Dictionary,service:Dictionary,state:Dictionary)->String:
+ var plan:Dictionary=service.plan;var info:Dictionary=service.info
+ if train.visible.is_empty() and not _place_at_origin(train,service,state,true):return "waiting"
+ if state.seconds<train.dwell_until:return "dwelling"
+ # A legacy one-train timetable is already gated by its explicit departure
+ # slots in _start_dwell; do not add an entire circuit after a route edit.
+ if train.departure_pending and not info.custom_slots and state.seconds+.0000001<info.last_departure+info.headway_seconds:return "dwelling"
+ var remaining:float=train.target-train.distance
+ if remaining<.0001:
+  train.speed=0.0;train.next_stop=(train.next_stop+1)%plan.stops.size()
+  var lap:float=floor(train.distance/plan.length)
+  train.target=lap*plan.length+float(plan.stops[train.next_stop].distance)
+  if train.target<=train.distance+.001:train.target+=plan.length
+  train.departure_pending=train.next_stop==1
+  _start_dwell(train,service,state.seconds,train.departure_pending)
+  return "dwelling"
+ var target:float=minf(float(config[train.kind+"_speed_mps"]),sqrt(2*float(config.rail_braking_mps2)*remaining))
+ var speed:float=move_toward(train.speed,target,float(config.rail_acceleration_mps2 if target>train.speed else config.rail_braking_mps2)*STEP)
+ var old:float=train.distance
+ train.distance+=minf(remaining,speed*STEP)
+ var candidate:=poses(train.consist_id,train)
+ if not clear(candidate,state.trains,train.consist_id,conflict_zones):
+  train.distance=old;train.speed=0.0;return "waiting"
+ train.visible=candidate;train.speed=speed
+ if train.departure_pending and train.distance>old:
+  train.departures+=1;train.last_departure=state.seconds;train.departure_pending=false
+  info.departures+=1;info.last_departure=state.seconds
+ return "running"
 ## Route change (user rule 2026-11-19, cities-claude definition): a line's route changed only when
 ## the line its consist runs (positions) or its stop order changed, or when its plan turns blocked or
 ## runs again. Track pieces split or merged under the same path (a branch laid on the line) are no
@@ -132,9 +246,13 @@ static func draft(city)->Dictionary:
 ## city becomes `after` (a draft()).
 static func reset_lines(city,after:Dictionary)->Array:
  var ids:Array=[]
+ var occupied:Dictionary={}
+ for key:int in city.transit_state.trains:
+  var train:Dictionary=city.transit_state.trains[key]
+  occupied[train.get("line_id",key)]=true
  var planner=Planner.new()
  for line:Dictionary in after.transit_lines:
-  if line.kind=="bus" or city.transit_state.trains.get(line.id,{}).is_empty():continue
+  if line.kind=="bus" or not occupied.has(line.id):continue
   var before:Dictionary={}
   for row:Dictionary in city.transit_lines:
    if row.id==line.id:before=planner.rail_plan(city,row)
@@ -248,25 +366,51 @@ static func retire_wrong_way_buses(city,saved:Dictionary):
    for vehicle:Dictionary in saved.vehicles:
     if not retired.has(vehicle.id) and opposes_path(paths.get(vehicle.id,[]),a,b):retired[vehicle.id]=true
  if retired.is_empty():return
- var removed_lines:Dictionary={}
+ remove_saved_buses(saved,retired)
+ # Commuting plans are evaluated before operations; recheck on the next accepted tick.
+ city._commuting_generation+=1
+
+static func remove_saved_buses(saved:Dictionary,retired:Dictionary):
+ # Occupied itineraries can differ even on one line after a stop edit.
+ var pose_ids:Dictionary={};var emptied:Dictionary={}
  for vehicle:Dictionary in saved.vehicles:
-  if retired.has(vehicle.id):removed_lines[vehicle.line_id]=true;paths.erase(vehicle.id)
+  if not retired.has(vehicle.id):continue
+  pose_ids["bus:%d"%vehicle.id]=true
+  emptied[vehicle.line_id]=true
+  saved.get("route_paths",{}).erase(vehicle.id)
+  if saved.get("dispatch",{}).has(vehicle.line_id):
+   var timetable:Dictionary=saved.dispatch[vehicle.line_id]
+   timetable.retired_departures+=vehicle.departures;timetable.retired_stops+=vehicle.stops_served
  saved.vehicles=saved.vehicles.filter(func(vehicle):return not retired.has(vehicle.id))
- saved.visible=saved.get("visible",[]).filter(func(pose):return not removed_lines.has(pose.line_id))
+ for vehicle:Dictionary in saved.vehicles:emptied.erase(vehicle.line_id)
+ # A forced reroute with no surviving vehicle starts a fresh departure phase,
+ # not a headway hold inherited from a bus that can no longer run here.
+ for id:int in emptied:
+  if saved.get("dispatch",{}).has(id):saved.dispatch[id].last_departure=-1.0
+ saved.visible=saved.get("visible",[]).filter(func(pose):return not pose_ids.has(pose.id))
  for junction:Variant in saved.get("reservations",{}).keys():
   if retired.has(saved.reservations[junction]):saved.reservations.erase(junction)
  for request:String in saved.get("waiting",{}).keys():
   if retired.has(int(request.get_slice(":",0))):saved.waiting.erase(request)
- # Commuting plans are evaluated before operations; recheck on the next accepted tick.
- city._commuting_generation+=1
+
+# Bus and rail may retain different fractional remainders after a topology freeze.
+# Look up the latest rail sample at or before this scheduled bus step (0 = prior state).
+func _apply_bus_sample(seconds_left:float,rail_remainder:float):
+ var later:=maxi(0,ceili((seconds_left-rail_remainder-0.0000001)/STEP))
+ var index:=maxi(0,street_timeline.size()-1-later)
+ street.apply(bus_simulation,bus_bindings,street_timeline[index])
 
 func advance_buses(city,seconds:float):
  var state:Dictionary=city.transit_state
  var lines:Array=city.transit_lines.filter(func(line):return line.kind=="bus")
  var ids:Array=lines.map(func(line):return line.id)
  var saved:Dictionary=state.bus
- if saved.has("vehicles"):
-  saved.vehicles=saved.vehicles.filter(func(vehicle):return vehicle.line_id in ids)
+ var removed:Dictionary={}
+ for vehicle:Dictionary in saved.get("vehicles",[]):
+  if vehicle.line_id not in ids:removed[vehicle.id]=true
+ if not removed.is_empty():remove_saved_buses(saved,removed)
+ for id:int in saved.get("dispatch",{}).keys():
+  if id not in ids:saved.dispatch.erase(id)
  var key:int=bus_topology_key(city)
  var saved_key:int=saved.get("topology_key",key)
  if saved_key!=key:
@@ -289,35 +433,27 @@ func advance_buses(city,seconds:float):
  for line:Dictionary in lines:
   var plan:Dictionary=bus_network.line_plan(line.stops)
   if not plan.ok:state.lines[line.id]={"status":"blocked"};continue
-  var found:=false
-  for vehicle:Dictionary in bus_simulation.vehicles:
-   if vehicle.line_id==line.id:found=true
-  if not found:
-   var asset:Dictionary={}
-   for item:Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/vehicles/catalog.json")).vehicles:
-    if item.id=="bus-city-01":asset=item.duplicate(true);break
-   asset.max_speed=config.bus_speed_mps
-   found=not bus_simulation.spawn_line(asset,plan,line).is_empty()
-  state.lines[line.id]={"status":"running" if found else "waiting"}
+  bus_simulation.configure_service(city,line,plan,config)
+  state.lines[line.id]={"status":"waiting","departures":0,"stops_served":0}
  if street_timeline.is_empty():
-  bus_simulation.street_stops.clear();bus_simulation.update(seconds)
+  bus_simulation.street_stops.clear();bus_simulation.advance_service_clock(city,seconds)
  else:
   if bus_bindings.is_empty():bus_bindings=street.bind(bus_network)
-  # Feed the same accepted fixed samples to the bus, not just the final light
-  # of an entire publication. Preserve the bus fractional-time remainder.
-  var remaining:=seconds
-  for controls:Dictionary in street_timeline:
-   street.apply(bus_simulation,bus_bindings,controls)
-   var slice:=minf(remaining,STEP-bus_simulation.accumulator)
-   bus_simulation.update(slice);remaining-=slice
-  if remaining>0:bus_simulation.update(remaining)
+  bus_simulation.advance_service_clock(city,seconds,_apply_bus_sample.bind(state.accumulator))
+ for id:int in bus_simulation.services:
+  var timetable:Dictionary=bus_simulation.dispatch[id]
+  state.lines[id].departures=timetable.retired_departures
+  state.lines[id].stops_served=timetable.retired_stops
  var visible:Array=[];var paths:Dictionary={};var previous_paths:Dictionary=saved.get("route_paths",{})
  for vehicle:Dictionary in bus_simulation.vehicles:
   # Fill missing provenance on the first unchanged tick of a legacy checkpoint.
   paths[vehicle.id]=previous_paths[vehicle.id] if previous_paths.has(vehicle.id) else bus_route_paths(city.roads,vehicle.route)
   var pose:Dictionary={"id":"bus:%d"%vehicle.id,"line_id":vehicle.line_id,"asset_id":vehicle.asset_id,"position":bus_simulation.position(vehicle),"heading":bus_simulation.heading(vehicle),"height_m":0.0,"kind":"bus","length_m":vehicle.length,"width_m":2.5}
   visible.append(pose)
-  state.lines[vehicle.line_id]={"status":"dwelling" if vehicle.at_stop else "running","departures":vehicle.departures,"stops_served":vehicle.stops_served}
+  var summary:Dictionary=state.lines[vehicle.line_id]
+  if summary.status!="blocked":
+   summary.departures+=vehicle.departures;summary.stops_served+=vehicle.stops_served
+   if summary.status!="running":summary.status="dwelling" if vehicle.at_stop else "running"
  state.bus=bus_simulation.checkpoint();state.bus.topology_key=key;state.bus.visible=visible
  if not paths.is_empty():state.bus.route_paths=paths
  state.visible.append_array(visible.duplicate(true))
@@ -339,12 +475,13 @@ static func poses(id:int,train:Dictionary)->Array:
   reversed=phase>=forward.length
   leg=train.plan.legs[int(reversed)]
   position=phase-float(forward.length) if reversed else phase
- if train.kind=="rail":return express_poses(id,cars,leg,position,is_turnback,reversed)
+ var line_id:int=train.get("line_id",id)
+ if train.kind=="rail":return express_poses(id,cars,leg,position,is_turnback,reversed,line_id)
  for i in range(cars.size()):
   var car:Array=cars[i]
   var car_offset:=offset-float(car[1])/2
   var pose:=Planner.sample_leg(leg,position+(-car_offset if reversed else car_offset)) if is_turnback else Planner.sample(leg,position+car_offset)
-  pose.merge({"id":"%d:%d"%[id,i],"line_id":id,"asset_id":car[0],"length_m":car[1],"width_m":3.0,"kind":train.kind,"height_m":-12.7 if train.kind=="metro" else 0.0})
+  pose.merge({"id":"%d:%d"%[id,i],"line_id":line_id,"consist_id":id,"asset_id":car[0],"length_m":car[1],"width_m":3.0,"kind":train.kind,"height_m":-12.7 if train.kind=="metro" else 0.0})
   result.append(pose);offset-=float(car[1])
   if train.kind=="freight" and i==1:
    var cargo:Dictionary=pose.duplicate(true);cargo.id=str(pose.id)+":cargo";cargo.asset_id="container-20ft-01";cargo.height_m=1.2;cargo.cargo=true;result.append(cargo)
@@ -352,7 +489,7 @@ static func poses(id:int,train:Dictionary)->Array:
 ## The middle coupling is the timetable reference: a straight 32 m platform
 ## leaves 1 m beyond each nose. Work outwards so adjacent rigid cars share
 ## a contact even on bends. A reversal changes travel, never a car's identity.
-static func express_poses(id:int,cars:Array,leg:Dictionary,position:float,open:bool,reversed:bool)->Array:
+static func express_poses(id:int,cars:Array,leg:Dictionary,position:float,open:bool,reversed:bool,line_id:int)->Array:
  var result:Array=[];result.resize(cars.size())
  for half:int in [1,-1]:
   var chainage:=position
@@ -373,7 +510,7 @@ static func express_poses(id:int,cars:Array,leg:Dictionary,position:float,open:b
    var pose:=Planner.sample_leg(leg,mid) if open else Planner.sample(leg,mid)
    var forward:=contact.direction_to(end)*half
    pose.position=(contact+end)*.5;pose.heading=-forward if i==cars.size()-1 else forward
-   pose.merge({"id":"%d:%d"%[id,i],"line_id":id,"asset_id":car[0],"length_m":pitch,"width_m":3.0,"kind":"rail","height_m":0.0})
+   pose.merge({"id":"%d:%d"%[id,i],"line_id":line_id,"consist_id":id,"asset_id":car[0],"length_m":pitch,"width_m":3.0,"kind":"rail","height_m":0.0})
    result[i]=pose;contact=end;chainage+=direction*step
  return result
 static func body(pose:Dictionary)->PackedVector2Array:

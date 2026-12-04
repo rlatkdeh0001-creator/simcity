@@ -12,7 +12,7 @@ var crossings:Dictionary={}
 var approaches:Dictionary={}
 var props:Array=[]
 var bars:Array=[]
-var passages:Array=[]
+var passages:Dictionary={} # Physical passages per line; a line can have several live consists.
 
 static func right(d:Vector2)->Vector2:return Vector2(-d.y,d.x)
 func build(city):
@@ -89,22 +89,25 @@ func index_plan(id:int,plan:Dictionary,half_length:float):
     if hit==null:continue
     var distance:float=base+leg.distances[i-1]+a.distance_to(hit)
     var extent:=half_length+(float(x.width)*.5+1.5)/maxf(.001,absf(heading.cross(axis)))
-    passages.append({"id":key,"line":id,"at":distance,"extent":extent})
+    if not passages.has(id):passages[id]=[]
+    passages[id].append({"id":key,"at":distance,"extent":extent})
   base+=float(leg.length)
 
 func step(state:Dictionary,dt:float,config:Dictionary):
  var old:Dictionary=state.get("street_controls",{});var active:Dictionary={};var now:float=state.seconds
- for pass_:Dictionary in passages:
-  var train:Dictionary=state.trains.get(pass_.line,{})
-  if train.is_empty() or train.visible.is_empty() or train.get("restart",false):continue
-  var lap:float=train.plan.length;var gap:=fposmod(pass_.at-train.distance,lap)
-  var extent:float=pass_.extent
-  if gap<=extent or lap-gap<=extent:active[pass_.id]=true;continue
-  var t:=maxf(0,WARNING_LEAD-maxf(0,train.dwell_until-now))
-  var speed:float=train.speed;var vmax:float=config[train.kind+"_speed_mps"]
-  var accel:float=config.rail_acceleration_mps2;var up:=clampf((vmax-speed)/accel,0,t)
-  var reach:=speed*up+.5*accel*up*up+vmax*(t-up)
-  if gap-extent<=minf(reach,train.target-train.distance):active[pass_.id]=true
+ for consist_id:int in state.trains:
+  var train:Dictionary=state.trains[consist_id]
+  var line_id:int=train.get("line_id",consist_id)
+  if not passages.has(line_id) or train.visible.is_empty() or train.get("restart",false):continue
+  for pass_:Dictionary in passages[line_id]:
+   var lap:float=train.plan.length;var gap:=fposmod(pass_.at-train.distance,lap)
+   var extent:float=pass_.extent
+   if gap<=extent or lap-gap<=extent:active[pass_.id]=true;continue
+   var t:=maxf(0,WARNING_LEAD-maxf(0,train.dwell_until-now))
+   var speed:float=train.speed;var vmax:float=config[train.kind+"_speed_mps"]
+   var accel:float=config.rail_acceleration_mps2;var up:=clampf((vmax-speed)/accel,0,t)
+   var reach:=speed*up+.5*accel*up*up+vmax*(t-up)
+   if gap-extent<=minf(reach,train.target-train.distance):active[pass_.id]=true
  # A consist frozen by an invalid route still occupies the roadway until actually removed.
  for train:Dictionary in state.trains.values():
   if not train.get("restart",false):continue
