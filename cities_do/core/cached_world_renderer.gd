@@ -2,6 +2,7 @@ extends Node2D
 ## Retained world-space canvas commands; camera changes update only this transform.
 const Profile=preload("res://core/road_profile.gd")
 const Boundary=preload("res://core/boundary_links.gd")
+const VisibilityChunks=preload("res://core/building_visibility_chunks.gd")
 class Layer extends Node2D:
  var renderer
  var kind:String
@@ -12,6 +13,8 @@ class Building extends Sprite2D:
  var record:Dictionary
  var part:String=""
  var world_bounds:Rect2
+ var visibility_cell:Vector2i
+ var visibility_chunk:VisibilityChunks.Chunk
  func _draw():
   if texture==null:renderer.fallback(self,record,position)
 class Catenary extends Node2D:
@@ -216,6 +219,9 @@ var trench_actors:Node2D
 var buildings:Dictionary={}
 var station_parts:Dictionary={}
 var metro_stations:Dictionary={}
+var building_visibility:=VisibilityChunks.new()
+var building_visibility_member_visits:int:
+ get:return building_visibility.member_visits
 var cars:Dictionary={}
 var transit_cars:Dictionary={}
 var transit_snapshot_signature:Variant=null
@@ -372,6 +378,7 @@ func synchronize():
    var center:=Vector2.ZERO
    for p in view.city.footprint(record):center+=p
    center/=4
+   node.visibility_cell=VisibilityChunks.cell(center)
    # Retain footprint dependency order, including tied far-corner public lots.
    var depth:float=maxf(view.building_depth(record)*view.tile.y,previous_depth+.0001);previous_depth=depth
    if str(record.get("public_asset_id","")).begins_with("park-"):
@@ -380,7 +387,7 @@ func synchronize():
    node.position=Vector2(iso(center).x,depth)
    bind_building(node)
   for id in buildings.keys():
-   if not keep.has(id):buildings[id].queue_free();buildings.erase(id)
+   if not keep.has(id):release_building(buildings[id]);buildings.erase(id)
  sync_station_parts()
  sync_metro_stations()
  sync_transit_cars()
@@ -393,9 +400,10 @@ func sync_metro_stations():
   if node==null:
    node=Building.new();node.renderer=self;node.centered=false;view.transit_view.metro_layer.add_child(node);metro_stations[lot.id]=node
   node.record=lot.duplicate(true);node.record.public_asset_id="subway-platform-silhouette-01";node.record.render_depth_m=-12.7
+  node.visibility_cell=VisibilityChunks.cell(lot.position)
   node.position=iso(lot.position);bind_building(node)
  for id in metro_stations.keys():
-  if not keep.has(id):metro_stations[id].queue_free();metro_stations.erase(id)
+  if not keep.has(id):release_building(metro_stations[id]);metro_stations.erase(id)
 func sync_station_parts():
  var keep:Dictionary={}
  for record:Dictionary in view.city.public_facilities.lots:
@@ -412,10 +420,14 @@ func sync_station_parts():
     node=Building.new();node.renderer=self;node.centered=false;node.part=part;actors.add_child(node);station_parts[key]=node
    node.record=record
    node.position=Vector2(iso(record.position).x,high+view.tile.y*2 if part==near_part else low-view.tile.y*2)
+   node.visibility_cell=VisibilityChunks.cell(record.position)
    bind_building(node)
  for key in station_parts.keys():
-  if not keep.has(key):station_parts[key].queue_free();station_parts.erase(key)
+  if not keep.has(key):release_building(station_parts[key]);station_parts.erase(key)
+func release_building(node:Building):
+ building_visibility.forget(node);node.hide();node.queue_free()
 func bind_building(node:Building):
+ var old_bounds:=node.world_bounds
  var b:Dictionary=node.record
  var visual:Dictionary=view.public_controller.visual(b,node.part) if b.has("public_asset_id") else view.building_visual(b)
  if not visual.is_empty():
@@ -428,6 +440,7 @@ func bind_building(node:Building):
   for p in points:box=box.expand(p)
   var lift:float=float(view.public_controller.asset(b.public_asset_id).get("height_m",0))*view.tile.x/4*sqrt(1.5) if b.has("public_asset_id") else view.visual_lift(b)
   box.position.y-=lift;box.size.y+=lift;node.world_bounds=box
+ building_visibility.changed(node,old_bounds)
  node.queue_redraw()
 func refresh_building_images():
  for node in buildings.values()+station_parts.values()+metro_stations.values():bind_building(node)
@@ -521,7 +534,7 @@ func _process(_delta:float):
  if line_zoom!=view.map_zoom:
   line_zoom=view.map_zoom;line_material.set_shader_parameter("zoom",line_zoom)
  var screen_bounds:=Rect2(Vector2.ZERO,view.get_viewport_rect().size)
- for node in buildings.values()+station_parts.values()+metro_stations.values():node.visible=screen_bounds.intersects(Rect2(view.origin+node.world_bounds.position*view.map_zoom,node.world_bounds.size*view.map_zoom))
+ building_visibility.update(screen_bounds,view.origin,view.map_zoom,view.tile)
  var active:Dictionary={}
  if view.traffic!=null and view.traffic.running and view.traffic.simulation!=null:
   var ppm:float=view.tile.x/4*sqrt(2.0)

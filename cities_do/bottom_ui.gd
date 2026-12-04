@@ -11,7 +11,6 @@ var transport_tab := 0
 var road_kind_tabs: HBoxContainer
 var road_card_strip: ScrollContainer
 var route_overlay
-var has_selected_building := false
 const TRANSPORT_ASSETS := [["bus-stop-01","bus-station-01"],["subway-entrance-01"],["train-station-01"]]
 var transport_content_minimum:=Vector2.ZERO
 var categories: Array[Button] = []
@@ -1343,7 +1342,6 @@ func activate_tool(tool: String):
 
 func refresh():
  super.refresh()
- has_selected_building=selected>=0 and not city.find_building(selected).is_empty()
  if route_overlay!=null and route_overlay.visible:route_overlay.synchronize()
  if money==null: return
  bind_status_events()
