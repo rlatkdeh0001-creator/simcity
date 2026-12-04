@@ -77,7 +77,7 @@ func add_pipe(points: PackedVector2Array, commit: bool = true) -> Dictionary:
 func remove_pipe(id: int) -> bool:
  return geometry.remove_wire(id)
 
-func solve(consumers: Array, budget: float = INF, days: float = 0.0) -> Dictionary:
+func solve(consumers: Array, budget: float = INF, days: float = 0.0, export_multiplier:float=1.0) -> Dictionary:
  if not is_finite(days) or days<0: days=0
  budget=maxf(0,budget)
  geometry.rebuild()
@@ -148,7 +148,7 @@ func solve(consumers: Array, budget: float = INF, days: float = 0.0) -> Dictiona
    export_node=geometry._find_node(group.water_export_port.position)
    sewage_node=geometry._find_node(group.sewage_export_port.position)
    import_rate=tariffs[group.water_import_port.development].water_import
-   export_rate=tariffs[group.water_export_port.development].water_export
+   export_rate=tariffs[group.water_export_port.development].water_export*export_multiplier
    sewage_rate=tariffs[group.sewage_export_port.development].sewage_disposal
   group.water_export=maxf(0,group.water_capacity-group.demand) if external else 0.0
   var revenue: float=group.water_export*export_rate*days
@@ -212,8 +212,8 @@ func append_route(routes: Array, start: int, finish: int):
   if route.points==points: return
  routes.append({"points":points,"length":Geometry.path_length(points)})
 
-func advance(consumers: Array, days: float, budget: float = INF) -> Dictionary:
- var state := solve(consumers,budget,days)
+func advance(consumers: Array, days: float, budget: float = INF, export_multiplier:float=1.0) -> Dictionary:
+ var state := solve(consumers,budget,days,export_multiplier)
  if is_finite(days) and days>0:
   water_purchase_doth+=state.water_purchase_doth
   sewage_disposal_doth+=state.sewage_disposal_doth

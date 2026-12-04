@@ -1,0 +1,189 @@
+{
+  "base": "8353d0c3a4f3747fbf0589a642cd83b8d372f0b9",
+  "final_selected_checks": 280,
+  "final_failed": 0,
+  "rehearsal_not_in_total": 100,
+  "source_hashes": {
+    "cities_do/core/city_model.gd": "8a181c6aa49dd1661503e4187e912a00f6e32419ba851a4d33177509d845b1ea",
+    "cities_do/core/city_simulation_worker.gd": "53595b8cac5f173a9ced327069d0deb7480e9a9c311276e536ccac08665cf8fd",
+    "cities_do/core/dispatch_curve.gd": "e83b84cd6f6a5492c263e3687bb7b97562a9772ad548a2124ff32a299a2fcfd1",
+    "cities_do/core/dispatch_ribbon.gd": "ca69b329fca2ac3dacb5d9450e6ff2652000f67d1423a7b61abebb92bad77f3c",
+    "cities_do/core/route_overlay.gd": "85ca2b9422f8ab23318ad4505be3a96cd5aee5c31675da1f98979d8c7cd3ca2a",
+    "cities_do/core/scheduled_bus_simulation.gd": "561fa90ee95e40f2b64c497918985c8ce4b06488fa35a71341bcbad54e6fb4ac",
+    "cities_do/core/transit_operation_config.json": "081c5f25c0198d717c8a37f182f99fc42e1c7c9fc122882878405095045a9c9f",
+    "cities_do/core/transit_operations.gd": "c6eb90283805bce4f71e58879b9b01e14890699415fbfaaf98bb3c91401d0746",
+    "cities_do/tests/test_dispatch_bus_boundary.gd": "a2fe06b07d98e6c23f773f074615c78ae50b77029c0141b2375bb3e0eebf5b13",
+    "cities_do/tests/test_dispatch_buses.gd": "f60a1ed66c5442609613db7c5e92c0dfc8ef1387f76f4a3e226832d6d2256673",
+    "cities_do/tests/test_dispatch_curve_neighbors.gd": "4e2402e130db0c81228e7f24ef23feb646e1eed6177b9a5592796cbcf347c5e8",
+    "cities_do/tests/test_dispatch_fleet_publication.gd": "e963a401cbf73142726d1b591289e623936c88b624509215f148a505c5e0e901",
+    "cities_do/tests/test_dispatch_rail.gd": "4b38b057c343ffbe73075aecaa7f89729718d8f3d91279c80ae9abb56d320420",
+    "cities_do/tests/test_dispatch_ribbon.gd": "029356ebef9ed4f943f3d32674dd19177b9c3f6fc1890cc179b83a9452bbd0a7"
+  },
+  "runs": [
+    {
+      "suite": "dispatch_curve_neighbors",
+      "mode": "--headless",
+      "checks": 33,
+      "exit": 0,
+      "failed": 0,
+      "log_sha256": "f3be1d885c444d20abec19bd9b75777ccd6ff2f1a76c96a5d04e0534bb354d16",
+      "entry_sha256": "4e2402e130db0c81228e7f24ef23feb646e1eed6177b9a5592796cbcf347c5e8",
+      "cmd": [
+        "D:\\hermes\\installs\\93668e91f3e36509\\environments\\84e89d5b8dc04e65b7a4e48869af7e47\\venv\\Scripts\\python.exe",
+        "-B",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\engine.py",
+        "--timeout",
+        "120",
+        "godot",
+        "--headless",
+        "--path",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\integration\\cities_do",
+        "--script",
+        "res://tests/test_dispatch_curve_neighbors.gd"
+      ]
+    },
+    {
+      "suite": "route_overlay",
+      "mode": "--headless",
+      "checks": 54,
+      "exit": 0,
+      "failed": 0,
+      "log_sha256": "20d0a914220c3c014aef5af355c4f986cfbf096265d5f1bb6cf2c8f9df01981f",
+      "entry_sha256": "a14fb775dc79f380b83b64a2b41e4b49d663f5044fffc140926e106585fb609c",
+      "cmd": [
+        "D:\\hermes\\installs\\93668e91f3e36509\\environments\\84e89d5b8dc04e65b7a4e48869af7e47\\venv\\Scripts\\python.exe",
+        "-B",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\engine.py",
+        "--timeout",
+        "120",
+        "godot",
+        "--headless",
+        "--path",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\integration\\cities_do",
+        "--script",
+        "res://tests/test_route_overlay.gd"
+      ]
+    },
+    {
+      "suite": "dispatch_ribbon",
+      "mode": "--headless",
+      "checks": 88,
+      "exit": 0,
+      "failed": 0,
+      "log_sha256": "a8501f757277fbc6e15c2d86869ef8dfd60556c342bfc72d98531b0dd5b24418",
+      "entry_sha256": "029356ebef9ed4f943f3d32674dd19177b9c3f6fc1890cc179b83a9452bbd0a7",
+      "cmd": [
+        "D:\\hermes\\installs\\93668e91f3e36509\\environments\\84e89d5b8dc04e65b7a4e48869af7e47\\venv\\Scripts\\python.exe",
+        "-B",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\engine.py",
+        "--timeout",
+        "120",
+        "godot",
+        "--headless",
+        "--path",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\integration\\cities_do",
+        "--script",
+        "res://tests/test_dispatch_ribbon.gd",
+        "--",
+        "--fixture-check"
+      ]
+    },
+    {
+      "suite": "dispatch_ribbon",
+      "mode": "--rendering-method",
+      "checks": 100,
+      "exit": 0,
+      "failed": 0,
+      "log_sha256": "f7861b5fd284ee30fcc46902af9b5369448d9758f2f462d9f7e8a56f360599e6",
+      "entry_sha256": "029356ebef9ed4f943f3d32674dd19177b9c3f6fc1890cc179b83a9452bbd0a7",
+      "cmd": [
+        "D:\\hermes\\installs\\93668e91f3e36509\\environments\\84e89d5b8dc04e65b7a4e48869af7e47\\venv\\Scripts\\python.exe",
+        "-B",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\engine.py",
+        "--timeout",
+        "120",
+        "godot",
+        "--rendering-method",
+        "gl_compatibility",
+        "--audio-driver",
+        "Dummy",
+        "--borderless",
+        "--resolution",
+        "1920x1080",
+        "--position",
+        "0,0",
+        "--max-fps",
+        "30",
+        "--quit-after",
+        "830",
+        "--path",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\integration\\cities_do",
+        "--script",
+        "res://tests/test_dispatch_ribbon.gd",
+        "--",
+        "--fixture-check"
+      ]
+    },
+    {
+      "suite": "dispatch_ribbon",
+      "mode": "--rendering-method",
+      "checks": 105,
+      "exit": 0,
+      "failed": 0,
+      "log_sha256": "0af98bf6be8aaa3ec72da75fbc9e822837d510869e814099bbac7cac687795ee",
+      "entry_sha256": "029356ebef9ed4f943f3d32674dd19177b9c3f6fc1890cc179b83a9452bbd0a7",
+      "cmd": [
+        "D:\\hermes\\installs\\93668e91f3e36509\\environments\\84e89d5b8dc04e65b7a4e48869af7e47\\venv\\Scripts\\python.exe",
+        "-B",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\engine.py",
+        "--timeout",
+        "120",
+        "godot",
+        "--rendering-method",
+        "gl_compatibility",
+        "--audio-driver",
+        "Dummy",
+        "--borderless",
+        "--resolution",
+        "1920x1080",
+        "--position",
+        "0,0",
+        "--max-fps",
+        "30",
+        "--quit-after",
+        "830",
+        "--path",
+        "D:\\hermes\\profiles\\cities-gpt\\cache\\scratch\\e6-run\\integration\\cities_do",
+        "--script",
+        "res://tests/test_dispatch_ribbon.gd",
+        "--",
+        "--capture-dir=D:/project/simcity-e6-dispatch-curve/artifacts/e6-dispatch-curve-20261204/c-bars"
+      ]
+    }
+  ],
+  "frames": {
+    "s1.png": {
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "46dd3f9844555980049f3324de62e55d1888292d98b25e7dfc8940184654a03f"
+    },
+    "s2.png": {
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "efb83f93f34edf2415549661566e4a71f4922db68545fa3e363b9ea58bb7c8bc"
+    },
+    "s1-1280.png": {
+      "dimensions": [
+        1280,
+        820
+      ],
+      "sha256": "880bd3f2703604184a38901655e78963db1c83fde9b120bbf4ef0edd0c2c8c59"
+    }
+  },
+  "validation_log_sha256": "de06b3ff8a7a5c835e886b0afecdaf71530ead9c108b5d7c0110b9c6782fcd0e",
+  "review_mode": "self-review; native screenshot inspection"
+}

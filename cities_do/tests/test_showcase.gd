@@ -51,7 +51,16 @@ func run():
 		quit(1)
 		return
 	check(scene.city.buildings.size()==10 and scene.city.buildings.all(func(b):return ids.has(b.asset_id)) and ids.keys().all(func(id):return scene.building_textures.has(id)),"actual showcase retains all ten original residential textures and buildings")
-	check(scene.building_textures.size()==scene.city.catalog.entries.size(),"texture cache includes the complete expanded catalogue without placing the new inspection assets")
+	# entries is the ordinary growth pool; lodging appearances are cached but not placed.
+	var expected := {}
+	var exact := true
+	for manifest in ["res://assets/buildings/catalog.json", "res://assets/buildings/lodging.json"]:
+		var appearances: Array = JSON.parse_string(FileAccess.get_file_as_string(manifest)).buildings
+		for asset: Dictionary in appearances:
+			var texture = scene.building_textures.get(asset.id)
+			exact = exact and not expected.has(asset.id) and texture is Texture2D and texture.resource_path == asset.texture
+			expected[asset.id] = true
+	check(exact and scene.building_textures.size()==expected.size(),"texture cache includes the complete expanded catalogue without placing the new inspection assets")
 	check(has_meta("construction_session") and get_meta("construction_session").city==saved_city and scene.city!=saved_city,"opening showcase preserves the original construction session")
 	var reference_scale := -1.0
 	var all_clicks := true

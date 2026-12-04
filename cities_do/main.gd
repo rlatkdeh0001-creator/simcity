@@ -93,7 +93,7 @@ func _ready():
 	# Rebuild only obsolete cached tiles; keep existing building records/footprints.
 	if city.roads.any(func(r):return r.kind=="local" and not is_equal_approx(r.width,Model.RoadProfile.width_for_record(r,city.config.road_width))) or city.zoning_grid.parcels.values().any(func(p):return p.v>=Model.Config.MAX_ZONING_DEPTH):city._update_zoning_for_road({})
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	for asset in city.catalog.entries:
+	for asset in city.catalog.all_appearances():
 		var texture: Texture2D = load(asset.texture)
 		if texture != null:
 			building_textures[asset.id] = texture
@@ -159,7 +159,7 @@ func _bind_demolition_toggle() -> void:
 
 func _toggle_demolition_from_hud(toggle: Callable) -> void:
 	# The HUD cancels placement (clearing the station tool) before assigning demolition mode.
-	var was_train_station: bool=mode=="public_placement" and public_controller.asset_id=="train-station-01"
+	var was_train_station: bool=mode=="public_placement" and city.TransitRoutes.is_rail_station(public_controller.asset_id)
 	toggle.call()
 	if was_train_station and mode=="demolish":_demolition_preference="rail"
 
@@ -342,8 +342,9 @@ func _process(delta: float):
 	if water_overlay != null: water_overlay.update_state(delta)
 	if treasury_label != null: treasury_label.text = "자금: %s" % city.Economy.format_amount(city.funds)
 	if power_overlay != null: power_overlay.update_state(delta)
+	if world_renderer!=null:world_renderer.street_props.update(world_renderer,delta)
 	if traffic != null and traffic.running:
-		traffic.update(delta)
+		traffic.update_city(city,delta)
 		queue_redraw()
 
 
@@ -535,7 +536,7 @@ func station_removal_draft(kind:String,id:int)->Variant:
 	if kind!="public_facility":return null
 	var owned:=false
 	for lot:Dictionary in city.public_facilities.lots:
-		if lot.id==id and lot.has("internal_route_id"):owned=true
+		if lot.id==id and lot.has("internal_kind"):owned=true
 	if not owned:return null
 	var after:Dictionary=Operations.draft(city)
 	after.public_facilities.lots=after.public_facilities.lots.filter(func(lot):return lot.id!=id)

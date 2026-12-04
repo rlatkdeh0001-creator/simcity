@@ -1,6 +1,7 @@
 extends RefCounted
 ## Separate public inventory: private population and growth never consume these records.
 const Balance=preload("res://core/public_balance.gd")
+const LandmarkRules=preload("res://core/landmark_rules.gd")
 var balance=Balance.new()
 var entries: Dictionary={}
 var lots: Array[Dictionary]=[]
@@ -21,12 +22,25 @@ func _init(owner_city):
     var entry: Dictionary=source.duplicate(true);entry.merge(definition,true);entries[entry.id]=entry
  for source:Dictionary in catalogs.get("facilities",[]):
   if source.id=="subway-platform-silhouette-01":subway_platform=source.duplicate(true)
+ for landmark:Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/landmarks/catalog.json")).facilities:
+  entries[landmark.id]=landmark
+func locked_reason(id:String)->String:
+ var entry:Dictionary=entries.get(id,{})
+ if entry.get("engine","")=="landmark":return LandmarkRules.availability(city,entry)
+ return "" if not entry.is_empty() and entry.get("unlock_default",true) else "아직 사용할 수 없습니다"
 func price(id: String) -> float:
  if not entries.has(id):return NAN
  return float(entries[id].construction_default) if entries[id].has("construction_default") else balance.number(entries[id].price_key)
 func upkeep(id: String) -> float:
  if not entries.has(id):return NAN
+ if entries[id].engine=="landmark":return 0.0 # No approved operating price yet; never invent a charge.
  return float(entries[id].upkeep_default) if entries[id].has("upkeep_default") else balance.number(entries[id].upkeep_key)
+func active_landmark(id:String)->bool:
+ for row:Dictionary in lots:
+  if row.get("public_asset_id","")==id and row.get("effect_enabled",true):return true
+ return false
+func export_price_multiplier()->float:
+ return 1.15 if active_landmark("world-expo") else 1.0
 func polygon(center: Vector2,width: float,depth: float,turns: int,base_front: Vector2=Vector2.DOWN) -> PackedVector2Array:
  var front:=base_front.rotated(posmod(turns,4)*PI/2)
  var side:=Vector2(front.y,-front.x)
@@ -83,7 +97,8 @@ func road_anchor(id: String,point: Vector2) -> Dictionary:
 func preview(id: String,point: Vector2,turns: int=0,snap_to_road: bool=false) -> Dictionary:
  if not entries.has(id) or not point.is_finite():return {"ok":false,"code":"invalid_asset","reason":"invalid_asset"}
  var entry: Dictionary=entries[id];var cost:=price(id);var maintenance:=upkeep(id)
- if not entry.get("unlock_default",true):return {"ok":false,"code":"locked","reason":"아직 사용할 수 없습니다"}
+ var lock_reason:=locked_reason(id)
+ if not lock_reason.is_empty():return {"ok":false,"code":"locked","reason":lock_reason}
  var center:=point.round();var base_front:=Vector2.DOWN
  var sidewalk:bool=entry.get("placement_surface","")=="sidewalk_only"
  var stop_anchor:Dictionary={}
@@ -117,6 +132,9 @@ func preview(id: String,point: Vector2,turns: int=0,snap_to_road: bool=false) ->
   var connection:Dictionary=city.TransitRoutes.station_ports(entry,record.position,record.front_direction)
   if not connection.ok:return connection
   record.station_ports=connection.ports;record.internal_points=connection.points;record.internal_kind="rail"
+ elif id=="central-station":
+  var connection:Dictionary=city.TransitRoutes.central_station_ports(record.position,record.front_direction)
+  record.station_ports=connection.ports;record.internal_pairs=connection.pairs;record.internal_kind="rail"
  elif id=="subway-entrance-01":
   var front:Vector2=record.front_direction;var side:=Vector2(front.y,-front.x)
   var half:float=float(subway_platform.width_m)/8
@@ -124,7 +142,9 @@ func preview(id: String,point: Vector2,turns: int=0,snap_to_road: bool=false) ->
   record.station_ports=[{"kind":"metro","point":record.internal_points[0],"outward":-side,"rail_top_z_m":-12.7},{"kind":"metro","point":record.internal_points[1],"outward":side,"rail_top_z_m":-12.7}]
   var tunnel:Dictionary=city.TransitRoutes.plan(city,record.internal_points,"metro")
   if not tunnel.ok:return tunnel
- var error: String=city._polygon_error(shape,-1,true,int(record.front_road_id) if sidewalk else -1,record.get("internal_points",PackedVector2Array()),id.begins_with("park-"))
+ var port_points:=PackedVector2Array()
+ for port:Dictionary in record.get("station_ports",[]):port_points.append(port.point)
+ var error: String=city._polygon_error(shape,-1,true,int(record.front_road_id) if sidewalk else -1,port_points,id.begins_with("park-"))
  if not error.is_empty():response.code="geometry";response.reason=error;return response
  for candidate: Dictionary in ([] if sidewalk else city.Frontage.candidates(shape,city.roads,city.config.road_access_distance)):
   if Vector2(candidate.front).dot(record.front_direction)>.999:record.front_road_id=candidate.road;break
@@ -151,11 +171,14 @@ func place(id: String,point: Vector2,turns: int=0,snap_to_road: bool=false) -> D
    if facility.id==record.utility_id:facility.public_lot_id=record.id;facility.public_polygon=record.polygon
  city.next_id+=1
  lots.append(record)
- if record.has("internal_points"):
-  var route:Dictionary=city.TransitRoutes.profile(record.get("internal_kind","rail"))
-  route.points=record.internal_points.duplicate();route.id=city.next_transit_route_id;route.station_id=record.id
-  record.internal_route_id=route.id
-  city.next_transit_route_id+=1;city.transit_routes.append(route)
+ if record.has("internal_kind"):
+  var ids:Array[int]=[]
+  for pair:PackedVector2Array in city.TransitRoutes.station_pairs(record):
+   var route:Dictionary=city.TransitRoutes.profile(record.internal_kind)
+   route.points=pair.duplicate();route.id=city.next_transit_route_id;route.station_id=record.id
+   ids.append(route.id);city.next_transit_route_id+=1;city.transit_routes.append(route)
+  if record.has("internal_pairs"):record.internal_route_ids=ids
+  else:record.internal_route_id=ids[0]
   city._transit_routes_changed()
  city.funds-=int(result.cost)
  city._simulation_world_changed()
@@ -180,7 +203,7 @@ func remove(id: int) -> bool:
   if record.engine=="power" and record.utility_id>=0:city.power.remove_plant(record.utility_id)
   elif record.engine in ["water","sewage"] and record.utility_id>=0:city.water.remove_facility(record.utility_id)
   lots.remove_at(index)
-  if record.has("internal_route_id"):
+  if record.has("internal_kind"):
    for i in range(city.transit_routes.size()-1,-1,-1):
     if city.transit_routes[i].get("station_id",-1)==id:city.transit_routes.remove_at(i)
    city._transit_routes_changed()

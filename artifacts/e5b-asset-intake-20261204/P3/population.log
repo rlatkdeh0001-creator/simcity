@@ -1,0 +1,85 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS ten real minutes equal four game hours
+PASS 05 commute begins after 750 real seconds
+PASS 09 commute ends ten real minutes later
+PASS twelve real hours complete one twelve-day year
+PASS empty city's eight household units request four 2x2 homes and no businesses
+PASS commercial zoning waits for real residents
+PASS house construction precedes immigration
+PASS immigrants occupy actual household capacity
+PASS residents generate both commercial and industrial demand
+PASS dwelling household capacity prevents overfill
+PASS food retail fixture has valid road frontage
+PASS uneducated adult can fill a connected food retail job
+PASS immigration can draw all five configured education levels
+PASS local newborn starts uneducated rather than inheriting parent degree
+PASS children cannot work despite education eligibility
+PASS age prerequisites prevent instant infant graduation
+PASS education cannot skip completed levels
+PASS completed education advances one level 1
+PASS completed education advances one level 2
+PASS completed education advances one level 3
+PASS completed education advances one level 4
+PASS education tolerance 0 to 0
+PASS education tolerance 0 to 1
+PASS education tolerance 0 to 2
+PASS education tolerance 0 to 3
+PASS education tolerance 0 to 4
+PASS education tolerance 1 to 0
+PASS education tolerance 1 to 1
+PASS education tolerance 1 to 2
+PASS education tolerance 1 to 3
+PASS education tolerance 1 to 4
+PASS education tolerance 2 to 0
+PASS education tolerance 2 to 1
+PASS education tolerance 2 to 2
+PASS education tolerance 2 to 3
+PASS education tolerance 2 to 4
+PASS education tolerance 3 to 0
+PASS education tolerance 3 to 1
+PASS education tolerance 3 to 2
+PASS education tolerance 3 to 3
+PASS education tolerance 3 to 4
+PASS education tolerance 4 to 0
+PASS education tolerance 4 to 1
+PASS education tolerance 4 to 2
+PASS education tolerance 4 to 3
+PASS education tolerance 4 to 4
+PASS demolished workplace clears old assignments
+PASS demolished home preserves residents as displaced households
+PASS daily birth scheduling creates local citizens when eligible
+PASS one game day ages citizens by one twelfth of a year
+PASS fixed population ticks are frame independent
+PASS inspector fixture has a real commercial building before worker boot
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_population.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_population.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_population.gd:91)
+PASS worker publishes commercial staffing to the real HUD
+PASS business inspector exposes five labor rings
+PASS pause freezes unified city clock
+RESULT 55/55 population checks passed

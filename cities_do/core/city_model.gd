@@ -46,6 +46,7 @@ var roads: Array[Dictionary] = []
 # Main-scene traffic only needs the committed road graph, not other city edits.
 var road_topology_revision := 0
 const TransitRoutes=preload("res://core/transit_routes.gd")
+const DispatchCurve=preload("res://core/dispatch_curve.gd")
 const TerminalCrossover=preload("res://core/terminal_crossover.gd")
 var transit_routes:Array[Dictionary]=[]
 var next_transit_route_id:=1
@@ -81,17 +82,52 @@ func _set_transit_schedule(index:int,schedule:Dictionary)->Dictionary:
 		line[key]=float(schedule[key])
 	# Validate the stored row as stored (fixed turnback mode and terminal ports, no
 	# allow_turnback): an obstructed route still rejects atomically, nothing is re-chosen.
-	var plan:Dictionary
-	if line.kind=="bus":
-		var network=preload("res://core/scheduled_bus_network.gd").new();network.build_city(self);plan=network.line_plan(line.stops)
-	else:plan=preload("res://core/transit_line_planner.gd").new().rail_plan(self,line)
+	var plan:=_dispatch_plan(line)
 	if not plan.ok:return plan
+	var metrics:=_metrics_for_plan(line,plan)
+	line.dispatch_curve=DispatchCurve.counts(line,metrics.maximum)
 	transit_lines[index]=line
 	if simulation!=null:simulation.note_world_dirty("transit_lines")
 	transit_changed.emit()
 	return {"ok":true,"line":line.duplicate(true)}
 func terminal_crossovers()->Dictionary:
 	return TerminalCrossover.owned(self)
+func _dispatch_plan(line:Dictionary)->Dictionary:
+	if line.kind!="bus":return preload("res://core/transit_line_planner.gd").new().rail_plan(self,line)
+	var network=preload("res://core/scheduled_bus_network.gd").new();network.build_city(self)
+	var plan:Dictionary=network.line_plan(line.stops)
+	if plan.ok:
+		var length:=0.0
+		for lane:int in plan.route:length+=float(network.lanes[lane].length)
+		plan.length=length
+	return plan
+
+func _metrics_for_plan(line:Dictionary,plan:Dictionary)->Dictionary:
+	var cfg:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://core/transit_operation_config.json"))
+	var lap:=DispatchCurve.lap_seconds(line,plan,cfg)
+	return {"ok":lap>0.0,"lap_seconds":lap,"maximum":DispatchCurve.maximum(lap,cfg)}
+
+## Nominal service from the stored itinerary, not an estimate from current traffic or visible cars.
+func dispatch_metrics(id:int)->Dictionary:
+	for line:Dictionary in transit_lines:
+		if line.id==id:return _metrics_for_plan(line,_dispatch_plan(line))
+	return {"ok":false,"lap_seconds":0.0,"maximum":1}
+
+func set_dispatch_hour(id:int,hour:int,value:int)->Dictionary:
+	if hour<0 or hour>=DispatchCurve.HOURS:return TransitRoutes.failure("invalid_hour","0~23시 중에 선택하세요")
+	if _defer_simulation_edit(set_dispatch_hour.bind(id,hour,value)):return _queued_simulation_edit()
+	for index in transit_lines.size():
+		var line:Dictionary=transit_lines[index]
+		if line.id!=id:continue
+		var metrics:=dispatch_metrics(id)
+		if not metrics.ok:return TransitRoutes.failure("unreachable_line","운행 경로를 확인하세요")
+		var new_counts:=DispatchCurve.edited(DispatchCurve.counts(line,metrics.maximum),hour,value,metrics.maximum)
+		if line.get("dispatch_curve",[])!=new_counts:
+			line=line.duplicate(true);line.dispatch_curve=new_counts;transit_lines[index]=line
+			if simulation!=null:simulation.note_world_dirty("transit_lines")
+			transit_changed.emit()
+		return {"ok":true,"line":line.duplicate(true)}
+	return TransitRoutes.failure("unknown_line","없는 노선입니다")
 func _set_transit_line(index:int,kind:String,stops:Array,options:Dictionary)->Dictionary:
 	if kind not in ["bus","rail","metro","freight"] or stops.size()<2:return TransitRoutes.failure("invalid_line","정류장을 두 곳 이상 선택하세요")
 	var seen:Dictionary={}
@@ -100,7 +136,9 @@ func _set_transit_line(index:int,kind:String,stops:Array,options:Dictionary)->Di
 		seen[id]=true
 		var found:=false
 		for lot:Dictionary in public_facilities.lots:
-			if lot.id==id and lot.public_asset_id=={"bus":"bus-stop-01","rail":"train-station-01","freight":"train-station-01","metro":"subway-entrance-01"}[kind]:found=true
+			if lot.id!=id:continue
+			if kind in ["rail","freight"]:found=TransitRoutes.is_rail_station(lot.public_asset_id)
+			else:found=lot.public_asset_id=={"bus":"bus-stop-01","metro":"subway-entrance-01"}[kind]
 		if not found:return TransitRoutes.failure("invalid_stop","종류가 같은 정류장을 선택하세요")
 	var defaults:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://core/transit_operation_config.json"))
 	var line:Dictionary={"id":next_transit_line_id,"kind":kind,"stops":stops.duplicate(),"enabled":true,"headway_seconds":defaults.headway_seconds,"dwell_seconds":defaults.dwell_seconds}
@@ -108,14 +146,11 @@ func _set_transit_line(index:int,kind:String,stops:Array,options:Dictionary)->Di
 		if options.has(key):
 			if not (options[key] is int or options[key] is float) or not is_finite(float(options[key])) or options[key]<1:return TransitRoutes.failure("invalid_schedule","운행 간격을 확인하세요")
 			line[key]=float(options[key])
-	var plan:Dictionary
-	if kind=="bus":
-		var network=preload("res://core/scheduled_bus_network.gd").new();network.build_city(self);plan=network.line_plan(stops)
-	else:
-		if kind in ["rail","metro"]:line.allow_turnback=true
-		plan=preload("res://core/transit_line_planner.gd").new().rail_plan(self,line)
-		line.erase("allow_turnback")
+	if kind in ["rail","metro"]:line.allow_turnback=true
+	var plan:=_dispatch_plan(line)
+	line.erase("allow_turnback")
 	if not plan.ok:return plan
+	line.dispatch_curve=DispatchCurve.counts({} if index<0 else transit_lines[index],DispatchCurve.maximum(DispatchCurve.lap_seconds(line,plan,defaults),defaults))
 	if plan.get("turnback",false):
 		line.turnback=true
 		line.terminal_ports=plan.terminal_ports
@@ -157,6 +192,7 @@ static func validate_transit_lines(rows:Variant)->String:
 				var port:Variant=ports[i]
 				if not port is Array or port.size()!=2 or not port[0] is int or not port[1] is int:return "invalid terminal port"
 				if port[0]!=row.stops[0 if i==0 else -1] or port[1] not in [0,1]:return "invalid terminal ownership"
+		if row.has("dispatch_curve") and not DispatchCurve.valid(row.dispatch_curve):return "invalid hourly dispatch curve"
 		for key:String in ["headway_seconds","dwell_seconds"]:
 			if not (row.get(key) is float or row.get(key) is int) or not is_finite(float(row[key])) or row[key]<1:return "invalid line schedule"
 	return ""
@@ -386,6 +422,7 @@ func enable_simulation_worker()->void:
 	simulation=load("res://core/city_simulation.gd").new(self)
 
 func _simulation_world_changed()->void:
+	if utilities!=null:utilities.export_price_dirty=true
 	if simulation!=null:simulation.note_world()
 
 func _defer_simulation_edit(action:Callable)->bool:
@@ -1105,7 +1142,7 @@ func _apply_power_state(state: Dictionary):
 
 func advance_power(hours: float) -> Dictionary:
 	if not is_finite(hours) or hours<=0: return power_state()
-	var state: Dictionary = power.solve(power_consumers(),utility_balance(),hours)
+	var state: Dictionary = power.solve(power_consumers(),utility_balance(),hours,utilities.export_price_multiplier())
 	power.imported_kwh += state.import_kw*hours
 	power.exported_kwh += state.export_kw*hours
 	power.pending_doth += state.revenue_doth-state.cost_doth
@@ -1153,12 +1190,12 @@ func _apply_water_state(state: Dictionary):
 		building.sewage_ratio=service.sewage_ratio
 
 func water_state() -> Dictionary:
-	var state: Dictionary=water.solve(water_consumers(),utility_balance())
+	var state: Dictionary=water.solve(water_consumers(),utility_balance(),0.0,utilities.export_price_multiplier())
 	_apply_water_state(state)
 	return state
 
 func advance_water(days: float) -> Dictionary:
-	var state: Dictionary=water.advance(water_consumers(),days,utility_balance())
+	var state: Dictionary=water.advance(water_consumers(),days,utility_balance(),utilities.export_price_multiplier())
 	water.pending_doth+=state.revenue_doth-state.cost_doth
 	var nearest_integer := roundf(water.pending_doth)
 	if absf(water.pending_doth-nearest_integer)<.000000001: water.pending_doth=nearest_integer

@@ -212,7 +212,7 @@ static func build_geometry(city)->Dictionary:
  var pole_masks:Array=[]
  for pavement:PackedVector2Array in roads:pole_masks.append_array(Geometry2D.offset_polygon(pavement,.25,Geometry2D.JOIN_MITER))
  for lot:Dictionary in city.public_facilities.lots:
-  if lot.get("public_asset_id","")=="train-station-01":pole_masks.append_array(Geometry2D.offset_polygon(lot.polygon,.25,Geometry2D.JOIN_MITER))
+  if Routes.is_rail_station(lot.get("public_asset_id","")):pole_masks.append_array(Geometry2D.offset_polygon(lot.polygon,.25,Geometry2D.JOIN_MITER))
  var crossovers: Array = []
  var crossover_rails: Array = []
  for x:Dictionary in Crossover.owned(city).values():

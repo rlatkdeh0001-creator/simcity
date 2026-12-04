@@ -14,7 +14,7 @@ static func rows(city,id: String) -> Array[Dictionary]:
  var public=city.public_facilities
  var cost: float=public.price(id);var upkeep: float=public.upkeep(id)
  if is_finite(cost):result.append({"id":"construction","label":"건설비","value":cost,"number":city.Economy.format_number(int(cost)),"unit":city.Economy.CURRENCY_SYMBOL,"text":city.Economy.format_amount(int(cost))})
- if is_finite(upkeep):result.append({"id":"upkeep","label":"유지비","value":upkeep,"number":"−"+city.Economy.format_number(int(upkeep)),"unit":city.Economy.CURRENCY_SYMBOL+"/월","text":"−"+city.Economy.format_amount(int(upkeep))+"/월"})
+ if is_finite(upkeep) and public.entries[id].engine!="landmark":result.append({"id":"upkeep","label":"유지비","value":upkeep,"number":"−"+city.Economy.format_number(int(upkeep)),"unit":city.Economy.CURRENCY_SYMBOL+"/월","text":"−"+city.Economy.format_amount(int(upkeep))+"/월"})
  var values: Dictionary=public.balance.capacities(id);var count:=0
  for pair in CAPACITY_LABELS:
   if not values.has(pair[0]) or not is_finite(float(values[pair[0]])):continue

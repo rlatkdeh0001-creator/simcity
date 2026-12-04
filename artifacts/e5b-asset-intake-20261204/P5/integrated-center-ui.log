@@ -1,0 +1,161 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] new_game (res://tests/test_center_flyover_ui.gd:218)
+       [6] run (res://tests/test_center_flyover_ui.gd:446)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] new_game (res://tests/test_center_flyover_ui.gd:218)
+       [6] run (res://tests/test_center_flyover_ui.gd:446)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] new_game (res://tests/test_center_flyover_ui.gd:218)
+       [6] run (res://tests/test_center_flyover_ui.gd:446)
+PASS actual root viewport size (1280, 820)
+PASS road category control is visible
+PASS road category owns its viewport click target
+PASS production horizontal road strip is open
+PASS seven ordinary and four one-way cards preserved; exactly three central cards appended
+PASS production horizontal road strip is open
+PASS RoadCenter_4 lives in the original strip
+PASS road kind for RoadCenter_4 control is visible
+PASS road kind for RoadCenter_4 owns its viewport click target
+PASS RoadCenter_4 scrolls fully into view without map zoom
+PASS RoadCenter_4 control is visible
+PASS RoadCenter_4 owns its viewport click target
+PASS RoadCenter_4 takes focus and begins a fresh stroke
+PASS central caption is exact and untruncated at >=18px: 중앙분리 4차선
+PASS central card only refers to its own studio thumbnail
+PASS own imported 256x224 studio image and name band replace the text card: 중앙분리 4차선
+PASS production horizontal road strip is open
+PASS RoadCenter_6 lives in the original strip
+PASS RoadCenter_6 scrolls fully into view without map zoom
+PASS RoadCenter_6 control is visible
+PASS RoadCenter_6 owns its viewport click target
+PASS RoadCenter_6 takes focus and begins a fresh stroke
+PASS central caption is exact and untruncated at >=18px: 중앙분리 6차선
+PASS central card only refers to its own studio thumbnail
+PASS own imported 256x224 studio image and name band replace the text card: 중앙분리 6차선
+PASS production horizontal road strip is open
+PASS RoadCenter_8 lives in the original strip
+PASS RoadCenter_8 scrolls fully into view without map zoom
+PASS RoadCenter_8 control is visible
+PASS RoadCenter_8 owns its viewport click target
+PASS RoadCenter_8 takes focus and begins a fresh stroke
+PASS central caption is exact and untruncated at >=18px: 중앙분리 8차선
+PASS central card only refers to its own studio thumbnail
+PASS own imported 256x224 studio image and name band replace the text card: 중앙분리 8차선
+PASS temporary controls add no instructional/development copy: []
+PASS existing curve mode control is visible
+PASS existing curve mode owns its viewport click target
+PASS grid toggle control is visible
+PASS grid toggle owns its viewport click target
+PASS road grid is OFF through the viewport control
+PASS production horizontal road strip is open
+PASS RoadLane_4 lives in the original strip
+PASS road kind for RoadLane_4 control is visible
+PASS road kind for RoadLane_4 owns its viewport click target
+PASS RoadLane_4 scrolls fully into view without map zoom
+PASS RoadLane_4 control is visible
+PASS RoadLane_4 owns its viewport click target
+PASS RoadLane_4 takes focus and begins a fresh stroke
+PASS ordinary elevated button control is visible
+PASS ordinary elevated button owns its viewport click target
+PASS ordinary card retains five-metre PgUp
+PASS projected map target clears HUD: (54.0, 75.0) at 15.000 m -> (570.0, 187.7009)
+PASS ordinary stroke has an anchor before switching tools
+PASS production horizontal road strip is open
+PASS RoadCenter_6 lives in the original strip
+PASS road kind for RoadCenter_6 control is visible
+PASS road kind for RoadCenter_6 owns its viewport click target
+PASS RoadCenter_6 scrolls fully into view without map zoom
+PASS RoadCenter_6 control is visible
+PASS RoadCenter_6 owns its viewport click target
+PASS RoadCenter_6 takes focus and begins a fresh stroke
+PASS central card clears raised stroke while keeping curve and grid preferences
+PASS D14 E4d: central PgDn enters -10m and opens the underground view
+PASS central PgUp returns from -10m to ground
+PASS central PgUp jumps from ground to +10m
+PASS central PgUp is capped at +10m
+PASS HeightMinus is disabled and hidden in central mode
+PASS HeightMinus does not act on a real click
+PASS HeightMinus forced signal cannot modify the central height
+PASS HeightPlus is disabled and hidden in central mode
+PASS HeightPlus does not act on a real click
+PASS HeightPlus forced signal cannot modify the central height
+PASS central PgDn returns directly to ground
+PASS central underground button control is visible
+PASS central underground button owns its viewport click target
+PASS D14 E4d: central underground button selects -10m
+PASS central elevated button control is visible
+PASS central elevated button owns its viewport click target
+PASS central elevated button selects +10m
+PASS central ground button control is visible
+PASS central ground button owns its viewport click target
+PASS central ground button selects 0m
+PASS existing straight mode control is visible
+PASS existing straight mode owns its viewport click target
+PASS projected map target clears HUD: (50.25, 75.25) at 0.000 m -> (514.0, 227.5)
+PASS first viewport click preserves the exact grid-off anchor without editing
+PASS projected map target clears HUD: (68.25, 75.25) at 0.000 m -> (766.0, 353.5)
+PASS keyboard chooses the requested endpoint layer
+PASS projected map target clears HUD: (68.25, 75.25) at 0.000 m -> (766.0, 353.5)
+PASS live resolved preview keeps both endpoints: 
+PASS stroke is ready to commit without a warning
+PASS projected map target clears HUD: (68.25, 75.25) at 0.000 m -> (766.0, 353.5)
+PASS endpoint click commits the preview once and continues at the exact endpoint: 
+PASS D13 yields one regular flat six-lane road
+PASS production horizontal road strip is open
+PASS RoadOneWay_2 lives in the original strip
+PASS road kind for RoadOneWay_2 control is visible
+PASS road kind for RoadOneWay_2 owns its viewport click target
+PASS RoadOneWay_2 scrolls fully into view without map zoom
+PASS RoadOneWay_2 control is visible
+PASS RoadOneWay_2 owns its viewport click target
+PASS RoadOneWay_2 takes focus and begins a fresh stroke
+PASS one-way remains ground-only
+PASS production horizontal road strip is open
+PASS RoadLane_4 lives in the original strip
+PASS road kind for RoadLane_4 control is visible
+PASS road kind for RoadLane_4 owns its viewport click target
+PASS RoadLane_4 scrolls fully into view without map zoom
+PASS RoadLane_4 control is visible
+PASS RoadLane_4 owns its viewport click target
+PASS RoadLane_4 takes focus and begins a fresh stroke
+PASS ordinary underground button control is visible
+PASS ordinary underground button owns its viewport click target
+PASS ordinary underground operation is restored
+PASS transport category control is visible
+PASS transport category owns its viewport click target
+PASS train tab control is visible
+PASS train tab owns its viewport click target
+PASS rail tool control is visible
+PASS rail tool owns its viewport click target
+PASS train tab exposes its own height controls
+PASS rail underground button control is visible
+PASS rail underground button owns its viewport click target
+PASS rail retains its underground button
+PASS rail five-metre plus control is visible
+PASS rail five-metre plus owns its viewport click target
+PASS rail retains its own five-metre layer adjustment
+RESULT 127/127 center flyover UI checks passed

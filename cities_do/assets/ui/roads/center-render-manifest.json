@@ -1,0 +1,107 @@
+[
+  {
+    "actual_generator": "City.add_center_flyover + city ground draw lists + RoadGeometry / RoadProfile deck, planned piers",
+    "camera_size": 36.1403160095215,
+    "camera_target_height_m": 5.0,
+    "camera_vertical_offset": -6.50525665283203,
+    "composition": "approved A: bottom-left to top-right; grass on both sides; no trees or parcel grid",
+    "file": "center-4.png",
+    "flat_cut_ends_outside_frame": true,
+    "ground": "main.gd::_draw terrain polygon, unshaded #7e9275",
+    "lanes": 4,
+    "median_hatch_polygons": 23,
+    "member_heights_m": [
+      10.0,
+      0.0,
+      0.0
+    ],
+    "member_lanes": [
+      2,
+      1,
+      1
+    ],
+    "member_variants": [
+      "center-flyover-deck",
+      "branch-one-way-6m",
+      "branch-one-way-6m"
+    ],
+    "native_card_road_width_px": 28.0,
+    "pier_columns": 5,
+    "segment_metres": 128.0,
+    "separators": 0,
+    "size": "(256, 224)",
+    "studio": "building_views.gd camera angle/light/environment",
+    "thumbnail_only_marking_width_cells": 0.178571428571429,
+    "width_m": 20.0
+  },
+  {
+    "actual_generator": "City.add_center_flyover + city ground draw lists + RoadGeometry / RoadProfile deck, planned piers",
+    "camera_size": 41.6676597595215,
+    "camera_target_height_m": 5.0,
+    "camera_vertical_offset": -7.50017881393433,
+    "composition": "approved A: bottom-left to top-right; grass on both sides; no trees or parcel grid",
+    "file": "center-6.png",
+    "flat_cut_ends_outside_frame": true,
+    "ground": "main.gd::_draw terrain polygon, unshaded #7e9275",
+    "lanes": 6,
+    "median_hatch_polygons": 24,
+    "member_heights_m": [
+      10.0,
+      0.0,
+      0.0
+    ],
+    "member_lanes": [
+      4,
+      1,
+      1
+    ],
+    "member_variants": [
+      "center-flyover-deck",
+      "branch-one-way-6m",
+      "branch-one-way-6m"
+    ],
+    "native_card_road_width_px": 34.0,
+    "pier_columns": 10,
+    "segment_metres": 128.0,
+    "separators": 2,
+    "size": "(256, 224)",
+    "studio": "building_views.gd camera angle/light/environment",
+    "thumbnail_only_marking_width_cells": 0.205882352941176,
+    "width_m": 28.0
+  },
+  {
+    "actual_generator": "City.add_center_flyover + city ground draw lists + RoadGeometry / RoadProfile deck, planned piers",
+    "camera_size": 40.4771537780762,
+    "camera_target_height_m": 5.0,
+    "camera_vertical_offset": -7.28588771820068,
+    "composition": "approved A: bottom-left to top-right; grass on both sides; no trees or parcel grid",
+    "file": "center-8.png",
+    "flat_cut_ends_outside_frame": true,
+    "ground": "main.gd::_draw terrain polygon, unshaded #7e9275",
+    "lanes": 8,
+    "median_hatch_polygons": 24,
+    "member_heights_m": [
+      10.0,
+      0.0,
+      0.0
+    ],
+    "member_lanes": [
+      4,
+      2,
+      2
+    ],
+    "member_variants": [
+      "center-flyover-deck",
+      "branch-one-way-8m",
+      "branch-one-way-8m"
+    ],
+    "native_card_road_width_px": 40.0,
+    "pier_columns": 10,
+    "segment_metres": 128.0,
+    "separators": 2,
+    "size": "(256, 224)",
+    "studio": "building_views.gd camera angle/light/environment",
+    "thumbnail_only_marking_width_cells": 0.2,
+    "width_m": 32.0
+  }
+]

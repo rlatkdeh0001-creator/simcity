@@ -1,0 +1,375 @@
+--- headless test_dispatch_bus_boundary.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+DISPATCH_BUS_BOUNDARY checks=2 failed=0
+
+--- headless test_terminal_turnback_edit.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+TERMINAL_TURNBACK_EDIT checks=20 failed=0
+
+--- headless test_dispatch_fleet_publication.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+DISPATCH_FLEET_PUBLICATION checks=14 failed=0
+
+--- headless test_dispatch_rail.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+DISPATCH_RAIL checks=65 failed=0
+
+--- headless test_dispatch_buses.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+DISPATCH_BUSES checks=43 failed=0
+
+--- headless test_transit_operations_fifo.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+TRANSIT_OPERATIONS_FIFO checks=20 failed=0
+
+--- headless test_scheduled_buses.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+SCHEDULED_BUSES checks=121 failed=0
+
+--- headless test_one_way_buses.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+ONE_WAY_BUSES checks=263 failed=0
+
+--- headless test_e4c_short_pair_bus.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+BUS_PAIR PASS stock bus catalog loaded
+BUS_PAIR PASS public road [(10.0, 40.0), (90.0, 40.0)] ()
+BUS_PAIR PASS public road [(90.0, 40.0), (90.0, 80.0)] ()
+BUS_PAIR PASS public road [(90.0, 80.0), (10.0, 80.0)] ()
+BUS_PAIR PASS public road [(10.0, 80.0), (10.0, 40.0)] ()
+BUS_PAIR PASS public road [(39.975, 20.0), (39.975, 60.0)] ()
+BUS_PAIR PASS public road [(43.475, 20.0), (43.475, 60.0)] ()
+BUS_PAIR PASS public stop 22.00 ()
+BUS_PAIR PASS public stop 50.00 ()
+BUS_PAIR PASS public stop 60.00 ()
+BUS_PAIR PASS public stop 70.00 ()
+BUS_PAIR PASS scheduled owner line created
+BUS_PAIR PASS scheduled owner nose enters with pair reserved before new dispatch
+BUS_PAIR PASS stock bus, actual same-exit berths at 20.100m / 100.100m
+BUS_PAIR PASS near dispatch would cap the owner at 7.300m before 7.400m rear clearance
+BUS_PAIR PASS both late berths have live returning plans
+BUS_PAIR PASS late dispatch waits when its body would consume committed receiving space
+BUS_PAIR PASS farther berth on the same exit can dispatch immediately
+BUS_PAIR PASS committed owner clears the second grant (exit progress 33.591m)
+BUS_PAIR PASS near berth dispatches only after accepted rear clearance
+BUS_PAIR PASS dispatch and discharge never overlap bus bodies
+BUS_PAIR PASS public road [(10.0, 40.0), (90.0, 40.0)] ()
+BUS_PAIR PASS public road [(90.0, 40.0), (90.0, 80.0)] ()
+BUS_PAIR PASS public road [(90.0, 80.0), (10.0, 80.0)] ()
+BUS_PAIR PASS public road [(10.0, 80.0), (10.0, 40.0)] ()
+BUS_PAIR PASS public road [(40.0, 20.0), (40.0, 60.0)] ()
+BUS_PAIR PASS public road [(43.5, 20.0), (43.5, 60.0)] ()
+BUS_PAIR PASS veto has real baked lanes
+BUS_PAIR PASS veto resolves directed approach and exit
+BUS_PAIR PASS veto uses both connectors
+BUS_PAIR PASS veto owner spawned before first entry
+BUS_PAIR PASS without body interference this tick proposes movement with both grants
+BUS_PAIR PASS real polygons are disjoint at rest but overlap on the proposal
+BUS_PAIR PASS real body guard vetoes the tentative move
+BUS_PAIR PASS accepted state retains both scalar grants and its pair token after veto
+BUS_PAIR PASS next arbitration after checkpoint cannot split the vetoed pair
+BUS_PAIR PASS outside a real red downstream cancels both grants together
+BUS_PAIR RESULT checks=37 failed=0
+
+--- headless test_transit_commuting_bus_replacement.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+TRANSIT_COMMUTING_BUS_REPLACEMENT checks=54 failed=0
+
+--- headless test_transit_operation_safety.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+TRANSIT_OPERATION_SAFETY checks=15 failed=0
+
+--- headless test_terminal_turnback.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+TERMINAL_TURNBACK checks=68 failed=0
+
+--- headless test_review_fix_regen.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS fixture: three real stations joined in a row
+PASS line A-B-C operates: 
+PASS a consist is running before the edits: stops=[1, 2, 3, 2] distance=328.8 drawn=6
+PASS dwell-only edit accepted
+PASS a dwell-only edit keeps the same consist running on its route: stops=[1, 2, 3, 2] distance=480.7 drawn=6
+PASS stop B removed while the consist runs
+PASS the running consist is moved to the first stop A of the new route: stops=[1, 3] distance=0.0 drawn=6 was stops=[1, 2, 3, 2] distance=480.7 drawn=6
+PASS it is the same consist, passengers 37 and cargo 12.5 kept
+PASS the moved consist waits at the first stop, the line is not blocked: dwelling
+PASS it leaves A and runs the route without B within 150s: 23
+PASS after a save round trip the same consist runs the new route: stops=[1, 3] distance=8.1 drawn=6
+PASS stop B added back while the consist runs
+PASS adding B back moves the same consist to the start of the A-B-C route: stops=[1, 2, 3, 2] distance=0.0 drawn=6
+PASS it runs the route with B again within 150s: 19
+PASS track B-C demolished: 
+PASS a cut path stops the same consist where it is, still drawn: blocked stops=[1, 2, 3, 2] distance=8.1 drawn=6
+PASS track B-C rebuilt
+PASS once rejoined the same consist is moved to the first stop: stops=[1, 2, 3, 2] distance=0.0 drawn=6
+PASS after the track is rejoined it runs again within 150s: 13
+PASS a blocked plan holds the consist where it is
+PASS when the same path runs again the consist still restarts from the first stop: stops=[1, 2, 3, 2] distance=0.0 drawn=6
+PASS branch fixture: three real stations joined in a row
+PASS branch: line A-B-C operates: 
+PASS branch: a consist is running before the branch: stops=[1, 2, 3, 2] distance=328.8 drawn=6
+PASS a branch is laid on the line's track between A and B: 
+PASS the branch splits the line's track (plan points 73 -> 74) but keeps its path and stops: no route change
+PASS the consist is not moved to the start: it keeps running where it is on the new pieces: stops=[1, 2, 3, 2] distance=333.4 drawn=6 was stops=[1, 2, 3, 2] distance=328.8 drawn=6
+PASS after the branch the same consist keeps running with its load: stops=[1, 2, 3, 2] distance=480.7 drawn=6
+PASS a plan turning blocked or running again is a route change
+PASS metro loop line A-B operates: 
+PASS metro consist is running before the edit: stops=[1, 2] distance=320.3 drawn=4
+PASS metro consist draws its cargo containers: 0
+PASS metro stop order changed to B-A
+PASS metro consist is moved to the new first stop B: stops=[2, 1] distance=0.0 drawn=4
+PASS metro same consist with its load, cars and cargo containers
+PASS metro moved consist runs the B-A route within 150s
+PASS freight loop line A-B operates: 
+PASS freight consist is running before the edit: stops=[1, 2] distance=230.2 drawn=4
+PASS freight consist draws its cargo containers: 1
+PASS freight stop order changed to B-A
+PASS freight consist is moved to the new first stop B: stops=[2, 1] distance=0.0 drawn=4
+PASS freight same consist with its load, cars and cargo containers
+PASS freight moved consist runs the B-A route within 150s
+PASS bus line operates: 
+PASS a bus is running before the edit
+PASS bus stop order changed: 
+PASS the bus is not moved to the line start: same bus on its route, 10.0m in 1s
+PASS shared-start fixture
+PASS two lines A-B-C share the first stop A
+PASS both consists run before the edit
+PASS line 1: stop B removed
+PASS line 2: stop B removed
+PASS one consist is placed at the shared start, the other waits undrawn: placed=[1] waiting=[2]
+PASS both stay the same consists with their load
+PASS consists sent to one start are never drawn overlapping
+PASS the waiting consist is placed at the start once it is clear
+PASS they leave the start one after another: { 1: 40.0000000000003, 2: 60.0333333333325 }
+PASS both run the new route as the same consists
+REVIEW_FIX_REGEN checks=58 failed=0
+
+--- headless test_transit_operations.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+TRANSIT_OPERATIONS checks=39 failed=0
+
+--- headless test_express_six.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+EXPRESS_SIX checks=30 failed=0
+
+--- native test_transit_operations_view.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_transit_operations_view.gd:26)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_transit_operations_view.gd:26)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_transit_operations_view.gd:26)
+TRANSIT_OPERATIONS_VIEW checks=71 failed=0
+
+--- native test_dispatch_ribbon.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] run (res://tests/test_dispatch_ribbon.gd:107)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] run (res://tests/test_dispatch_ribbon.gd:107)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] run (res://tests/test_dispatch_ribbon.gd:107)
+s1 hour=7.5 current=4 headway=9.9 lap_seconds=99.3264955679576 held=-1 counts=[2, 2, 2, 2, 2, 2, 3, 4, 4, 3, 2, 2, 2, 2, 2, 2, 3, 4, 4, 3, 2, 2, 2, 2] rect=[P: (24.0, 485.0), S: (1232.0, 224.0)]
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] settle (res://tests/test_dispatch_ribbon.gd:42)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] settle (res://tests/test_dispatch_ribbon.gd:42)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] settle (res://tests/test_dispatch_ribbon.gd:42)
+s2 hour=10.6666666666667 current=1 headway=43.8 lap_seconds=109.388703718781 held=12 counts=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] rect=[P: (24.0, 485.0), S: (1232.0, 224.0)]
+DISPATCH_RIBBON checks=75 passed=75 failed=0
+
+--- headless test_route_overlay.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_route_overlay.gd:10)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_route_overlay.gd:10)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (res://tests/test_route_overlay.gd:10)
+Route overlay: 54 passed, 0 failed
+
+--- headless test_dispatch_curve_neighbors.gd ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+DISPATCH_CURVE_NEIGHBORS checks=33 failed=0
+
+--- isolated UI native capture run (not part of integrated count) ---
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] run (res://tests/test_dispatch_ribbon.gd:107)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] run (res://tests/test_dispatch_ribbon.gd:107)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] run (res://tests/test_dispatch_ribbon.gd:107)
+s1 hour=7.5 current=4 headway=9.9 lap_seconds=99.3264955679576 held=-1 counts=[2, 2, 2, 2, 2, 2, 3, 4, 4, 3, 2, 2, 2, 2, 2, 2, 3, 4, 4, 3, 2, 2, 2, 2] rect=[P: (24.0, 485.0), S: (1232.0, 224.0)]
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] settle (res://tests/test_dispatch_ribbon.gd:42)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] settle (res://tests/test_dispatch_ribbon.gd:42)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] open_city (res://tests/test_dispatch_ribbon.gd:48)
+       [6] settle (res://tests/test_dispatch_ribbon.gd:42)
+s2 hour=10.6666666666667 current=1 headway=43.8 lap_seconds=109.388703718781 held=12 counts=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] rect=[P: (24.0, 485.0), S: (1232.0, 224.0)]
+DISPATCH_RIBBON checks=79 passed=79 failed=0

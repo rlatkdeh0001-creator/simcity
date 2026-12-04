@@ -1,0 +1,79 @@
+{
+  "id": "large-4x4-hotel-02",
+  "name": "오리온 그랜드 호텔",
+  "zone": "commercial",
+  "category": "large_commercial",
+  "density": "large",
+  "footprint_cells": [
+    4,
+    4
+  ],
+  "cell_meters": 4,
+  "lot_meters": [
+    16,
+    16
+  ],
+  "floors": 13,
+  "occupied_storeys": 13,
+  "storey_height_m": 3.05,
+  "footprint_status": "user-specified",
+  "front": "+Z",
+  "front_coordinate_space": "gltf/Godot",
+  "front_blender": "-Y",
+  "up_blender": "+Z",
+  "floor_reference_m": 0.12,
+  "plinth_min_z_m": -0.12,
+  "vertex_bounds_m": [
+    [
+      -8.0,
+      -8.0,
+      -0.11999999731779099
+    ],
+    [
+      8.0,
+      8.0,
+      41.630001068115234
+    ]
+  ],
+  "measured_dimensions_m": [
+    16.0,
+    16.0,
+    41.750001065433025
+  ],
+  "image_size": [
+    900,
+    1100
+  ],
+  "anchor_px": [
+    449.9999,
+    1040.53
+  ],
+  "lot_corners_px": [
+    [
+      206.6802,
+      918.8702
+    ],
+    [
+      449.9999,
+      1040.53
+    ],
+    [
+      693.3196,
+      918.8702
+    ],
+    [
+      449.9999,
+      797.2103
+    ]
+  ],
+  "camera_elevation_degrees": 30,
+  "camera_azimuth_degrees": -45,
+  "orthographic_scale": 51.147029876708984,
+  "approval_status": "pending-user-review",
+  "game_registered": false,
+  "source": "Original scripted Blender geometry and meshed system font; no external models or textures.",
+  "scope": "Lodging source and review only; no runtime registration.",
+  "industrial_structure_only": false,
+  "lodging": true,
+  "lodging_type": "hotel"
+}

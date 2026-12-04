@@ -624,6 +624,7 @@ func refresh_status():
  var stats: Dictionary=city.population.stats()
  var demand: Dictionary=city.population.demand(city.buildings)
  var snapshot: Dictionary={"name":city.city_name,"funds":city.funds,"available":city.utility_balance(),"date":city.clock.caption(),"stats":stats,"demand":demand,"balance":monthly_balance,"happiness":city.happiness.average_value()}
+ if chosen=="park" and drawer.visible:update_landmark_cards()
  if snapshot==status_cache:return
  hud_refresh_count+=1
  if snapshot.name!=status_cache.get("name"):city_name_button.text=snapshot.name
@@ -821,7 +822,7 @@ func add_road_card(row:HBoxContainer,group:ButtonGroup,count:int,travel_dir:int,
  var path:="res://assets/ui/roads/%s.png"%id
  var card:Button=ThumbnailButton.new()
  row.add_child(card)
- if (not one_way and not center) or FileAccess.file_exists(path) or ResourceLoader.exists(path):
+ if not one_way or FileAccess.file_exists(path) or ResourceLoader.exists(path):
   card.set_asset({"id":"road-"+id,"name":title,"preview":path},path)
  else:
   # Until the studio PNG is rendered, keep the tool usable without borrowed or generated art.
@@ -879,6 +880,11 @@ func finish_drawer(key:String,heading:VBoxContainer):
    var facility_button:=make_asset_button(entry,select_public_asset.bind(str(entry.id)))
    facility_button.name="Facility_"+str(entry.id)
    drawer_box.add_child(facility_button)
+  for entry:Dictionary in city.public_facilities.entries.values():
+   if entry.engine!="landmark":continue
+   var card:=make_asset_button(entry,select_public_asset.bind(str(entry.id)))
+   card.name="Landmark_"+str(entry.id);drawer_box.add_child(card)
+  update_landmark_cards()
  if key=="transport":
   build_transport_row(drawer_box,transport_tab)
   transport_content_minimum=drawer_box.get_combined_minimum_size()
@@ -1101,6 +1107,13 @@ func show_asset_info(card):
   key.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;value.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;unit.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
  asset_info.size=asset_info.get_combined_minimum_size();position_asset_info();asset_info.show();fit_asset_info.call_deferred()
 
+func update_landmark_cards():
+ if drawer_box==null:return
+ for card in drawer_box.get_children():
+  if not (card is Button and str(card.name).begins_with("Landmark_")):continue
+  var reason:String=city.public_facilities.locked_reason(card.get_meta("thumbnail_asset_id"))
+  card.disabled=not reason.is_empty();card.tooltip_text=reason
+
 func update_asset_affordability():
  if drawer_box==null:return
  for card in drawer_box.find_children("*","Button",true,false):
@@ -1158,6 +1171,7 @@ func make_asset_button(entry: Dictionary,action: Callable) -> Button:
 func select_public_asset(id: String) -> bool:
  close_route_overlay()
  if city.public_facilities.entries.has(id):
+  if not city.public_facilities.locked_reason(id).is_empty():return false
   if city.public_facilities.price(id)>city.utility_balance():
    public_controller.cancel();road_drawer.cancel();mode="select"
    for card in drawer_box.find_children("*","Button",true,false):

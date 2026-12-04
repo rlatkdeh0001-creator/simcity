@@ -1,5 +1,6 @@
 {
-  "status": "Reversible P3 operational defaults, not economic policy. Seconds are accepted simulation seconds (1x wall seconds), not game-clock seconds. One reusable vehicle per line; cyclic routes require physically connected return geometry. No automatic crossover, depot, fare or upkeep.",
+  "status": "Hourly route dispatch; travel and dwell are accepted 1x simulation seconds. The fleet cap uses game minutes. No automatic crossover, depot, fare or upkeep.",
+  "min_dispatch_interval_minutes": 4.0,
   "headway_seconds": 60.0,
   "dwell_seconds": 5.0,
   "rail_speed_mps": 12.0,

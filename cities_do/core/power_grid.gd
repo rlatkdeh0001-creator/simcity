@@ -162,7 +162,7 @@ func _node(p: Vector2, service: bool, lookup: Dictionary) -> int:
  lookup[key]=id
  return id
 
-func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0) -> Dictionary:
+func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, export_multiplier:float=1.0) -> Dictionary:
  rebuild()
  var groups := []
  var membership := {}
@@ -232,7 +232,7 @@ func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0) -> 
     if required>0: group.active_sources.append(_find_node(port.position))
    elif balance>0:
     group.export_kw=balance
-    revenue += balance*hours*rate[1]
+    revenue += balance*hours*(float(rate[1])*export_multiplier)
   group.supplied_kw=minf(group.demand_kw,group.generation_kw+group.import_kw)
   group.ratio=group.supplied_kw/group.demand_kw if group.demand_kw>0 else 1.0
   for id in group.consumers:

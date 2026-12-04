@@ -142,9 +142,8 @@ func check_cards_and_controls() -> void:
   check(caption.get("text") == title and font_size >= 18 and caption.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available + EPS, "central caption is exact and untruncated at >=18px: " + title)
   check(card.get_meta("source_preview") == "res://assets/ui/roads/center-%d.png" % lanes, "central card only refers to its own studio thumbnail")
   var art := card.get_node_or_null("AssetThumbnail") as TextureRect
-  if FileAccess.file_exists(card.get_meta("source_preview")):
-   check(art != null and art.texture != null, "delivered studio thumbnail loads for " + title)
-  else: check(art == null, "no borrowed image while studio render is pending")
+  var expected_path := "res://assets/ui/roads/center-%d.png" % lanes
+  check(art != null and art.texture != null and art.texture.resource_path == expected_path and art.texture.get_size() == Vector2(256,224) and art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED and card.text.is_empty() and caption != card, "own imported 256x224 studio image and name band replace the text card: " + title)
  var allowed := expected.duplicate()
  allowed.append_array(["도로", "지하", "지상", "고가", "−", "+", "0 m", "⌄", "⌃", "▾", "▴", "˅", "∨", "닫기"])
  var extra: Array = []

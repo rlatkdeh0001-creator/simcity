@@ -1,5 +1,17 @@
 # CITIES_DO 스킬 인계장
 
+## E6 배차 띠 화면 정정 (2026-12-04, cities-gpt)
+
+`dispatch_ribbon.gd`의 정수 막대와 보간선은 별도 도형이며 `route_overlay.gd`는 게임 창 양쪽을 기준으로 띠를 맞춘다. `test_dispatch_ribbon.gd`가 균일 구간의 모든 칸 경계와 실제 높이를 네이티브 픽셀로 검증한다. 로컬 `godot-windows-validation/references/windows-capture.md`에 같은 확인법을 추가했다(외부 설치·라이선스 변경 없음). [현재 C안 결과와 실제 캡처 3장](../artifacts/e6-dispatch-curve-20261204/c-bars/RESULT.md). 다음 항목의 화면 2장은 수정 전 기록이다.
+
+## E6 노선별 24시간 배차 (2026-12-04, cities-gpt)
+
+`core/dispatch_curve.gd`, `dispatch_ribbon.gd`, `transit_operations.gd`, `scheduled_bus_simulation.gd`에 C안·양옆 반올림·실제 시간대별 증감차를 연결했다. 로컬 프로필의 기존 `godot-scale-regression`과 `software-development/godot-windows-validation` 검증 절차(외부 설치·의존성·라이선스 변경 없음)를 적용했다. 게임 시각은 정수 절대 시간으로 비교하고 워커가 미리 반영한 시각에서 남은 하위 틱 시간을 빼서 정각 전 조기 투입을 막는다. 좁은 회차는 선로 점유가 풀릴 때까지 증편하지 않는다. [최종 관련 1,082/1,082, 정정 시험, 재현 명령 및 원본 캡처 2장](../artifacts/e6-dispatch-curve-20261204/RESULT.md). 로컬 feature 전용. 전체 회귀·D27·main 병합·push 없음.
+
+## E5b P6 숙박 상업
+
+기존 로컬 `software-development/test-driven-development`, `godot-windows-validation`(references/derived-asset-validation.md), `requesting-code-review` 사용. 신규 도구·외부 라이선스 없음(로컬 지침, upstream/pin 없음). `tools/export_lodging.py`는 원본을 저장하지 않고 GLB만 파생한다. `test_lodging_intake.gd`·`review_e5b_lodging.gd`로 구 저장 복원, 일반 성장 보존, 실제 방향 모델·간판을 확인했다. [엔진 명령·결과·미적용 범위](../artifacts/e5b-asset-intake-20261204/P6/RESULT.md).
+
 ## E4e 도로 종류 탭 (2026-11-29, cities-gpt)
 
 병합 전 후속: 실제 GL에서 대중교통 카드 두 개의 `button_down`·`button_up`과 `pressed`를 구분해 대조했다. 정지 클릭을 한 입력 묶음으로 전송하되 도구 전환·노선 생성 단언은 유지한다. 첫 전수 실패와 표적 재시험 결과는 [대중교통 입력 검증](../artifacts/e4e-road-menu-tabs-20261129/REVIEW_NOTES.md#main-반영-전-대중교통-입력-검증)에 구분했다.

@@ -1,19 +1,29 @@
 extends RefCounted
 ## Data-only definitions; no textures, scene objects or gameplay RNG here.
 const DATA_PATH := "res://assets/buildings/catalog.json"
-var entries: Array = []
+var entries: Array = [] # Ordinary growth pool (also present in pre-lodging checkpoints).
+var lodging_by_id: Dictionary = {} # Authored inventory; never sampled by ordinary demand.
 
 func _init():
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	assert(data is Dictionary and data.has("buildings"), "Invalid building catalog")
 	entries = data.buildings
+	var lodging = JSON.parse_string(FileAccess.get_file_as_string("res://assets/buildings/lodging.json"))
+	assert(lodging is Dictionary and lodging.has("buildings"), "Invalid lodging catalog")
+	for entry: Dictionary in lodging.buildings:
+		lodging_by_id[entry.id] = entry
 	# Godot JSON numbers are floats; normalize discrete catalog fields before matching.
-	for entry in entries:
+	for entry in all_appearances():
 		entry.footprint = [int(entry.footprint[0]), int(entry.footprint[1])]
 		entry.storeys = int(entry.storeys)
 		entry.min_level = int(entry.min_level)
 
+func all_appearances() -> Array:
+	return entries + lodging_by_id.values()
+
 func get_asset(id: String) -> Dictionary:
+	if lodging_by_id.has(id):
+		return lodging_by_id[id]
 	for entry in entries:
 		if entry.id == id:
 			return entry
@@ -49,6 +59,10 @@ func eligible(building: Dictionary) -> Array[String]:
 	return matching(building).candidates
 
 func assign(building: Dictionary, appearance_rng: RandomNumberGenerator):
+	# Keeping an already present, still-compatible facade isn't selecting a new lodging.
+	var existing: Dictionary = lodging_by_id.get(building.get("asset_id", ""), {})
+	if not existing.is_empty() and existing.zone == building.zone and existing.footprint == [building.size, building.size] and existing.min_level <= building.level and building.level <= existing.max_level:
+		return
 	var ids := eligible(building)
 	if building.get("asset_id", "") in ids:
 		return # Keep an eligible facade on same-size growth.

@@ -15,6 +15,7 @@ var _depth:=0
 signal geometry_transport_recovered(expected_count:int,actual_count:int)
 var _geometry_transport:=false
 var _labor_owner:WeakRef
+
 var _labor_enabled:=false
 func bind_labor_city(city,options:Dictionary):
  _labor_owner=weakref(city);configure_labor_policy(options)
@@ -128,6 +129,7 @@ func import_fixture_state(snapshot:Dictionary):
  if snapshot.has("rng_state"):rng.state=snapshot.rng_state
  if snapshot.has("elapsed_days"):elapsed_days=snapshot.elapsed_days
  if snapshot.has("birth_day"):birth_day=snapshot.birth_day
+ core.RestoreImmigrationFifths(int(snapshot.get("immigration_fifths",0)))
  _views=false;_people=[];_households=[];_workplaces={}
 func begin_tick()->void:_enter();core.BeginTick();_leave(false)
 func end_tick()->void:_enter();core.EndTick();_leave(false)
@@ -184,6 +186,9 @@ func match_jobs()->void:_enter();core.MatchJobs();_leave()
 func advance(game_seconds:float,buildings:Array)->void:
  if game_seconds<=0 or not is_finite(game_seconds):return
  _enter()
+ var city=_labor_owner.get_ref() if _labor_owner!=null else null
+ var tower:bool=city!=null and city.public_facilities.active_landmark("sky-tower")
+ core.SetSkyTowerActive(tower)
  if _geometry_transport:_check_geometry(buildings);core.AdvanceManaged(game_seconds)
  else:core.AdvancePacked(game_seconds,_pack_buildings(buildings))
  match_jobs();_leave()

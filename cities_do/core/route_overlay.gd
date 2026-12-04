@@ -51,6 +51,8 @@ var observed_city:WeakRef
 var signature:Variant
 var camera_key:Variant
 var delete_icon:Texture2D
+var ribbon=preload("res://core/dispatch_ribbon.gd").new()
+var selected_face:StyleBoxFlat
 
 func _ready():
  get_window().focus_exited.connect(cancel_drag)
@@ -77,6 +79,8 @@ func setup(view):
  var image:=Image.new()
  image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><path d="M1 1l10 10m0-10L1 11" fill="none" stroke="#edf4f5" stroke-width="2" stroke-linecap="round"/></svg>')
  delete_icon=ImageTexture.create_from_image(image)
+ selected_face=game.style(Color("38515e"),ACCENT);selected_face.set_border_width_all(2)
+ add_child(ribbon)
  close()
 
 func open(kind:String):
@@ -87,6 +91,7 @@ func open(kind:String):
  synchronize()
 
 func close():
+ ribbon.dismiss()
  if observed_city!=null:
   var previous=observed_city.get_ref()
   if previous!=null:previous.transit_changed.disconnect(invalidate)
@@ -103,6 +108,7 @@ func close():
 
 func observe_city():
  if observed_city!=null and observed_city.get_ref()==game.city:return
+ if ribbon.city!=game.city:ribbon.unbind()
  if observed_city!=null and observed_city.get_ref()!=null:observed_city.get_ref().transit_changed.disconnect(invalidate)
  observed_city=weakref(game.city)
  game.city.transit_changed.connect(invalidate)
@@ -137,10 +143,10 @@ func synchronize():
  hosts.clear()
  for route:Dictionary in city.transit_routes:hosts[route.id]=route
  for lot:Dictionary in city.public_facilities.lots:
-  if lot.public_asset_id!=STATION[mode]:continue
+  if lot.public_asset_id!=STATION[mode] and not (mode=="rail" and lot.public_asset_id=="central-station"):continue
   var p:Vector2=lot.position
   var height:=0.0
-  if mode!="bus":
+  if mode!="bus" and lot.has("internal_points"):
    var points:PackedVector2Array=lot.internal_points
    p=(points[0]+points[-1])/2
    height=world_point(p,hosts.get(lot.get("internal_route_id",-1),{}),mode).z
@@ -150,6 +156,8 @@ func synchronize():
  for line:Dictionary in lines:world_paths.append_array(plan_paths(line,bus_network,hosts,bus_stops))
  if rebuild_list:build_list()
  else:sync_creation()
+ if ribbon.visible:
+  ribbon.refresh(line_at(ribbon.line_id));layout_list()
  camera_key=null
  project_paths()
 
@@ -696,6 +704,7 @@ func line_at(id:int)->Dictionary:
 func begin_drag(p:Vector2):
  dragged=pick(p)
  if dragged.is_empty():return
+ dismiss_ribbon()
  var line:=line_at(dragged.id)
  if line.is_empty():cancel_drag();return
  dragged.from=p;dragged.stops=line.stops.duplicate();dragged.city=game.city.get_instance_id()
@@ -780,6 +789,8 @@ func build_list():
   x.custom_minimum_size=Vector2(44,36);x.tooltip_text="노선 삭제";row.add_child(x)
   x.pressed.connect(request_delete.bind(id))
   row.mouse_entered.connect(set_hover.bind(id));row.mouse_exited.connect(clear_hover.bind(id))
+  row.mouse_filter=Control.MOUSE_FILTER_STOP
+  row.gui_input.connect(row_input.bind(row,id));row.draw.connect(draw_selection.bind(row,id))
   x.mouse_entered.connect(set_hover.bind(id));x.mouse_exited.connect(clear_hover.bind(id))
  for kind:String in ([mode,"freight"] if mode=="rail" else [mode]):
   var button:=Button.new();button.text="새 화물 노선 추가" if kind=="freight" else "새 노선 추가"
@@ -795,13 +806,46 @@ func style_list_button(button:Button,face:StyleBoxFlat):
  for color_key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
   button.add_theme_color_override(color_key,INK)
 
+func row_input(event:InputEvent,row:Control,id:int):
+ if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed and Rect2(Vector2.ZERO,row.size).has_point(event.position):
+  row.accept_event()
+  if ribbon.line_id==id:dismiss_ribbon();return
+  var line:=line_at(id)
+  if line.is_empty():return
+  game.transit_line_tool.cancel();sync_creation()
+  ribbon.select_line(game.city,line,"%s %d"%[NAMES[line.kind],id],colors[id]);layout_list()
+  for item in rows.get_children():item.queue_redraw()
+
+func draw_selection(row:Control,id:int):
+ if ribbon.line_id==id:row.draw_style_box(selected_face,Rect2(Vector2.ZERO,row.size))
+
+func dismiss_ribbon():
+ if not ribbon.visible:return
+ ribbon.dismiss();layout_list()
+ for item in rows.get_children():item.queue_redraw()
+
+func _input(event:InputEvent):
+ if not is_visible_in_tree() or not ribbon.visible or game.route_warning_open():return
+ if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed:
+  if not event.echo:
+   if ribbon.held>=0:ribbon.cancel_drag()
+   else:dismiss_ribbon()
+  get_viewport().set_input_as_handled()
+
 func layout_list():
  if not visible:return
  var column:VBoxContainer=scroll.get_parent()
  var chrome:=panel.get_theme_stylebox("panel").get_minimum_size().y+column.get_theme_constant("separation")
- var max_height:float=floorf(game.transport_tabs.get_global_rect().position.y-panel.position.y-actions.get_combined_minimum_size().y-chrome-8)
  scroll.visible=not lines.is_empty()
  var full_height:=ceilf(rows.get_combined_minimum_size().y+scroll.get_theme_stylebox("panel").get_minimum_size().y)
+ var bottom:float=game.transport_tabs.get_global_rect().position.y
+ var fixed_height:float=panel.position.y+actions.get_combined_minimum_size().y+chrome+8
+ if ribbon.visible:
+  var h:=clampf(bottom-11-fixed_height-minf(full_height,92),148,224)
+  ribbon.position=Vector2(24,bottom-11-h)
+  ribbon.size=Vector2(get_viewport_rect().size.x-2.0*ribbon.position.x,h)
+  bottom=ribbon.position.y
+ var max_height:=floorf(bottom-fixed_height)
  scroll.custom_minimum_size.y=clampf(max_height,0,full_height) if scroll.visible else 0.0
  panel.reset_size()
 
@@ -814,6 +858,7 @@ func request_delete(id:int):
  delete_requested.emit(id)
 
 func start_creation(kind:String):
+ dismiss_ribbon()
  cancel_drag()
  var tool=game.transit_line_tool
  var was_active:bool=tool.kind==kind
@@ -838,7 +883,8 @@ func _process(delta:float):
  queue_redraw()
 
 func opacity(id:int)->float:
- return 1.0 if hovered_id<0 or hovered_id==id else .3
+ var emphasize:int=hovered_id if hovered_id>=0 else ribbon.line_id
+ return 1.0 if emphasize<0 or emphasize==id else .3
 
 func projected_preview(source:Array)->Array:
  return project_bus_paths(source) if mode=="bus" else clip_freight_dashes(project_runs(source))

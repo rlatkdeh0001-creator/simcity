@@ -1,6 +1,7 @@
 extends RefCounted
 ## Display-only metres above rail datum; world XY remains in four-metre cells.
 const Height=preload("res://core/road_height.gd")
+const Routes=preload("res://core/transit_routes.gd")
 const POLE:=Color("6f7579")
 const BRACKET:=Color("9aa1a4")
 const WIRE:=Color("2a2e30")
@@ -61,7 +62,7 @@ static func far_end_at_station(x:Dictionary,city)->bool:
  var end:Vector2=x.end/4.0
  var side:=Vector2(-x.axis.y,x.axis.x)
  for lot:Dictionary in city.public_facilities.lots:
-  if lot.get("public_asset_id","")!="train-station-01" or lot.id==x.station_id:continue
+  if not Routes.is_rail_station(lot.get("public_asset_id","")) or lot.id==x.station_id:continue
   # Same 1m lot mask and pole bases (+/-4m) as the ordinary support check.
   var masks:Array=Geometry2D.offset_polygon(lot.polygon,.25,Geometry2D.JOIN_MITER)
   for sign_value:float in [-1.0,1.0]:
@@ -451,7 +452,7 @@ static func append_route(output:Array,route:Dictionary,start_cap:bool,end_cap:bo
  var generated:Array=[];var points:PackedVector2Array=route.points
  var station:=false
  for lot:Dictionary in city.public_facilities.lots:
-  if lot.get("public_asset_id","")=="train-station-01" and lot.get("internal_points",PackedVector2Array())==points:station=true
+  if Routes.is_rail_station(lot.get("public_asset_id","")) and points in Routes.station_pairs(lot):station=true;break
  var run_start:=0
  for i in range(points.size()):
   if i<points.size()-1 and not hidden_segment(route,i):continue
