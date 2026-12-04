@@ -1,0 +1,2384 @@
+{
+  "commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0",
+  "tree": "f09ff20e869df85020f60fee81dffc46dd3f12f5",
+  "previous": "d7ceb425d9598129712b8dcc08fce459c701cce8",
+  "previous_summary_sha256": "017985e48b1d86032b405397f2c454ce351735e11de0cbbcfc70a37de48e422a",
+  "carried": 184,
+  "fresh": 78,
+  "planned": 262,
+  "done": 262,
+  "not_run": 0,
+  "statuses": {
+    "PASS": 262
+  },
+  "modes": {
+    "headless": {
+      "PASS": 207
+    },
+    "native": {
+      "PASS": 55
+    }
+  },
+  "definitive_failure": null,
+  "passing_assertions": 462925,
+  "rows": [
+    {
+      "mode": "headless",
+      "test": "test_street_controls",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 17,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_dispatch_bus_boundary",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 2,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_dispatch_fleet_publication",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_dispatch_buses",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 43,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_dispatch_rail",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 65,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_central_station_rail",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 160,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_street_controls_native",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 89,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_dispatch_ribbon",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 88,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_dispatch_ribbon",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 100,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_dispatch_curve_neighbors",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 33,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_landmark_effects",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 41,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_landmark_intake",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 44,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_lodging_intake",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 103,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_public_placement",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 531,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_thumbnail_hud",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 208,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_thumbnail_hud",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 208,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_center_flyover_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 384,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_center_flyover_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 384,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_scheduled_buses",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 121,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_operations",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 39,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_operation_safety",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 15,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_operations_fifo",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 20,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_operations_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 70,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_transit_operations_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 71,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_traffic_regression",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 28,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_buses",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 263,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_commuting_bus_replacement",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 54,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_e4c_short_pair_bus",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 37,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_terminal_turnback",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 68,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_terminal_turnback_edit",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 20,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_express_six",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 30,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_geometry",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 227,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_junctions",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 56,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_junctions",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 56,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_route_overlay",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 54,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_route_overlay",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 54,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_menu_tabs_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 114,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_menu_tabs_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 114,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_growth_appearance",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 308,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_building_frontage",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 204,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_lot_rules",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 86,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_asset_money_info",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 20,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_background_society",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 22,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_bottom_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 48,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_boundary_links",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 49,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_branch_one_way",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 254,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_branch_one_way_retained",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 15,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_branch_one_way_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 248,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_budget_window",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 137,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_building_assets",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 27,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_bus_stop_host",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 39,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_cached_world_render",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_center_flyover_edits",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 67,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_center_flyover_model",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 456,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_center_flyover_retained",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 28,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 24,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city_simulation_facade",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 41,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city_simulation_model",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 129607,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city_worker_edits",
+      "attempts": 1,
+      "status": "PASS",
+      "count": null,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city_worker_lifecycle",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 10,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city_worker_parity",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 54010,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_city_worker_scenario",
+      "attempts": 1,
+      "status": "PASS",
+      "count": null,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_commuting_transport",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 6,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_crosswalk_support",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 8,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_csharp_bridge",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 22,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_currency_icon",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 12,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_demolition",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 48,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_demolition_precedence",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_developer_tools",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 17,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_e4c_corridor_work_counts",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 31,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_e4c_d20_hatch_seam",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 30,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_e4c_d20_median_hatching",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 17,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_e4c_flyover_cross_traffic",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 88,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_e4c_short_pair",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 147,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_elevated_rail",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 92,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_elevated_rail_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 25,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_elevated_road_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 60,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_elevated_roads",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 128,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_elevated_roads_fifo",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 12,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_emergency_assets",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 86,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_empty_parking",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 16,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_entrance_accessways",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 51,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_experimental_test_commuter",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 6,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_experimental_test_movement",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_experimental_test_network_worker",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_facilities",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 125,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_facility_depth",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 16,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_grid_zoning_drag",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 32,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_happiness",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 64,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_happiness_background",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 21617,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_happiness_hud",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 13,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_happiness_integration",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 12,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_happiness_spatial",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 11241,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_horizontal_card_strip",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 27,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_hud_v2",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 72,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_keyboard_camera",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 36,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_labor_boundary",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 5,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_labor_model_integration",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 4,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_labor_staffing_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 3,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_loan_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 28,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_loan_worker",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 98,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_loans",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 86,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_main_bottom_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 149,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_money_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 15,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_native_mailbox_contract",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 48,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_native_worker_lifecycle",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 10,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_native_worker_parity",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 86410,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_native_worker_scenario",
+      "attempts": 1,
+      "status": "PASS",
+      "count": null,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_neighbor_commuting",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 130,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_neighbor_model",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 6,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_arrow_marks",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 113,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_connector_containment",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 794,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_frontage",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 71,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_ground_edits",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 135,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_render",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 74,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_road_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 467,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_one_way_roads",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 138,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_play_tools",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 55,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_aggregates",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 16,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_cache",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 78,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_csharp",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 5,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_geometry",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 455,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_incremental",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 206,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_labor_road",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 104,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_population_three_days",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 6,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_power",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 41,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_public_road_snap",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_public_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 19,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_quiet_success_feedback",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_rail_catenary",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 109,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_rail_catenary_render",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 48,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_recovered_assets",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 59,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_regional_exchange",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 46,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_registered_30_assets",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 632,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_retained_depth_order",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 32,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_review_fix_dialog",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 42,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_review_fix_lift",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 32,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_review_fix_regen",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 58,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_review_fix_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 53,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_review_fix_underground_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 73,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_angle_snap",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 18,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_approach_markings",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 65,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_boundary_snap",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_close_crosswalks",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 484,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_continue",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 20,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_cursor",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 18,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_demolition_input",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_demolition_model",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_demolition_spans",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 39,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_draw_modes",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 30,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_extension_grid",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 50,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_flat_caps",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 19,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_grade_extensions",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 124,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_grade_flow",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 79,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_grid_snap",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 39,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_junction_boxes",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 67,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_junction_spacing",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 45,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_junction_spacing_input",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 95,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_lane_cards",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 74,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_length_units",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 42,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_measurements",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 13,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_midpoint_connections",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_mode_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_overlap_policy",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 70,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_parcels",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_preview_round",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 29,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_profile_connections",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 50,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_seams",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 30,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_setback",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 49,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_shared_grid",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 25,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_side_contacts",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 47,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_toolbar_cleanup",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 50,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_transition_marks",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 54,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_road_width_grades",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 44,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_roads_zoning",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 18,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_roadside_verges",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_route_edit",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 31,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_second_fix_catenary",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 9,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_second_fix_pier_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 6,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_second_fix_shared_rail_edit",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 29,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_second_fix_structures",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 43,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_second_fix_supports",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 8,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_service_assets",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 9,
+      "decision": "next",
+      "source_commit": "d7ceb425d9598129712b8dcc08fce459c701cce8"
+    },
+    {
+      "mode": "headless",
+      "test": "test_showcase",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 28,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_tax_core",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 92,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_tax_economic_status",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 22,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_tax_growth_continuity",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 8,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_tax_model_integration",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 31,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_terminal_turnback_catenary",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_traffic",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 44,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_commuting",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 36,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_facilities",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 98,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_facilities_fifo",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 9,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_fifo",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 10,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_ports",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 13,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_render",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 28,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_routes",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_transport",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 11,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transit_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 36,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transport_hud_presentation",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 67,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_transport_tabs",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 126,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": null,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_underground_rail",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 100,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_underground_rail_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 77,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_underground_road_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 115,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_underground_roads",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 103,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_utility_cadence",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_utility_visibility",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 53,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_vehicles",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 334,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_water",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 80,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_zoning_depth_four",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 52,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_zoning_development",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 38,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_zoning_mesh_renderer",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 44,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "headless",
+      "test": "test_zoning_no_overpaint",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 22,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_asset_money_info",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 20,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_branch_one_way_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 249,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_budget_window",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 137,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_city_worker_parity",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 54010,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_demolition_precedence",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_elevated_rail_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 25,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_elevated_road_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 61,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_facilities",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 125,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_horizontal_card_strip",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 27,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_hud_v2",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 72,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_keyboard_camera",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 36,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_loan_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 28,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_main_bottom_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 149,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_money_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 15,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_native_worker_parity",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 86410,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_one_way_road_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 467,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_public_road_snap",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_public_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 19,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_rail_catenary_render",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 51,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_registered_30_assets",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 632,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_review_fix_dialog",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 42,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_review_fix_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 53,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_review_fix_underground_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 88,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_continue",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 20,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_demolition_input",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 23,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_draw_modes",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 30,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_grade_flow",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 79,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_junction_spacing_input",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 95,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_length_units",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 42,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_midpoint_connections",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 26,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_mode_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 14,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_profile_connections",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 50,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_side_contacts",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 47,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_road_toolbar_cleanup",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 50,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_route_edit",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 31,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_second_fix_catenary",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 10,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_second_fix_pier_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 6,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_second_fix_shared_rail_edit",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 29,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_terminal_turnback_native",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 12,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_transit_commuting_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 15,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_transit_facilities_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 53,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_transit_view",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 36,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_transport_hud_presentation",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 42,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_transport_tabs",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 126,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_underground_rail_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 77,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_underground_road_ui",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 115,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    },
+    {
+      "mode": "native",
+      "test": "test_vehicles",
+      "attempts": 1,
+      "status": "PASS",
+      "count": 334,
+      "decision": "next",
+      "source_commit": "39d81b22dd2dcc77ec2ade8dc2d445ca7b5817c0"
+    }
+  ]
+}
