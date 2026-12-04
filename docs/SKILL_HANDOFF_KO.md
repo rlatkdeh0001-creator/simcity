@@ -1,5 +1,9 @@
 # CITIES_DO 스킬 인계장
 
+## E5c 구획 갱신 결과 보존 (cities-gpt)
+
+`cities_do/core/city_model.gd`는 한 번의 격자 재생성 안에서만 도로 배치 리본을 재사용하고, `zoning_grid.gd`는 셀의 경계 상자를 기록한다. 기존 로컬 `godot-scale-regression/references/cache-and-spatial-correctness.md`에 원본 구획 순서·소유권·꼭짓점 해시를 비교하는 절차를 보강했다(외부 설치·라이선스 변경 없음). `test_zoning_rebuild_parity.gd`의 기준은 배포 main `803572f` 실측이며, 관련 시험과 120초 제한 원본 성능 시험을 별도로 검증했다. [수정 전후 3회 실측·D27·4번 설계안](validation/E5C_ZONING_REBUILD_RESULT_KO.md). 4번은 구현하지 않았다.
+
 ## E6 배차 띠 화면 정정 (2026-12-04, cities-gpt)
 
 `dispatch_ribbon.gd`의 정수 막대와 보간선은 별도 도형이며 `route_overlay.gd`는 게임 창 양쪽을 기준으로 띠를 맞춘다. `test_dispatch_ribbon.gd`가 균일 구간의 모든 칸 경계와 실제 높이를 네이티브 픽셀로 검증한다. 로컬 `godot-windows-validation/references/windows-capture.md`에 같은 확인법을 추가했다(외부 설치·라이선스 변경 없음). [현재 C안 결과와 실제 캡처 3장](../artifacts/e6-dispatch-curve-20261204/c-bars/RESULT.md). 다음 항목의 화면 2장은 수정 전 기록이다.
