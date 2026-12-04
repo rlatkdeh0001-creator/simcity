@@ -1,0 +1,32 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (D:/hermes/profiles/cities-gpt/cache/scratch/e5b-p3/artifacts/e5b-asset-intake-20261204/P3/probe_main.gd:42)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (D:/hermes/profiles/cities-gpt/cache/scratch/e5b-p3/artifacts/e5b-asset-intake-20261204/P3/probe_main.gd:42)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:308)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] run (D:/hermes/profiles/cities-gpt/cache/scratch/e5b-p3/artifacts/e5b-asset-intake-20261204/P3/probe_main.gd:42)
+MAIN_BASELINE population=3 children_0_to_11=1 world_actor_count=5 buildings=5 cars=0 transit_cars=0 other_actors=[]
+P3_MAIN checks=16 failed=0 capture=true

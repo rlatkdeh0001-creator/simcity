@@ -14,10 +14,16 @@ var water_generation:=0
 var power_snapshot:Dictionary={}
 var water_snapshot:Dictionary={}
 var returned_demand:Dictionary={}
+var export_price_dirty:=true
+var _export_multiplier:=1.0
+func export_price_multiplier()->float:
+ if export_price_dirty:
+  _export_multiplier=owner.get_ref().public_facilities.export_price_multiplier();export_price_dirty=false
+ return _export_multiplier
 func _init(city):owner=weakref(city)
 func mark_power_dirty():power_dirty=true
 func mark_water_dirty():water_dirty=true
-func mark_dirty():mark_power_dirty();mark_water_dirty()
+func mark_dirty():mark_power_dirty();mark_water_dirty();export_price_dirty=true
 func start():
  if started:return
  started=true;_power();_water()
@@ -62,7 +68,7 @@ func _meter_power(city,hours:float):
    var imported:float=0 if budget<=EPS else minf(-balance,budget/(float(rates[0])*hours))
    var charge:float=imported*hours*float(rates[0]);budget=maxf(0,budget-charge);cost+=charge;grid.imported_kwh+=imported*hours
   elif balance>0:
-   grid.exported_kwh+=balance*hours;revenue+=balance*hours*float(rates[1])
+   grid.exported_kwh+=balance*hours;revenue+=balance*hours*(float(rates[1])*export_price_multiplier())
  _settle(city,grid,revenue-cost)
  city.economic_ledger.record_utility("power",hours*3600,revenue,cost,elapsed)
 func _meter_water(city,days:float):
@@ -70,7 +76,7 @@ func _meter_water(city,days:float):
  for group:Dictionary in water_snapshot.groups:
   var external:bool=group.has("water_import_port")
   var import_rate:float=grid.tariffs[group.water_import_port.development].water_import if external else 0.0
-  var export_rate:float=grid.tariffs[group.water_export_port.development].water_export if external else 0.0
+  var export_rate:float=grid.tariffs[group.water_export_port.development].water_export*export_price_multiplier() if external else 0.0
   var sewage_rate:float=grid.tariffs[group.sewage_export_port.development].sewage_disposal if external else 0.0
   var exported:float=maxf(0,group.water_capacity-group.demand) if external else 0.0
   var revenue:float=exported*export_rate*days;budget+=revenue

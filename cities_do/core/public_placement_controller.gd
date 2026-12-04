@@ -6,7 +6,7 @@ var turns:=0
 var last_result: Dictionary={}
 var assets: Dictionary={}
 func begin(id: String) -> bool:
- if not view.city.public_facilities.entries.has(id):return false
+ if not view.city.public_facilities.locked_reason(id).is_empty():return false
  view.cancel_zoning_drag();view.drawing=false;view.stroke.clear()
  if view.power_overlay!=null:view.power_overlay.drawing=false;view.power_overlay.stroke.clear()
  if view.water_overlay!=null:view.water_overlay.drawing=false;view.water_overlay.stroke.clear()

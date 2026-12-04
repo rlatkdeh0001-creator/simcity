@@ -1,0 +1,150 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] new_game (res://tests/test_center_flyover_ui.gd:218)
+       [6] run (res://tests/_p5_chooser.gd:4)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] new_game (res://tests/test_center_flyover_ui.gd:218)
+       [6] run (res://tests/_p5_chooser.gd:4)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:311)
+       [3] _ready (res://main.gd:138)
+       [4] _ready (res://bottom_ui.gd:80)
+       [5] new_game (res://tests/test_center_flyover_ui.gd:218)
+       [6] run (res://tests/_p5_chooser.gd:4)
+PASS actual root viewport size (1280, 820)
+PASS preview city has the six-lane family from the live model
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/retaining-wall-01/wall.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:67)
+       [2] build_road (res://core/elevated_road_renderer.gd:210)
+       [3] rebuild (res://core/elevated_road_renderer.gd:80)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:53)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] synchronize (res://core/cached_world_renderer.gd:326)
+       [7] refresh (res://main.gd:413)
+       [8] refresh (res://bottom_ui.gd:1345)
+       [9] frame_on (res://tests/test_center_flyover_ui.gd:227)
+       [10] run (res://tests/_p5_chooser.gd:8)
+       [11] new_game (res://tests/test_center_flyover_ui.gd:221)
+       [12] settle (res://tests/test_center_flyover_ui.gd:32)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/barrier_inner.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:67)
+       [2] build_road (res://core/elevated_road_renderer.gd:211)
+       [3] rebuild (res://core/elevated_road_renderer.gd:80)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:53)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] synchronize (res://core/cached_world_renderer.gd:326)
+       [7] refresh (res://main.gd:413)
+       [8] refresh (res://bottom_ui.gd:1345)
+       [9] frame_on (res://tests/test_center_flyover_ui.gd:227)
+       [10] run (res://tests/_p5_chooser.gd:8)
+       [11] new_game (res://tests/test_center_flyover_ui.gd:221)
+       [12] settle (res://tests/test_center_flyover_ui.gd:32)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/deck_side.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:67)
+       [2] build_road (res://core/elevated_road_renderer.gd:210)
+       [3] rebuild (res://core/elevated_road_renderer.gd:80)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:53)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] synchronize (res://core/cached_world_renderer.gd:326)
+       [7] refresh (res://main.gd:413)
+       [8] refresh (res://bottom_ui.gd:1345)
+       [9] frame_on (res://tests/test_center_flyover_ui.gd:227)
+       [10] run (res://tests/_p5_chooser.gd:8)
+       [11] new_game (res://tests/test_center_flyover_ui.gd:221)
+       [12] settle (res://tests/test_center_flyover_ui.gd:32)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_shaft.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:250)
+       [2] build_road (res://core/elevated_road_renderer.gd:217)
+       [3] rebuild (res://core/elevated_road_renderer.gd:80)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:53)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] synchronize (res://core/cached_world_renderer.gd:326)
+       [7] refresh (res://main.gd:413)
+       [8] refresh (res://bottom_ui.gd:1345)
+       [9] frame_on (res://tests/test_center_flyover_ui.gd:227)
+       [10] run (res://tests/_p5_chooser.gd:8)
+       [11] new_game (res://tests/test_center_flyover_ui.gd:221)
+       [12] settle (res://tests/test_center_flyover_ui.gd:32)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_base.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:250)
+       [2] build_road (res://core/elevated_road_renderer.gd:217)
+       [3] rebuild (res://core/elevated_road_renderer.gd:80)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:53)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] synchronize (res://core/cached_world_renderer.gd:326)
+       [7] refresh (res://main.gd:413)
+       [8] refresh (res://bottom_ui.gd:1345)
+       [9] frame_on (res://tests/test_center_flyover_ui.gd:227)
+       [10] run (res://tests/_p5_chooser.gd:8)
+       [11] new_game (res://tests/test_center_flyover_ui.gd:221)
+       [12] settle (res://tests/test_center_flyover_ui.gd:32)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_cap.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:250)
+       [2] build_road (res://core/elevated_road_renderer.gd:217)
+       [3] rebuild (res://core/elevated_road_renderer.gd:80)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:53)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] synchronize (res://core/cached_world_renderer.gd:326)
+       [7] refresh (res://main.gd:413)
+       [8] refresh (res://bottom_ui.gd:1345)
+       [9] frame_on (res://tests/test_center_flyover_ui.gd:227)
+       [10] run (res://tests/_p5_chooser.gd:8)
+       [11] new_game (res://tests/test_center_flyover_ui.gd:221)
+       [12] settle (res://tests/test_center_flyover_ui.gd:32)
+PASS road category control is visible
+PASS road category owns its viewport click target
+PASS production horizontal road strip is open
+PASS RoadCenter_6 lives in the original strip
+PASS road kind for RoadCenter_6 control is visible
+PASS road kind for RoadCenter_6 owns its viewport click target
+PASS RoadCenter_6 scrolls fully into view without map zoom
+PASS RoadCenter_6 control is visible
+PASS RoadCenter_6 owns its viewport click target
+PASS RoadCenter_6 takes focus and begins a fresh stroke
+PASS grid toggle control is visible
+PASS grid toggle owns its viewport click target
+PASS road grid is OFF through the viewport control
+PASS visible own imported image and caption 4
+PASS visible own imported image and caption 6
+PASS visible own imported image and caption 8
+PASS selected actual center tool is 6
+PASS native OpenGL 1280x820 window
+RESULT 20/20 P5 native chooser checks passed

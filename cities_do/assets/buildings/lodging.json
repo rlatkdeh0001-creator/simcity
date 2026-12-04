@@ -1,0 +1,284 @@
+{
+  "buildings": [
+    {
+      "id": "small-2x2-inn-01",
+      "name": "솔채여관",
+      "zone": "commercial",
+      "category": "small_commercial",
+      "category_name": "소형 숙박 상업",
+      "density": "small",
+      "footprint": [
+        2,
+        2
+      ],
+      "storeys": 2,
+      "min_level": 1,
+      "max_level": 2,
+      "lodging": true,
+      "lodging_type": "inn",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/small-2x2-inn-01.glb",
+      "texture": "res://assets/buildings/small-2x2-inn-01.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9997,
+        982.7036
+      ],
+      "lot_width_px": 809.9999,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 8.224999539554119,
+      "source": "assets/commercial-growth/small-2x2-inn-01/small-2x2-inn-01.blend"
+    },
+    {
+      "id": "small-2x2-motel-01",
+      "name": "새벽 외랑 모텔",
+      "zone": "commercial",
+      "category": "small_commercial",
+      "category_name": "소형 숙박 상업",
+      "density": "small",
+      "footprint": [
+        2,
+        2
+      ],
+      "storeys": 2,
+      "min_level": 1,
+      "max_level": 2,
+      "lodging": true,
+      "lodging_type": "motel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/small-2x2-motel-01.glb",
+      "texture": "res://assets/buildings/small-2x2-motel-01.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9997,
+        939.9965
+      ],
+      "lot_width_px": 809.9999,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 6.790000073611736,
+      "source": "assets/commercial-growth/small-2x2-motel-01/small-2x2-motel-01.blend"
+    },
+    {
+      "id": "medium-2x2-motel-02",
+      "name": "루나 네온 모텔",
+      "zone": "commercial",
+      "category": "medium_commercial",
+      "category_name": "중형 숙박 상업",
+      "density": "medium",
+      "footprint": [
+        2,
+        2
+      ],
+      "storeys": 5,
+      "min_level": 3,
+      "max_level": 4,
+      "lodging": true,
+      "lodging_type": "motel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/medium-2x2-motel-02.glb",
+      "texture": "res://assets/buildings/medium-2x2-motel-02.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9998,
+        1035.7872
+      ],
+      "lot_width_px": 501.4935,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 20.050000302493572,
+      "source": "assets/commercial-growth/medium-2x2-motel-02/medium-2x2-motel-02.blend"
+    },
+    {
+      "id": "small-4x4-motel-03",
+      "name": "주니퍼 코트 모텔",
+      "zone": "commercial",
+      "category": "small_commercial",
+      "category_name": "소형 숙박 상업",
+      "density": "small",
+      "footprint": [
+        4,
+        4
+      ],
+      "storeys": 2,
+      "min_level": 1,
+      "max_level": 2,
+      "lodging": true,
+      "lodging_type": "motel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/small-4x4-motel-03.glb",
+      "texture": "res://assets/buildings/small-4x4-motel-03.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9998,
+        843.5695
+      ],
+      "lot_width_px": 810.0,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 6.609999768435955,
+      "source": "assets/commercial-growth/small-4x4-motel-03/small-4x4-motel-03.blend"
+    },
+    {
+      "id": "medium-4x4-motel-04",
+      "name": "타이드웨이 필로티 모텔",
+      "zone": "commercial",
+      "category": "medium_commercial",
+      "category_name": "중형 숙박 상업",
+      "density": "medium",
+      "footprint": [
+        4,
+        4
+      ],
+      "storeys": 5,
+      "min_level": 3,
+      "max_level": 4,
+      "lodging": true,
+      "lodging_type": "motel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/medium-4x4-motel-04.glb",
+      "texture": "res://assets/buildings/medium-4x4-motel-04.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9998,
+        988.656
+      ],
+      "lot_width_px": 810.0,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 16.359999768435955,
+      "source": "assets/commercial-growth/medium-4x4-motel-04/medium-4x4-motel-04.blend"
+    },
+    {
+      "id": "medium-4x4-hotel-01",
+      "name": "메리디언 비즈니스 호텔",
+      "zone": "commercial",
+      "category": "medium_commercial",
+      "category_name": "중형 숙박 상업",
+      "density": "medium",
+      "footprint": [
+        4,
+        4
+      ],
+      "storeys": 6,
+      "min_level": 3,
+      "max_level": 4,
+      "lodging": true,
+      "lodging_type": "hotel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/medium-4x4-hotel-01.glb",
+      "texture": "res://assets/buildings/medium-4x4-hotel-01.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9998,
+        1034.0419
+      ],
+      "lot_width_px": 810.0,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 19.410000912845135,
+      "source": "assets/commercial-growth/medium-4x4-hotel-01/medium-4x4-hotel-01.blend"
+    },
+    {
+      "id": "large-4x4-hotel-02",
+      "name": "오리온 그랜드 호텔",
+      "zone": "commercial",
+      "category": "large_commercial",
+      "category_name": "대형 숙박 상업",
+      "density": "large",
+      "footprint": [
+        4,
+        4
+      ],
+      "storeys": 13,
+      "min_level": 5,
+      "max_level": 5,
+      "lodging": true,
+      "lodging_type": "hotel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/large-4x4-hotel-02.glb",
+      "texture": "res://assets/buildings/large-4x4-hotel-02.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9999,
+        1040.53
+      ],
+      "lot_width_px": 486.6394,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 41.750001065433025,
+      "source": "assets/commercial-growth/large-4x4-hotel-02/large-4x4-hotel-02.blend"
+    },
+    {
+      "id": "large-8x8-hotel-03",
+      "name": "마레아 가든 리조트 호텔",
+      "zone": "commercial",
+      "category": "large_commercial",
+      "category_name": "대형 숙박 상업",
+      "density": "large",
+      "footprint": [
+        8,
+        8
+      ],
+      "storeys": 16,
+      "min_level": 5,
+      "max_level": 5,
+      "lodging": true,
+      "lodging_type": "hotel",
+      "growth_enabled": false,
+      "model": "res://assets/buildings/models/large-8x8-hotel-03.glb",
+      "texture": "res://assets/buildings/large-8x8-hotel-03.png",
+      "image_size": [
+        900,
+        1100
+      ],
+      "anchor_px": [
+        449.9999,
+        1041.7914
+      ],
+      "lot_width_px": 698.6152,
+      "front_axis": [
+        0,
+        1
+      ],
+      "height_m": 49.910000912845135,
+      "source": "assets/commercial-growth/large-8x8-hotel-03/large-8x8-hotel-03.blend"
+    }
+  ]
+}

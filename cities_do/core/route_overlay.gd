@@ -137,10 +137,10 @@ func synchronize():
  hosts.clear()
  for route:Dictionary in city.transit_routes:hosts[route.id]=route
  for lot:Dictionary in city.public_facilities.lots:
-  if lot.public_asset_id!=STATION[mode]:continue
+  if lot.public_asset_id!=STATION[mode] and not (mode=="rail" and lot.public_asset_id=="central-station"):continue
   var p:Vector2=lot.position
   var height:=0.0
-  if mode!="bus":
+  if mode!="bus" and lot.has("internal_points"):
    var points:PackedVector2Array=lot.internal_points
    p=(points[0]+points[-1])/2
    height=world_point(p,hosts.get(lot.get("internal_route_id",-1),{}),mode).z

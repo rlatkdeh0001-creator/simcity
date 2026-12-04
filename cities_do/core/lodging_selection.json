@@ -1,0 +1,5 @@
+{
+  "requires": "positive_tourism_demand",
+  "selection_ratio": 0.2,
+  "status": "proposed_data_only"
+}

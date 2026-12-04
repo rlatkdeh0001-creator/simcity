@@ -35,7 +35,7 @@ func routes(city,exchange:Dictionary,context:Dictionary)->Array:
  var walking:Dictionary={}
  for id:int in lots:walking[id]=walk.distances(stop_key(id))
  var lines:Array=city.transit_lines.duplicate(true);lines.sort_custom(func(a,b):return a.id<b.id)
- var edges:Dictionary={};var served:Dictionary={}
+ var edges:Dictionary={};var served:Dictionary={};var served_hosts:Dictionary={}
  for line:Dictionary in lines:
   if not line.get("enabled",true) or line.kind=="freight":continue
   var plan:Dictionary={}
@@ -55,6 +55,7 @@ func routes(city,exchange:Dictionary,context:Dictionary)->Array:
    var train:Dictionary=city.transit_state.trains.get(line.id,{})
    if not train.is_empty() and train.plan!=plan:continue
   if not plan.get("ok",false):continue
+  for host:int in plan.get("hosts",[]):served_hosts[host]=true
    # The operational timetable includes intermediate stops again on the P5
   # return leg. Do not invent a B -> A express leg past these stops.
   var served_stops:Array=line.stops if line.kind=="bus" else plan.stops.map(func(stop):return stop.id)
@@ -90,15 +91,24 @@ func routes(city,exchange:Dictionary,context:Dictionary)->Array:
     var key:String="boundary:%d:%d"%[route.id,pair[0]]
     terminals.append({"key":key,"edge":edge,"point":route.points[pair[0]]})
     rail_requests.append({"key":key,"host":route.id,"point":route.points[pair[0]],"max_offset_m":0.001})
+  var platform_stops:Dictionary={}
   for id:int in served:
    var lot:Dictionary=lots[id]
    if lot.get("internal_kind","")!=mode or not mode in served[id]:continue
-   var internal:PackedVector2Array=lot.internal_points
    for route:Dictionary in city.transit_routes:
-    if int(route.get("station_id",-1))==id:rail_requests.append({"key":stop_key(id),"host":route.id,"point":(internal[0]+internal[-1])/2,"max_offset_m":0.001})
+    if int(route.get("station_id",-1))!=id or not served_hosts.has(route.id):continue
+    var points:PackedVector2Array=route.points
+    var key:String="platform:%d"%route.id
+    platform_stops[key]=stop_key(id)
+    rail_requests.append({"key":key,"host":route.id,"point":(points[0]+points[-1])/2,"max_offset_m":0.001})
   var rail=Graph.new();rail.build(rail_paths,rail_requests)
   for terminal:Dictionary in terminals:
    var access:Dictionary=rail.rail_distances(terminal.key)
+   # Fold distances only after graph search; a shared stop ID is not a track join.
+   for key:String in platform_stops:
+    if access.has(key):
+     var stop:String=platform_stops[key]
+     access[stop]=minf(access.get(stop,INF),access[key])
    for town:Dictionary in exchange.neighbors:
     if town.edge!=terminal.edge or not town.channels[mode].connected:continue
     for id:int in endpoints:result.append_array(_choices(id,"inbound",town,mode,terminal,access,served,edges,walking,config))

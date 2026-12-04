@@ -13,6 +13,10 @@ var resume_on_road_edit := false
 var _paused_while_waiting := false
 var textures := {}
 var render_entries := {}
+var street=preload("res://core/street_controls.gd").new()
+var street_layout_key:Variant=null
+var street_stamp:Variant=null
+var street_bindings:Dictionary={}
 
 func _ready():
 	catalog = JSON.parse_string(FileAccess.get_file_as_string("res://assets/vehicles/catalog.json")).vehicles
@@ -74,6 +78,17 @@ func update(delta: float):
 	if not running or simulation == null: return
 	simulation.update(delta)
 	bridge.sync(simulation.vehicles)
+
+func update_city(city,delta:float):
+	if not running:return
+	var stamp:=[network.get_instance_id(),city.get_instance_id(),city.road_topology_revision,city.transit_state.seconds]
+	if stamp!=street_stamp:
+		street_stamp=stamp
+		var key:=[network.get_instance_id(),city.get_instance_id(),city.road_topology_revision,hash(city.transit_routes)]
+		if key!=street_layout_key:
+			street_layout_key=key;street.build(city);street_bindings=street.bind(network)
+		street.apply(simulation,street_bindings,city.transit_state.get("street_controls",{}))
+	update(delta)
 
 func stop():
 	running = false

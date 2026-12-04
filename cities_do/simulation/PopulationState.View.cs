@@ -33,6 +33,7 @@ public partial class PopulationState
         if(_tickActive)throw new System.InvalidOperationException("Checkpoint requires an idle tick boundary");
         var d=ExportState();d["next_person"]=_nextPerson;d["next_household"]=_nextHousehold;
         d["elapsed_days"]=_elapsedDays;d["birth_day"]=_birthDay;
+        if(_immigrationFifths!=0)d["immigration_fifths"]=_immigrationFifths;
         d["rng_seed"]=unchecked((long)_rng.Seed);d["rng_state"]=unchecked((long)_rng.State);d["labor_policy"]=ExportLaborPolicyState();d["tax_policy"]=ExportTaxCheckpoint();return d;
     }
 }

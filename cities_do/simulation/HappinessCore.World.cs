@@ -11,7 +11,7 @@ public partial class HappinessCore
     {
         internal long Id,Road;internal int Level;internal string Zone="";
         internal Vector2 Position;internal Vector2[] Polygon=System.Array.Empty<Vector2>();
-        internal bool Power,Water,Noise;internal HappinessPeople Fixture=new();
+        internal bool Power,Water,Noise;internal int LandmarkBonus;internal HappinessPeople Fixture=new();
     }
     private sealed class Facility
     {
@@ -74,6 +74,11 @@ public partial class HappinessCore
             if(f.Kind=="fire")f.Capacity*=_fireMultiplier;
             _facilities[f.Id]=f;
         }
+        // Derived from the scoring world's metre coordinates, including on checkpoint restore.
+        var clocks=_facilities.Values.Where(f=>f.Kind=="clock-square").ToArray();
+        int cityBonus=_facilities.Values.Any(f=>f.Kind=="sky-tower")?3:0;
+        foreach(var b in _buildings.Values)
+            b.LandmarkBonus=cityBonus+(clocks.Any(f=>b.Position.DistanceSquaredTo(f.Position)<=1500*1500)?5:0);
         BuildRoads(roads);IndexSpatial();InvalidateSpatial(previous,previousFacilities,previousAnchors,roadsChanged);RefreshGroups();
     }
     private void RefreshGroups()
@@ -194,7 +199,7 @@ public partial class HappinessCore
         if(students>0)for(int i=0;i<4;i++)education+=Service(b,"education",i)*people.Students[i]/students;
         return new ScoreInputs(people.Eligible>0?(double)people.Employed/people.Eligible:0,
             Service(b,"health"),Service(b,"police"),Service(b,"fire"),education,
-            park?5:0,_states[b.Id].Housing,pollution,b.Power,b.Water,
+            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,b.Power,b.Water,
             _population?.FinanceFactors(b.Id).Goods??_goods,_population?.FinanceFactors(b.Id).Tax??_tax);
     }
     private D Calculate(Building b)=>CachedScore(b,InputsFor(b,CachedPollution(b),CachedPark(b)));
