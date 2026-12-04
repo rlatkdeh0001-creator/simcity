@@ -474,7 +474,26 @@ func _polygon_road_distance(polygon_value: PackedVector2Array,road: Dictionary) 
 func _road_ribbon_overlap(polygon_value:PackedVector2Array,ribbons:Array) -> bool:
 	return ribbons.any(func(ribbon):return Parcels.overlap(polygon_value,ribbon))
 
-func _polygon_error(polygon_value: PackedVector2Array,ignore_id: int=-1,check_buildings: bool=true,sidewalk_road_id:int=-1,station_ports:PackedVector2Array=PackedVector2Array(),allow_under_deck:bool=false) -> String:
+## Local to one zoning rebuild. Never retain geometry across edits or use render meshes here.
+class ZoningRoadSurfaces:
+	var polygons: Array[PackedVector2Array] = []
+	var bounds: Array[Rect2] = []
+
+	func _init(source_roads: Array) -> void:
+		for road: Dictionary in source_roads:
+			for ribbon: PackedVector2Array in preload("res://core/road_height.gd").surface_ribbons(road):
+				if ribbon.size() < 3:continue
+				polygons.append(ribbon)
+				# Conservative broad phase; only the original area test may reject a parcel.
+				bounds.append(Parcels.bounds(ribbon).grow(0.0005))
+
+	func overlaps(polygon: PackedVector2Array) -> bool:
+		var box := Parcels.bounds(polygon)
+		for i in range(bounds.size()):
+			if bounds[i].intersects(box, true) and Parcels.overlap(polygon, polygons[i]):return true
+		return false
+
+func _polygon_error(polygon_value: PackedVector2Array,ignore_id: int=-1,check_buildings: bool=true,sidewalk_road_id:int=-1,station_ports:PackedVector2Array=PackedVector2Array(),allow_under_deck:bool=false,zoning_surfaces:ZoningRoadSurfaces=null) -> String:
 	for point in polygon_value:
 		if point.x< -0.0005 or point.y< -0.0005 or point.x>width+0.0005 or point.y>height+0.0005:return "지도 경계 밖입니다"
 	if check_buildings:
@@ -513,11 +532,14 @@ func _polygon_error(polygon_value: PackedVector2Array,ignore_id: int=-1,check_bu
 		if allow_under_deck and float(junction.get("height_m",0))>=5:continue
 		if preload("res://core/road_height.gd").covered_at(float(junction.get("height_m",0))):continue
 		if Parcels.overlap(polygon_value,RoadJunctions.patch(junction)):return "교차로와 충돌합니다"
-	for road in roads:
-		if sidewalk_road_id>=0 and int(road.get("parcel_id",-2))==sidewalk_road_id:continue
-		if allow_under_deck:
-			if not preload("res://core/road_height.gd").usable_under_deck(road,polygon_value):return "도로와 충돌합니다"
-		elif _road_ribbon_overlap(polygon_value,preload("res://core/road_height.gd").surface_ribbons(road)):return "도로와 충돌합니다"
+	if zoning_surfaces != null and sidewalk_road_id < 0 and not allow_under_deck:
+		if zoning_surfaces.overlaps(polygon_value):return "도로와 충돌합니다"
+	else:
+		for road in roads:
+			if sidewalk_road_id>=0 and int(road.get("parcel_id",-2))==sidewalk_road_id:continue
+			if allow_under_deck:
+				if not preload("res://core/road_height.gd").usable_under_deck(road,polygon_value):return "도로와 충돌합니다"
+			elif _road_ribbon_overlap(polygon_value,preload("res://core/road_height.gd").surface_ribbons(road)):return "도로와 충돌합니다"
 	# Revealed cells may extend deeper than building frontage range.
 	if not check_buildings or sidewalk_road_id>=0:return ""
 	return "" if not Frontage.candidates(polygon_value,roads,config.road_access_distance).is_empty() else "도로 바로 옆 구획이 필요합니다"
@@ -1416,6 +1438,7 @@ func _update_zoning_for_road(_road: Dictionary):
 	zoning_lattices=preload("res://core/road_grid_snap.gd").shared_grids(roads,topology)
 	# Rebuild occupied roadside strips only; earlier roads own overlap, deterministically.
 	zoning_grid.clear()
+	var zoning_surfaces := ZoningRoadSurfaces.new(roads)
 	var seam_columns:Array[Dictionary]=[]
 	for road_index in range(roads.size()):
 		var road: Dictionary=roads[road_index]
@@ -1433,14 +1456,14 @@ func _update_zoning_for_road(_road: Dictionary):
 				if not RoadUnits.supports_column(road,frame,u):continue
 				for v in range(clampi(int(config.zoning_depth),0,Config.MAX_ZONING_DEPTH)):
 					var polygon_value:=Parcels.polygon(frame,u,v)
-					if _polygon_error(polygon_value,-1,false)=="":zoning_grid.add_parcel(frame,u,v)
+					if _polygon_error(polygon_value,-1,false,-1,PackedVector2Array(),false,zoning_surfaces)=="":zoning_grid.add_parcel(frame,u,v)
 	# Complete only physically supported whole cells AFTER established ownership, so
 	# new seam cells cannot steal another road's existing parcel IDs/designations.
 	for entry in seam_columns:
 		if not RoadUnits.supports_column(entry.road,entry.frame,entry.u):continue
 		for v in range(clampi(int(config.zoning_depth),0,Config.MAX_ZONING_DEPTH)):
 			var polygon_value:=Parcels.polygon(entry.frame,entry.u,v)
-			if _polygon_error(polygon_value,-1,false)=="":zoning_grid.add_parcel(entry.frame,entry.u,v)
+			if _polygon_error(polygon_value,-1,false,-1,PackedVector2Array(),false,zoning_surfaces)=="":zoning_grid.add_parcel(entry.frame,entry.u,v)
 
 	# Keep designations only on surviving stable road-local cells.
 	for id in zone_designations.keys():

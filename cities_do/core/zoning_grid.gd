@@ -20,7 +20,8 @@ func add_parcel(frame: Dictionary,u: int,v: int) -> bool:
 	var center: Vector2 = (polygon[0]+polygon[2])/2
 	var bucket := _chunk(center)
 	if not chunks.has(bucket):chunks[bucket]={}
-	var parcel := {"id":id,"frame":frame,"u":u,"v":v,"polygon":polygon,"center":center}
+	# Rebuilds replace the entire record: polygon, bounds and bucket always move together.
+	var parcel := {"id":id,"frame":frame,"u":u,"v":v,"polygon":polygon,"center":center,"bounds":bounds}
 	chunks[bucket][id]=parcel;parcels[id]=parcel;frames[frame.id]=frame
 	return true
 func count() -> int:return parcels.size()
@@ -30,12 +31,15 @@ func parcels_in(bounds: Rect2i) -> Array[Dictionary]:
 	if bounds.size.x<=0 or bounds.size.y<=0:return result
 	var first := _chunk(Vector2(bounds.position)-Vector2.ONE)
 	var last := _chunk(Vector2(bounds.end)+Vector2.ONE)
+	var query := Rect2(bounds)
 	for x in range(first.x,last.x+1):
 		for y in range(first.y,last.y+1):
 			var bucket:=Vector2i(x,y)
 			if not chunks.has(bucket):continue
 			for parcel in chunks[bucket].values():
-				if Rect2(bounds).intersects(Parcels.bounds(parcel.polygon)):result.append(parcel)
+				# An older in-memory checkpoint may predate the derived field.
+				if not parcel.has("bounds"):parcel["bounds"]=Parcels.bounds(parcel.polygon)
+				if query.intersects(parcel.bounds):result.append(parcel)
 	return result
 func parcel_at(point: Vector2) -> Dictionary:
 	for parcel in parcels_in(Rect2i(Vector2i(point.floor())-Vector2i.ONE,Vector2i(3,3))):
