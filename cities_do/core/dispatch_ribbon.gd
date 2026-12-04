@@ -90,6 +90,8 @@ func point_at(hour:float,count:float)->Vector2:
 
 func _gui_input(event:InputEvent):
  if lap_seconds<=0:return
+ if event is InputEventMouseMotion:
+  mouse_default_cursor_shape=Control.CURSOR_VSIZE if held>=0 or plot().has_point(event.position) else Control.CURSOR_ARROW
  if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
   cancel_drag();accept_event();return
  if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
@@ -156,20 +158,20 @@ func _draw():
  for k in range(1,ymax+1,interval):
   var left:=point_at(0,k);draw_line(left,point_at(24,k),EDGE)
   text_at(Vector2(left.x-44,left.y+6),str(k),18,INK,HORIZONTAL_ALIGNMENT_RIGHT,38)
- var path:=trace();var fill:=path.duplicate();fill.append(p.end);fill.append(Vector2(p.position.x,p.end.y));draw_colored_polygon(fill,tint)
+ # Each opaque column represents one integer for its entire game hour. Inset
+ # only the paint: the full slot, including the gutter, is still draggable.
+ var cell_w:=p.size.x/24.0
  for h in range(24):
-  var mark:=point_at(h+.5,bars[h]);var dx:=Vector2(p.size.x/80,0);draw_line(mark-dx,mark+dx,PAPER,3)
- draw_polyline(path,INK,3,true);draw_line(point_at(0,0),point_at(24,0),EDGE,2)
+  var top:=point_at(h,bars[h]);draw_rect(Rect2(top+Vector2(3,0),Vector2(cell_w-6,p.end.y-top.y)),tint)
+ draw_polyline(trace(),INK,3,true);draw_line(point_at(0,0),point_at(24,0),EDGE,2)
  for h in range(25):
   var tick:=point_at(h,0);draw_line(tick,tick+Vector2(0,8 if h%6==0 else 5),INK if h%6==0 else EDGE,2)
-  if h%6==0:
-   var x:=clampf(tick.x-20,p.position.x,p.end.x-40)
-   text_at(Vector2(x,tick.y+27),str(h),18,INK,HORIZONTAL_ALIGNMENT_LEFT if h==0 else HORIZONTAL_ALIGNMENT_RIGHT if h==24 else HORIZONTAL_ALIGNMENT_CENTER,40)
+  text_at(Vector2(tick.x-16,tick.y+27),str(h),18,INK,HORIZONTAL_ALIGNMENT_CENTER,32)
  var cursor:=point_at(marker_hour,0);draw_line(Vector2(cursor.x,p.position.y-4),cursor,BLUE,3)
  text_at(Vector2(clampf(cursor.x-28,p.position.x-10,size.x-60),p.position.y-8),now,18,BLUE,HORIZONTAL_ALIGNMENT_CENTER,56)
  if held>=0:
-  var center:=point_at(held+.5,bars[held]);var cell_w:=p.size.x/24
-  draw_rect(Rect2(center.x-cell_w/2+1,p.position.y+1,cell_w-2,p.size.y-2),BLUE,false,2)
+  var center:=point_at(held+.5,bars[held])
+  draw_rect(Rect2(center.x-cell_w/2+3,p.position.y+1,cell_w-6,p.size.y-2),BLUE,false,2)
   draw_style_box(knob,Rect2(center-Vector2(20,20),Vector2(40,40)))
   for sign_y in [-1,1]:
    draw_polyline(PackedVector2Array([center+Vector2(-6,4*sign_y),center+Vector2(0,10*sign_y),center+Vector2(6,4*sign_y)]),INK,2,true)

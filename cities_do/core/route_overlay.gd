@@ -843,7 +843,7 @@ func layout_list():
  if ribbon.visible:
   var h:=clampf(bottom-11-fixed_height-minf(full_height,92),148,224)
   ribbon.position=Vector2(24,bottom-11-h)
-  ribbon.size=Vector2(minf(1232,get_viewport_rect().size.x-48),h)
+  ribbon.size=Vector2(get_viewport_rect().size.x-2.0*ribbon.position.x,h)
   bottom=ribbon.position.y
  var max_height:=floorf(bottom-fixed_height)
  scroll.custom_minimum_size.y=clampf(max_height,0,full_height) if scroll.visible else 0.0

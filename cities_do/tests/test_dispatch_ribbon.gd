@@ -1,13 +1,13 @@
 extends "res://tests/test_transport_tabs.gd"
 ## Native actual-main fixture; --fixture-check takes precedence over --capture-dir=.
-const Buses=preload("res://tests/test_scheduled_buses.gd")
-const Trains=preload("res://tests/test_review_fix_dialog.gd")
+const Model=preload("res://core/city_model.gd")
 var game
 var band
 var target_point:=Vector2.ZERO
 var capture_dir:=""
 var frames:Dictionary={}
 var native:=false
+const SHOTS:=["s1","s1-1280","s2"]
 
 func move_at(p:Vector2,down:bool=false):
  var e:=InputEventMouseMotion.new();e.position=p;e.global_position=p
@@ -34,9 +34,32 @@ func change(h:int,delta:int):
 func model_counts()->Array:
  return game.city.DispatchCurve.counts(game.route_overlay.line_at(band.line_id),band.maximum)
 
+# Use real connected lines whose nominal laps match the C reference at the
+# displayed precision; never substitute mock timings for dispatch_metrics.
+func bus_city():
+ var c=Model.new(100,100,42);c.population_enabled=false;c.happiness_enabled=false
+ var corners:=[Vector2(10,20),Vector2(76,20),Vector2(76,80),Vector2(10,80)]
+ for i in 4:assert(c.add_road(PackedVector2Array([corners[i],corners[(i+1)%4]]),"local",true,4).ok)
+ var curb:float=c.RoadProfile.asphalt_width(c.roads[0])/2
+ for p in [Vector2(35,20+curb),Vector2(55,80-curb)]:assert(c.public_facilities.place("bus-stop-01",p).ok)
+ return c
+
+func rail_city():
+ var c=Model.new(330,90,42);c.population_enabled=false;c.happiness_enabled=false;c.funds=1000000
+ assert(c.add_road(PackedVector2Array([Vector2(2,40),Vector2(325,40)]),"local",true,4).ok)
+ var last_port:Vector2
+ for x in [30,168,306]:
+  var made:Dictionary=c.public_facilities.place("train-station-01",Vector2(x,33),0,true);assert(made.ok)
+  var pts:PackedVector2Array=made.record.internal_points.duplicate()
+  if pts[0].x>pts[-1].x:pts.reverse()
+  if x!=30:assert(c.add_transit_route(PackedVector2Array([last_port,pts[0]])).ok)
+  last_port=pts[-1]
+ return c
+
 func layout_ok():
  var rect:Rect2=band.get_global_rect();var list:Rect2=game.route_overlay.panel.get_global_rect()
  check(root.get_visible_rect().encloses(rect) and list.end.y+7<=rect.position.y and rect.end.y+10<=game.transport_tabs.global_position.y and band.plot().size.x/24>=40,"24 full-width hour targets between list and tray at %s"%root.size)
+ check(rect.position.x==24 and rect.end.x==root.size.x-24 and absf(game.transport_tabs.global_position.y-rect.end.y-11)<1,"ribbon spans both screen margins directly above transport tabs at %s"%root.size)
 
 func settle():
  for i in range(4):await process_frame
@@ -64,25 +87,66 @@ func open_city(city,mode:int,center:Vector2,zoom:float):
 func verify_frame(tag:String):
  layout_ok()
  var overlay=game.route_overlay
- check(game.date_label.text.ends_with(band.clock_text(band.minute)) and band.size==Vector2(1232,224),tag+" HUD and ribbon use the same actual clock and approved native size")
+ check(game.date_label.text.ends_with(band.clock_text(band.minute)) and band.size==Vector2(root.size.x-48,224),tag+" HUD and ribbon use the same actual clock and responsive native size")
  check(overlay.stroke_primitives.any(func(seg):return seg.id==band.line_id and root.get_visible_rect().has_point(seg.a) and seg.a.y<band.position.y),tag+" selected real route drawn above ribbon")
  var metrics:Dictionary=game.city.dispatch_metrics(band.line_id)
  check(metrics.ok and metrics.maximum==band.maximum and is_equal_approx(band.lap_seconds,metrics.lap_seconds),tag+" readouts use the live line plan")
  var k:int=band.bars[band.current_hour]
  check(absf(float(band.headway(k))-metrics.lap_seconds/2.5/k)<=.051,tag+" current headway in game minutes")
+ check(band.headway(k)==("96" if tag=="s2" else "9"),tag+" mock reference headway reproduced from actual geometry")
  if band.held>=0:
   check(absf(float(band.headway(band.bars[band.held]))-metrics.lap_seconds/2.5/3)<=.051,tag+" held headway in game minutes")
+  check(band.headway(band.bars[band.held])=="32",tag+" held rail reference: 32 game minutes")
  print(tag," hour=",band.marker_hour," current=",k," headway=",band.headway(k)," lap_seconds=",band.lap_seconds," held=",band.held," counts=",band.bars," rect=",band.get_global_rect())
  if not native:return
  await RenderingServer.frame_post_draw
- var image:=root.get_texture().get_image();check(image.get_size()==Vector2i(1920,1080),tag+" native 1920x1080 framebuffer")
- if image.get_size()!=Vector2i(1920,1080):return
+ var expected:=Vector2i(1280,820) if tag=="s1-1280" else Vector2i(1920,1080)
+ var image:=root.get_texture().get_image();check(image.get_size()==expected,tag+" native unscaled framebuffer "+str(expected))
+ if image.get_size()!=expected:return
  for pair in [[Vector2(8,8),band.PAPER],[band.point_at(.4,.2),band.tint],[band.point_at(band.marker_hour,.45),band.BLUE]]:
   var at:=Vector2i((band.global_position+pair[0]).round());var actual:=image.get_pixelv(at)
   check(actual.to_html(false)==pair[1].to_html(false),tag+" framebuffer plot pixel at %s = %s"%[at,actual.to_html(false)])
  if band.held>=0:
   var at:=Vector2i((band.global_position+band.point_at(12.5,3)+Vector2(11,0)).round())
   check(image.get_pixelv(at).to_html(false)==band.PAPER.to_html(false),"S2 visible held handle over curve")
+ # Probe pixels, not the 24 stored values: a filled spline has the same inputs,
+ # but no gutter at uniform heights and no flat top either side of a slope.
+ var gutters:=0;var tops:=0;var curve_hits:=0;var curve_probes:=0
+ for h in range(1,24):
+  var at:=Vector2i((band.global_position+band.point_at(h,.42)).round())
+  if image.get_pixelv(at).to_html(false)==band.PAPER.to_html(false):gutters+=1
+ var path:PackedVector2Array=band.trace()
+ for h in 24:
+  if h==band.held:continue
+  var top_ok:=true
+  for off in [.22,.78]:
+   var pt:=Vector2i((band.global_position+band.point_at(h+off,band.bars[h])).round())
+   for side in [-1,1]:
+    var tested:=0;var correct:=0
+    for dy in range(3,ceili(band.plot().size.y/band.ceiling_count()*.65)):
+     var pixel:=pt+Vector2i(0,side*dy);var local:=Vector2(pixel)+Vector2(.5,.5)-Vector2(band.global_position)
+     # The white spline is a separate foreground layer. Only test the bar
+     # where that 3px antialiased stroke cannot cover the sampled pixel.
+     var clear:=true
+     for j in range(maxi(0,12*h-12),mini(path.size()-1,12*h+14)):
+      if Geometry2D.get_closest_point_to_segment(local,path[j],path[j+1]).distance_to(local)<4:clear=false;break
+     if not clear:continue
+     tested+=1
+     var ink:bool=image.get_pixelv(pixel).to_html(false)==band.tint.to_html(false)
+     if ink==(side>0):correct+=1
+
+    top_ok=top_ok and tested>0 and tested==correct
+  if top_ok:tops+=1
+ for h in range(23):
+  if band.bars[h]==band.bars[h+1] or h==band.held or h+1==band.held:continue
+  var at:=Vector2i((band.global_position+band.trace()[1+h*12+6]).round());var hit:=false
+  for dy in range(-2,3):
+   if image.get_pixelv(at+Vector2i(0,dy)).to_html(false)==band.INK.to_html(false):hit=true
+  curve_probes+=1
+  if hit:curve_hits+=1
+ check(gutters==23,tag+" framebuffer separates all 24 bars; visible gutters=%d/23"%gutters)
+ check(tops==24-int(band.held>=0),tag+" every unobscured bar has a flat top at its integer count; matched=%d"%tops)
+ check(curve_probes>0 and curve_hits==curve_probes,tag+" separate light interpolated curve crosses between discrete bar heights")
  if not capture_dir.is_empty():frames[tag]=image
 
 func run():
@@ -92,13 +156,13 @@ func run():
   for arg in args:
    if arg.begins_with("--capture-dir="):capture_dir=arg.trim_prefix("--capture-dir=")
  if not capture_dir.is_empty():
-  check(native and not FileAccess.file_exists(capture_dir.path_join("s1.png")) and not FileAccess.file_exists(capture_dir.path_join("s2.png")),"capture requires native display and two unused destinations")
+  check(native and SHOTS.all(func(tag):return not FileAccess.file_exists(capture_dir.path_join(tag+".png"))),"capture requires native display and three unused destinations")
   if failures:await finish();return
  root.size=Vector2i(1920,1080)
- var city=Buses.fixture(4)
+ var city=bus_city()
  var ids:Array=city.public_facilities.lots.map(func(lot):return lot.id)
  check(city.create_transit_line("bus",ids).ok,"real two-stop bus loop")
- check(city.add_road(PackedVector2Array([Vector2(10,50),Vector2(90,50)]),"local",true,4).ok,"second route uses a connected cross street")
+ check(city.add_road(PackedVector2Array([Vector2(10,50),Vector2(76,50)]),"local",true,4).ok,"second route uses a connected cross street")
  var curb:float=city.RoadProfile.asphalt_width(city.roads[0])/2
  var stop:Dictionary=city.public_facilities.place("bus-stop-01",Vector2(55,50+curb))
  check(stop.ok and city.create_transit_line("bus",[ids[0],stop.record.id]).ok,"second independent bus schedule")
@@ -137,12 +201,16 @@ func run():
  city.clock.game_seconds=7.5*3600;move_at(Vector2(1510,310));await settle()
  check(band.held<0 and band.current_hour==7 and band.marker_hour==7.5 and game.route_overlay.opacity(2)<1,"S1 selected bus at genuine 07:30")
  await verify_frame("s1")
+ root.size=Vector2i(1280,820);game.map_zoom=.42
+ game.origin=Vector2(660,172)-game.world_renderer.iso(Vector2(50,50))*game.map_zoom
+ game.world_renderer.synchronize();game.refresh();await settle();await verify_frame("s1-1280")
+ root.size=Vector2i(1920,1080);await settle()
  click(game.transport_tabs.get_child(2));check(not band.is_visible_in_tree(),"switching tabs closes the ribbon")
- var train_fixture:=Trains.new();var rail:=train_fixture.row_city();train_fixture.free()
- check(not rail.is_empty() and rail.city.create_transit_line("rail",rail.ids).ok,"three real passenger stations joined by track")
+ var rail=rail_city()
+ check(rail.create_transit_line("rail",rail.public_facilities.lots.map(func(s):return s.id)).ok,"three real passenger stations joined by track")
  if failures:await finish();return
- rail.city.clock.game_seconds=(10*60+40)*60
- await open_city(rail.city,2,Vector2(70,35),1.0)
+ rail.clock.game_seconds=(10*60+40)*60
+ await open_city(rail,2,Vector2(168,35),.36)
  if failures:await finish();return
  if not native:
   root.size=Vector2i(1280,720);await settle();layout_ok();root.size=Vector2i(1920,1080);await settle()
@@ -160,11 +228,11 @@ func run():
  check(game.route_warning_open(),"delete X still opens actual confirmation")
  for down in [true,false]:
   var e:=InputEventKey.new();e.keycode=KEY_ENTER;e.pressed=down;root.push_input(e,true)
- await settle();check(rail.city.transit_lines.is_empty() and not band.visible,"confirmed removal closes the selected ribbon")
+ await settle();check(rail.transit_lines.is_empty() and not band.visible,"confirmed removal closes the selected ribbon")
  if not capture_dir.is_empty() and failures==0:
-  check(frames.has("s1") and frames.has("s2"),"both frames passed before either save")
+  check(SHOTS.all(func(tag):return frames.has(tag)),"all three frames passed before saving")
   if not failures:
-   for tag in ["s1","s2"]:check(frames[tag].save_png(capture_dir.path_join(tag+".png"))==OK,"write requested "+tag)
+   for tag in SHOTS:check(frames[tag].save_png(capture_dir.path_join(tag+".png"))==OK,"write requested "+tag)
  await finish()
 
 func finish():
