@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>정보 보기(오버레이) 시안 — 보기 버튼 · 교통 혼잡 보기 · 문제 알림 (2026-12-09)</title>
+<link rel="stylesheet" href="mock/fonts.css">
+<script src="mock/numbers.js"></script>
+<script src="mock/layout.js"></script>
+<style>
+:root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg)}
+body{font-family:"GameKR","Malgun Gothic",sans-serif;color:var(--ink);font-size:20px}
+#stage{position:absolute;left:0;top:0;background-position:left top;background-repeat:no-repeat}
+#map{position:absolute;left:0;top:0}
+#ui{position:absolute;left:0;top:0}
+.pnl{position:absolute;background:var(--bg);border:2px solid var(--line);border-radius:8px}
+.btn{position:absolute;display:flex;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:7px;font-size:20px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.sel{border:3px solid var(--acc)}
+.btn.press{border:2px solid var(--acc)}
+.col{flex-direction:column;justify-content:center;gap:4px}
+.row{flex-direction:row;justify-content:flex-start;gap:8px;padding-left:12px}
+.ph{background:var(--line);border:2px dashed var(--ink);border-radius:4px;flex:none}
+.ic{flex:none;display:block}
+.t{position:absolute;white-space:nowrap;overflow:hidden}
+.lab{font-size:20px;line-height:26px;white-space:nowrap}
+.lab18{font-size:18px;line-height:24px;white-space:nowrap}
+.h2{font-size:22px;font-weight:700;line-height:30px;white-space:nowrap}
+.cnt{position:absolute;height:32px;min-width:52px;padding:0 8px;border-radius:4px;background:var(--line);font-size:18px;line-height:32px;text-align:center;white-space:nowrap}
+.tag{position:absolute;padding:4px 12px;border:1px dashed var(--ink);border-radius:6px;background:var(--bg);font-size:18px;line-height:24px;white-space:nowrap}
+.tag b{color:var(--acc);margin-right:10px}
+#selfcheck{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="ui"></div>
+<pre id="selfcheck"></pre>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var v=(q.get('v')||'A').toUpperCase();if('ABC'.indexOf(v)<0)v='A';
+var sc=q.get('s');if(['1','2','3'].indexOf(sc)<0)sc='1';
+var W=window.innerWidth,H=window.innerHeight,key=W+'x'+H;
+if(!LAYOUT.sizes[key]){key='1920x1080';W=1920;H=1080}
+var L=LAYOUT.sizes[key],O=L[v],N=window.NUM,TOP=L.dock_top;
+var VN={A:'A 하단 메뉴 + 서랍',B:'B 오른쪽 세로 막대',C:'C 상단 띠'};
+var SCN={'1':'보기 버튼 모음','2':'교통 혼잡 보기 켬 (줌 0.4 미만 표현, 배경은 줌 0.9 캡처)','3':'문제 알림 · ‘화재 발생’ 누름'};
+var st0=document.getElementById('stage');st0.style.width=W+'px';st0.style.height=H+'px';st0.style.backgroundImage='url(mock/'+L.bg+')';
+var ui=document.getElementById('ui');ui.style.width=W+'px';ui.style.height=H+'px';
+var map=document.getElementById('map');map.setAttribute('width',W);map.setAttribute('height',H);map.setAttribute('viewBox','0 0 '+W+' '+H);
+// icons: bottom_ui.gd:129-168 icon() bodies; game ink #e4eef1 / #152d3b drawn with palette #edf4f5 / #142b37
+var IC={
+ smile:'<circle cx="12" cy="12" r="11"/><path d="M7 15q5 7 10 0M8 8h1m6 0h1" fill="none" stroke="$D" stroke-width="2"/>',
+ police:'<path d="m12 1 9 4v8q-1 7-9 10-8-3-9-10V5zm0 5-2 4-4 1 3 3-1 4 4-2 4 2-1-4 3-3-4-1z" fill-rule="evenodd"/>',
+ fire:'<path d="M13 1q3 7-2 10 1-5-3-7 1 5-3 9-5 11 7 11 12-1 7-12-1 5-4 5 3-7-2-16z"/>',
+ health:'<path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/>',
+ education:'<path d="m1 7 11-5 11 5-11 5zM5 11v7q7 7 14 0v-7l-7 4z"/>',
+ transport:'<rect x="4" y="1" width="16" height="20" rx="4"/><path d="M7 20v3m10-3v3" stroke="$F" stroke-width="2"/><path d="M7 5h10v8H7z" fill="$D"/><circle cx="8" cy="17" r="1.3" fill="$D"/><circle cx="16" cy="17" r="1.3" fill="$D"/>',
+ power:'<path d="M14 1 3 14h8l-2 9L22 9h-9z"/>',
+ water:'<path d="M12 1C10 6 4 11 4 16a8 8 0 0 0 16 0c0-5-6-10-8-15z"/>'};
+function icon(k,sz,on){var F=on?'#142b37':'#edf4f5',Dk=on?'#36b7ff':'#142b37';
+ if(!k)return '<div class="ph" style="width:'+sz+'px;height:'+sz+'px"></div>';
+ return '<svg class="ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24"><g fill="'+F+'">'+IC[k].split('$D').join(Dk).split('$F').join(F)+'</g></svg>'}
+var XI='<svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="#edf4f5" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+function st(r){return 'left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px;height:'+r[3]+'px'}
+function el(cls,r,inner,extra,attrs){return '<div class="'+cls+'" style="'+st(r)+(extra?';'+extra:'')+'"'+(attrs||'')+'>'+(inner||'')+'</div>'}
+function top(cls,r,inner,id,extra){return el(cls,r,inner,extra,' data-top="'+id+'"')}
+var SEL=N.selected_view,on2=(sc==='2'),h='';
+// ---- legend: same strip drawing as the map (opaque, 4 palette colours + dashes) ----
+function swatch(i){var l=N.levels[i],s='<svg class="ic" width="56" height="20" viewBox="0 0 56 20"><rect x="0" y="0" width="56" height="20" fill="'+l.fill+'" stroke="#edf4f5" stroke-width="2"/>';
+ if(l.mark)s+='<path d="M2 10H54" stroke="'+l.mark.stroke+'" stroke-width="'+Math.min(l.mark.w,6)+'" stroke-dasharray="'+l.mark.dash+'" fill="none"/>';return s+'</svg>'}
+function legendRow(R){var s='<div class="t h2" style="left:14px;top:9px">교통 혼잡</div>',x=14+Math.round(22*5)+24;
+ N.levels.forEach(function(l,i){s+='<div class="t" style="left:'+x+'px;top:14px;height:20px;width:56px">'+swatch(i)+'</div><div class="t lab" style="left:'+(x+64)+'px;top:11px;width:44px">'+l.name+'</div>';x+=56+8+44+16});
+ return top('pnl',R,s,'legend')}
+function legendCol(R){var s='<div class="t h2" style="left:14px;top:10px">교통 혼잡</div>';
+ N.levels.forEach(function(l,i){var y=48+i*48;s+='<div class="t" style="left:14px;top:'+(y+14)+'px;height:20px;width:56px">'+swatch(i)+'</div><div class="t lab" style="left:84px;top:'+(y+11)+'px;width:80px">'+l.name+'</div>'});
+ return top('pnl',R,s,'legend')}
+// ---- alerts: problem notices only (no success / explanation) ----
+function alerts(R){var s='',y=0;N.alerts.forEach(function(a,i){
+  var inner=icon(a.icon,32,false)+'<span class="lab" style="font-size:22px">'+a.label+'</span>';
+  var b=el('btn row'+(i===N.selected_alert?' sel':''),[0,y,R[2],56],inner+(a.n>1?'<div class="cnt" style="right:58px;top:10px">'+a.n+'곳</div>':'')+
+    el('btn',[R[2]-50,6,40,40],XI,'justify-content:center;border-color:#38515e'),'',' data-alert="1"');
+  s+=b;y+=64});
+ return top('a',R,s,'alerts','position:absolute')}
+// ---------------- option bodies ----------------
+if(v==='A'){
+ var vb=L.A.vbtn,pressed=(sc!=='3');
+ h+=top('btn col'+(pressed?' press':''),vb,icon(null,32)+'<span class="lab18">보기</span>','vbtn');
+ if(sc!=='3'){var Dr=O.drawer,ci='';
+  N.views.forEach(function(w,i){var on=on2&&w.key===SEL;ci+=el('btn col'+(on?' on':''),O.cards[i],icon(w.icon,32,on)+'<span class="lab">'+w.label+'</span>')});
+  h+=top('pnl',Dr,ci,'drawer','border-color:#38515e');
+  if(on2)h+=legendRow(O.legend)}
+ if(sc==='3')h+=alerts(O.alerts)}
+if(v==='B'){var B=O.bar,bi='';
+ N.views.forEach(function(w,i){var on=on2&&w.key===SEL;bi+=el('btn row'+(on?' on':''),O.btns[i],icon(w.icon,28,on)+'<span class="lab">'+w.label+'</span>')});
+ h+=top('pnl',B,bi,'bar');
+ if(on2)h+=legendCol(O.legend);
+ if(sc==='3')h+=alerts(O.alerts)}
+if(v==='C'){var S=O.strip,si='';
+ N.views.forEach(function(w,i){var on=on2&&w.key===SEL;si+=el('btn row'+(on?' on':''),O.btns[i],icon(w.icon,24,on)+'<span class="lab">'+w.label+'</span>')});
+ h+=top('pnl',S,si,'strip','border-width:0 2px 2px 2px;border-radius:0 0 8px 8px');
+ if(on2)h+=legendRow(O.legend);
+ if(sc==='3')h+=alerts(O.alerts)}
+// mock annotation (not part of the game)
+var tg='<b>'+VN[v]+'</b>'+SCN[sc]+' · HTML 시안 · 점선 칸 = 자리표시';
+if(O.tag==='tr')h+='<div class="tag" data-top="vtag" style="right:16px;top:8px">'+tg+'</div>';
+else h+='<div class="tag" data-top="vtag" style="left:16px;top:'+(TOP-12-34)+'px">'+tg+'</div>';
+ui.innerHTML=h;
+// ---------------- map layer (data visualisation shapes, opaque) ----------------
+var m='';
+if(sc==='2'){var lv={};N.pieces.forEach(function(p){lv[p.fam+p.line+'_'+p.piece]=p.level});
+ L.roads.forEach(function(r){var l=N.levels[lv[r.fam+r.line+'_'+r.piece]];
+  m+='<polygon points="'+r.pts.map(function(p){return p.join(',')}).join(' ')+'" fill="'+l.fill+'"/>';
+  if(l.mark)m+='<line x1="'+r.mid[0][0]+'" y1="'+r.mid[0][1]+'" x2="'+r.mid[1][0]+'" y2="'+r.mid[1][1]+'" fill="none" stroke="'+l.mark.stroke+'" stroke-width="'+l.mark.w+'" stroke-dasharray="'+l.mark.dash+'"/>'});}
+if(sc==='3'){var x=L.marker[0],y=L.marker[1],d=function(k){return [x,y-34*k,x+68*k,y,x,y+34*k,x-68*k,y].join(',')};
+ m+='<polygon points="'+d(1.0)+'" fill="none" stroke="#142b37" stroke-width="10"/><polygon points="'+d(1.0)+'" fill="none" stroke="#36b7ff" stroke-width="5"/>';}
+map.innerHTML=m;
+// ---------------- self-check ----------------
+function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
+var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff'].map(hex);
+function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
+function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
+function hit(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
+function check(){
+ var issues=[];
+ document.querySelectorAll('#ui *, #map *').forEach(function(e){
+  var cs=getComputedStyle(e),cl=(e.getAttribute('class')||e.tagName),hasT=false;
+  e.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())hasT=true});
+  var tx=(e.textContent||'').trim().slice(0,14);
+  if(hasT&&parseFloat(cs.fontSize)<18)issues.push('font '+cs.fontSize+' '+tx);
+  if(hasT&&!okc(cs.color))issues.push('color '+cs.color+' '+cl);
+  if(!okc(cs.backgroundColor))issues.push('bg '+cs.backgroundColor+' '+cl);
+  ['Top','Right','Bottom','Left'].forEach(function(s){if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!okc(cs['border'+s+'Color']))issues.push('border '+cs['border'+s+'Color']+' '+cl)});
+  if(e instanceof SVGElement&&e.tagName!=='svg'&&(!okc(cs.fill)||!okc(cs.stroke)))issues.push('svg '+cs.fill+'/'+cs.stroke);
+  if(parseFloat(cs.opacity)<1||(e instanceof SVGElement&&(parseFloat(cs.fillOpacity)<1||parseFloat(cs.strokeOpacity)<1)))issues.push('opacity '+cl);
+  if(cs.boxShadow!=='none')issues.push('shadow '+cl);
+  if(/rgba\(/.test(cs.color)||(/rgba\(/.test(cs.backgroundColor)&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'))issues.push('alpha '+cl);
+  if(!(e instanceof SVGElement)&&e.clientWidth>0&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1))issues.push('overflow '+cl+' '+e.scrollWidth+'x'+e.scrollHeight+'>'+e.clientWidth+'x'+e.clientHeight+' '+tx);
+  if(e.matches('.btn')&&(e.getBoundingClientRect().height<40||e.getBoundingClientRect().width<40))issues.push('button<40 '+tx);
+  var p=e.parentElement;if(p&&p.id!=='ui'&&p.id!=='map'&&!(e instanceof SVGElement)){var a=rr(e),b=rr(p);if(a[0]<b[0]-1||a[1]<b[1]-1||a[2]>b[2]+1||a[3]>b[3]+1)issues.push('outside parent '+cl+' '+tx)}
+  var a2=rr(e);if(e.getBoundingClientRect().width>0&&(a2[0]<0||a2[1]<0||a2[2]>W||a2[3]>H))issues.push('outside window '+cl+' '+tx);
+ });
+ // siblings must not overlap (any level of #ui)
+ document.querySelectorAll('#ui, #ui *').forEach(function(p){
+  if(p instanceof SVGElement)return;
+  var ks=[].filter.call(p.children,function(c){return !(c instanceof SVGElement)});
+  for(var i=0;i<ks.length;i++)for(var j=i+1;j<ks.length;j++){if(hit(rr(ks[i]),rr(ks[j])))issues.push('overlap '+(ks[i].className||ks[i].tagName)+' / '+(ks[j].className||ks[j].tagName)+' '+ks[i].textContent.trim().slice(0,8)+'|'+ks[j].textContent.trim().slice(0,8))}});
+ // existing HUD in the capture: dock (bottom_ui.gd:236-237), category row and bulldozer measured on the capture
+ var dock=[0,TOP,W,H],row=L.row,doz=L.dozer;
+ document.querySelectorAll('[data-top]').forEach(function(e){var a=rr(e),id=e.getAttribute('data-top');
+  if(id==='vbtn'){if(hit(a,row)||hit(a,doz)||a[1]<TOP)issues.push('vbtn hits captured HUD')}
+  else if(hit(a,dock))issues.push('covers BottomDock '+id)});
+ // map shapes must stay on the map (above the dock)
+ document.querySelectorAll('#map polygon, #map line').forEach(function(e){var b=e.getBBox();if(b.y+b.height>TOP)issues.push('map shape under dock')});
+ document.getElementById('selfcheck').textContent='SELFCHECK '+JSON.stringify({v:v,s:sc,size:key,issues:issues,info:{cover:L.cover[sc+v]}})+' ENDCHECK';
+}
+document.fonts.ready.then(function(){setTimeout(check,150)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>출시용 앞 화면 시안 — 메인 메뉴 · 설정 · 저장/불러오기 (2026-12-09)</title>
+<link rel="stylesheet" href="mock/fonts.css">
+<script src="mock/layout.js"></script>
+<script src="mock/numbers.js"></script>
+<style>
+:root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg)}
+body{font-family:"GameKR","Malgun Gothic",sans-serif;color:var(--ink);font-size:20px}
+#stage{position:absolute;left:0;top:0;background-size:cover;background-position:left top}
+#ui{position:absolute;left:0;top:0}
+.a{position:absolute}
+.pnl{position:absolute;background:var(--bg);border:2px solid var(--line);border-radius:8px}
+.pnl.side{border-width:0 2px 0 0;border-radius:0}
+.sheet{position:absolute;background:var(--bg);border-top:2px solid var(--line)}
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--line);border-radius:6px;font-size:22px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.ph{position:absolute;background:var(--line);border:2px dashed var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.t{position:absolute;white-space:nowrap;overflow:hidden}
+.h1{font-size:28px;font-weight:700;line-height:40px}
+.h2{font-size:22px;font-weight:700;line-height:30px}
+.f18{font-size:18px;line-height:24px}.f20{font-size:20px;line-height:26px}.f22{font-size:22px;line-height:30px}
+.b{font-weight:700}
+.badge{display:inline-block;height:28px;padding:0 8px;margin-left:10px;background:var(--line);color:var(--ink);border-radius:4px;font-size:18px;line-height:28px;font-weight:400;vertical-align:2px}
+.on .badge{background:var(--bg)}
+.sl{position:absolute;height:44px}
+.sl .tr{position:absolute;left:0;right:0;top:18px;height:8px;background:var(--line);border-radius:4px}
+.sl .fi{position:absolute;left:0;top:18px;height:8px;background:var(--acc);border-radius:4px}
+.sl .kn{position:absolute;top:6px;width:20px;height:32px;margin-left:-10px;background:var(--ink);border-radius:4px}
+.seg{position:absolute;display:flex;gap:0;height:48px}
+.seg div{height:48px;padding:0 14px;min-width:96px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);margin-left:-2px;background:var(--bg);font-size:20px;white-space:nowrap;overflow:hidden}
+.seg div:first-child{margin-left:0;border-radius:6px 0 0 6px}.seg div:last-child{border-radius:0 6px 6px 0}
+.seg div.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.dd{position:absolute;height:48px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:20px;line-height:44px;padding:0 44px 0 14px;white-space:nowrap;overflow:hidden}
+.dd svg{position:absolute;right:14px;top:17px}
+.inp{position:absolute;height:48px;border:2px solid var(--acc);border-radius:6px;background:var(--bg);font-size:20px;line-height:44px;padding:0 14px;white-space:nowrap;overflow:hidden}
+.inp i{display:inline-block;width:2px;height:24px;background:var(--acc);vertical-align:-4px;margin-left:2px}
+.key{display:inline-block;height:28px;padding:0 10px;border:2px solid var(--line);border-radius:4px;font-size:18px;line-height:24px;white-space:nowrap}
+.krow{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.krow span:first-child{overflow:hidden}
+.tab{position:absolute;height:48px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--bg);font-size:22px;white-space:nowrap}
+.tab.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.hr{position:absolute;height:2px;background:var(--line)}
+.row{position:absolute;border:2px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden}
+.row.sel{border:3px solid var(--acc)}
+.clip{position:absolute;overflow:hidden}
+.track{position:absolute;background:var(--line);border-radius:6px}
+.grab{position:absolute;background:var(--acc);border-radius:6px}
+.tag{position:absolute;padding:4px 12px;border:1px dashed var(--ink);border-radius:6px;background:var(--bg);font-size:18px;line-height:24px;white-space:nowrap}
+.tag b{color:var(--acc);margin-right:10px}
+#selfcheck{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui"></div>
+<pre id="selfcheck"></pre>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var v=(q.get('v')||'A').toUpperCase();if('ABC'.indexOf(v)<0)v='A';
+var sc=q.get('s');if(['1','2','3'].indexOf(sc)<0)sc='1';
+var W=window.innerWidth,H=window.innerHeight,key=W+'x'+H;
+if(!LAYOUT.sizes[key]){key='1920x1080';W=1920;H=1080}
+var Lz=LAYOUT.sizes[key],O=Lz[sc+v],N=window.NUM,S=N.settings;
+var VN={A:'A 왼쪽 세로 패널',B:'B 가운데 카드',C:'C 하단 가로 바'};
+var SCN={'1':'메인 메뉴','2':'설정 (메인 메뉴에서)','3':'저장/불러오기 (게임 중 Esc)'};
+document.getElementById('stage').style.cssText+=';width:'+W+'px;height:'+H+'px;background-image:url(mock/'+(sc==='3'?'bg-game':'bg-title')+'.png)';
+var ui=document.getElementById('ui');ui.style.width=W+'px';ui.style.height=H+'px';
+function st(r){return 'left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px;height:'+r[3]+'px'}
+function el(cls,r,inner,extra,attrs){return '<div class="'+cls+'" style="'+st(r)+(extra?';'+extra:'')+'"'+(attrs||'')+'>'+(inner||'')+'</div>'}
+function top(cls,r,inner,id){return el(cls,r,inner,'','data-top="'+id+'"')}
+function rel(r,K,sheet){return [r[0]-K[0]-(sheet?0:2),r[1]-K[1]-2,r[2],r[3]]}
+function txt(cls,x,y,w,s){return '<div class="t '+cls+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px">'+s+'</div>'}
+var CHEV='<svg width="16" height="10" viewBox="0 0 16 10"><path d="M2 2L8 8L14 2" fill="none" stroke="#edf4f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function slider(x,y,w,pct){return '<div class="sl" style="left:'+x+'px;top:'+y+'px;width:'+w+'px"><div class="tr"></div><div class="fi" style="width:'+Math.round(w*pct/100)+'px"></div><div class="kn" style="left:'+Math.round(w*pct/100)+'px"></div></div>'}
+function seg(x,y,opts,on,minw){return '<div class="seg" style="left:'+x+'px;top:'+y+'px">'+opts.map(function(o){return '<div'+(o===on?' class="on"':'')+(minw?' style="min-width:'+minw+'px"':'')+'>'+o+'</div>'}).join('')+'</div>'}
+function dd(x,y,w,s){return '<div class="dd" style="left:'+x+'px;top:'+y+'px;width:'+w+'px">'+s+CHEV+'</div>'}
+function badge(s){return s.auto?'<span class="badge">자동</span>':''}
+var LAB=['새 도시','이어하기','불러오기','설정','종료'],C=N.cont,h='';
+// ---------------- s1 main menu ----------------
+if(sc==='1'){
+ if(v==='A'){var P=O.panel,inner=el('ph',O.logo,'로고 자리');
+  O.items.forEach(function(r,i){
+   if(i===1){inner+=el('btn on',r,'<div class="ph" style="left:14px;top:'+((r[3]-4-90)/2)+'px;width:160px;height:90px"></div>'+
+     txt('h2',190,14,196,'이어하기')+txt('f20',190,50,196,C.name)+txt('f18',190,80,196,'인구 '+C.pop)+txt('f18',190,108,196,C.saved),'justify-content:flex-start')}
+   else inner+=el('btn',r,LAB[i])});
+  h+=top('pnl side',P,inner,'panel');}
+ else if(v==='B'){h+=el('ph',O.logo,'로고 자리','','data-top="logo"');var K=O.card,inner='';
+  O.items.forEach(function(r,i){inner+=el('btn'+(i===1?' on':''),rel(r,K),LAB[i])});
+  var R=O.prev;inner+=el('pnl',rel(R,K),'<div class="ph" style="left:18px;top:18px;width:446px;height:252px">썸네일 자리</div>'+txt('h2',18,280,446,C.name)+txt('f20',18,318,446,'인구 '+C.pop+' · '+C.saved),'border-color:#36b7ff;border-width:3px');
+  h+=top('pnl',K,inner,'card')}
+ else{h+=el('ph',O.logo,'로고 자리','','data-top="logo"');var B=O.bar,inner='';
+  O.items.forEach(function(r,i){
+   if(i===1)inner+=el('btn on',rel(r,B),'<div class="ph" style="left:10px;top:5px;width:160px;height:90px"></div>'+txt('h2',186,8,276,'이어하기')+txt('f18',186,42,276,C.name+' · 인구 '+C.pop)+txt('f18',186,68,276,C.saved),'justify-content:flex-start');
+   else inner+=el('btn',rel(r,B),LAB[i])});
+  h+=top('sheet',B,inner,'bar')}
+}
+// ---------------- s2 settings ----------------
+function keyRows(x,y,w,rh,fs){var s='';N.keys.forEach(function(k,i){s+='<div class="krow" style="left:'+x+'px;top:'+(y+i*rh)+'px;width:'+w+'px;height:'+rh+'px;font-size:'+fs+'px"><span>'+k[0]+'</span><span class="key">'+k[1]+'</span></div>'});return s}
+if(sc==='2'){
+ if(v==='A'){var Nv=O.nav,ni=txt('h1',46,54,300,'설정');
+  ['그래픽','소리','조작','게임'].forEach(function(c,i){ni+=el('btn'+(i===2?' on':''),O.cats[i],c)});ni+=el('btn',O.back,'뒤로');
+  h+=top('pnl side',Nv,ni,'nav');
+  var P=O.pane,pw=P[2],inner='';inner+=txt('h1',30,26,300,'조작');
+  inner+=txt('f22',30,92,260,'카메라 이동 속도')+slider(300,85,pw-300-140,S.cam_speed/2)+txt('f22',pw-120,92,90,S.cam_speed+'%');
+  inner+='<div class="hr" style="left:30px;top:152px;width:'+(pw-64)+'px"></div>'+txt('h2',30,170,300,'키 안내');
+  inner+='<div class="a" style="left:30px;top:212px;width:'+(pw-64)+'px;height:'+(N.keys.length*40)+'px">'+keyRows(0,0,Math.min(pw-64,620),40,22)+'</div>';
+  inner+=el('btn',[pw-2*176-30,P[3]-80,160,48],'기본값')+el('btn on',[pw-176-30,P[3]-80,160,48],'적용');
+  h+=top('pnl',P,inner,'pane')}
+ else if(v==='B'){var K=O.card,inner='';inner+=txt('h1',30,20,300,'설정');
+  ['그래픽','소리','조작','게임'].forEach(function(c,i){inner+='<div class="tab'+(i===0?' on':'')+'" style="left:'+(30+i*168)+'px;top:80px;width:160px">'+c+'</div>'});
+  inner+='<div class="hr" style="left:0;top:128px;width:'+(K[2]-4)+'px;background:#36b7ff"></div>';
+  var rows=[['해상도',dd(300,0,320,S.resolution)],['전체화면',seg(300,0,['끔','켬'],S.fullscreen,120)],['VSync',seg(300,0,['끔','켬'],S.vsync,120)],['FPS 제한',seg(300,0,S.fps,S.fps_on)]];
+  rows.forEach(function(r,i){inner+='<div class="a" style="left:0;top:'+(164+i*72)+'px;width:'+(K[2]-4)+'px;height:48px">'+txt('f22',30,9,250,r[0])+r[1]+'</div>'});
+  inner+=el('btn',[K[2]-3*176-30,K[3]-80,160,48],'기본값')+el('btn',[K[2]-2*176-30,K[3]-80,160,48],'취소')+el('btn on',[K[2]-176-30,K[3]-80,160,48],'적용');
+  h+=top('pnl',K,inner,'card')}
+ else{var Sh=O.sheet,si=txt('h1',48,22,300,'설정')+el('btn',[W-48-3*152+12,20,140,48],'기본값')+el('btn on',[W-48-2*152+12,20,140,48],'적용')+el('btn',[W-48-152+12,20,140,48],'닫기');
+  var cols=O.cols,cw=cols[0][2],iw=cw-32;
+  function col(i,title,body){si+=el('pnl',rel(cols[i],Sh,true),txt('h2',14,12,iw,title)+body)}
+  function fld(y,label,ctl,val){return txt('f20',14,y,val?iw-70:iw,label)+(val?txt('f20',iw-56,y,70,val):'')+ctl}
+  col(0,'그래픽',fld(56,'해상도',dd(14,84,iw,S.resolution))+fld(146,'전체화면',seg(14,174,['끔','켬'],S.fullscreen,iw/2))+fld(236,'VSync',seg(14,264,['끔','켬'],S.vsync,iw/2))+fld(326,'FPS 제한',dd(14,354,iw,S.fps_on)));
+  col(1,'소리',S.volumes.map(function(vv,j){return fld(56+j*90,vv[0]+' 음량',slider(24,84+j*90,iw-20,vv[1]),vv[1]+'')}).join(''));
+  col(2,'조작',fld(56,'카메라 이동 속도',slider(24,84,iw-20,S.cam_speed/2),S.cam_speed+'%')+txt('h2',14,140,iw,'키 안내')+'<div class="a" style="left:14px;top:176px;width:'+iw+'px;height:'+(N.keys.length*32)+'px">'+keyRows(0,0,iw,32,18)+'</div>');
+  col(3,'게임',fld(56,'자동 저장 주기',dd(14,84,iw,S.autosave_on))+fld(146,'언어',seg(14,174,S.lang,S.lang_on,iw/2)));
+  h+=top('sheet',Sh,si,'sheet')}
+}
+// ---------------- s3 save / load ----------------
+if(sc==='3'){var SL=N.slots,SEL=N.selected,sel=SL[SEL];
+ if(v==='A'){var P=O.panel,Ls=O.list,inner='';
+  inner+=txt('h1',38,38,560,'저장 / 불러오기');
+  inner+='<div class="inp" style="left:38px;top:98px;width:440px">강변시 3<i></i></div>'+el('btn on',[494,98,144,48],'저장');
+  var rows='',rw=Ls[2]-22,step=O.row_h+O.row_gap;
+  SL.forEach(function(s,i){var y=i*step,b;
+   if(i===SEL)b=txt('h2',184,12,rw-200,'‘'+s.name+'’ 삭제?')+el('btn on',[184,54,140,44],'삭제')+el('btn',[336,54,140,44],'취소');
+   else b=txt('h2',184,10,rw-200,s.name+badge(s))+txt('f18',184,46,rw-200,'인구 '+s.pop+' · '+s.date)+txt('f18',184,74,rw-200,s.saved);
+   rows+=el('row'+(i===SEL?' sel':''),[0,y,rw,O.row_h],'<div class="ph" style="left:10px;top:9px;width:160px;height:90px"></div>'+b)});
+  inner+=el('clip',[38,Ls[1]-2,Ls[2]-20,Ls[3]],rows);
+  var tot=SL.length*step-O.row_gap,gh=Math.round(Ls[3]*Ls[3]/tot);
+  inner+=el('track',[38+Ls[2]-14,Ls[1]-2,14,Ls[3]],'<div class="grab" style="left:0;top:0;width:14px;height:'+gh+'px"></div>');
+  var fy=O.footer_y-2;inner+=el('btn',[38,fy,192,48],'불러오기')+el('btn',[242,fy,192,48],'이름 바꾸기')+el('btn',[446,fy,192,48],'삭제')+el('btn',[38,fy+56,600,48],'닫기');
+  h+=top('pnl side',P,inner,'panel')}
+ else if(v==='B'){var K=O.card,inner='',ox=K[0],oy=K[1];
+  inner+=txt('h1',22,18,600,'저장 / 불러오기')+el('btn',[K[2]-24-120,14,120,48],'닫기');
+  inner+='<div class="inp" style="left:22px;top:78px;width:400px">강변시 3<i></i></div>'+el('btn on',[434,78,146,48],'저장');
+  var Ls=O.list,rows='',step=O.row_h+O.row_gap,rw=Ls[2]-22;
+  SL.forEach(function(s,i){rows+=el('row'+(i===SEL?' sel':''),[0,i*step,rw,O.row_h],'<div class="ph" style="left:8px;top:6px;width:112px;height:63px"></div>'+txt('h2',134,6,rw-150,s.name+badge(s))+txt('f18',134,44,rw-150,s.saved))});
+  inner+=el('clip',[Ls[0]-ox-2,Ls[1]-oy-2,Ls[2]-20,Ls[3]],rows);
+  var tot=SL.length*step-O.row_gap;inner+=el('track',[Ls[0]-ox-2+Ls[2]-14,Ls[1]-oy-2,14,Ls[3]],'<div class="grab" style="left:0;top:0;width:14px;height:'+Math.round(Ls[3]*Ls[3]/tot)+'px"></div>');
+  var D=O.detail,dx=D[0]-ox-2,dy=D[1]-oy-2,di='';
+  di+='<div class="ph" style="left:18px;top:18px;width:528px;height:297px">썸네일 자리</div>';
+  di+=txt('h2',18,328,528,sel.name+badge(sel))+txt('f20',18,368,528,'인구 '+sel.pop)+txt('f20',18,398,528,'게임 날짜 '+sel.date)+txt('f20',18,428,528,'저장 시각 '+sel.saved);
+  di+=el('btn on',[18,488,258,48],'불러오기')+el('btn',[288,488,258,48],'덮어쓰기')+el('btn',[18,548,258,48],'이름 바꾸기')+el('btn',[288,548,258,48],'삭제');
+  inner+=el('pnl',[dx,dy,D[2],D[3]],di);
+  h+=top('pnl',K,inner,'card');
+  var M=O.modal;h+=el('pnl',M,txt('f22',28,40,M[2]-56,'‘'+sel.name+'’를 삭제할까요?')+el('btn on',[M[2]-2*172-28,M[3]-80,160,48],'삭제')+el('btn',[M[2]-172-28,M[3]-80,160,48],'취소'),'border:3px solid #36b7ff','data-modal="1"')}
+ else{var Sh=O.sheet,Sp=O.strip,inner='',oy=Sh[1];
+  inner+=txt('h1',48,22,240,'저장 / 불러오기')+'<div class="inp" style="left:300px;top:20px;width:360px">강변시 3<i></i></div>'+el('btn on',[672,20,120,48],'저장')+el('btn',[W-48-120,20,120,48],'닫기');
+  var cards='',step=O.card_w+O.card_g;
+  SL.forEach(function(s,i){cards+=el('row'+(i===SEL?' sel':''),[i*step,0,O.card_w,Sp[3]],'<div class="ph" style="left:6px;top:6px;width:280px;height:158px"></div>'+txt('h2',12,172,260,s.name+badge(s))+txt('f18',12,206,260,'인구 '+s.pop+' · '+s.date)+txt('f18',12,232,260,s.saved))});
+  inner+=el('clip',[Sp[0],Sp[1]-oy,Sp[2],Sp[3]],cards);
+  var tot=SL.length*step-O.card_g;inner+=el('track',[Sp[0],Sp[1]-oy+Sp[3]+8,Sp[2],14],'<div class="grab" style="left:0;top:0;height:14px;width:'+Math.round(Sp[2]*Sp[2]/tot)+'px"></div>');
+  var ay=O.act_y-oy;inner+=el('btn',[48,ay,160,48],'불러오기')+el('btn',[220,ay,160,48],'덮어쓰기')+el('btn',[392,ay,160,48],'이름 바꾸기');
+  inner+=el('pnl',[576,ay-6,500,60],txt('f22',16,13,200,'‘'+sel.name+'’ 삭제?')+el('btn on',[220,4,124,46],'삭제')+el('btn',[356,4,124,46],'취소'),'border:3px solid #36b7ff');
+  h+=top('sheet',Sh,inner,'sheet')}
+}
+h+='<div class="tag" id="vtag" data-top="vtag" style="right:16px;top:8px"><b>'+VN[v]+'</b>'+SCN[sc]+' · HTML 시안 · 점선 칸 = 자리표시</div>';
+ui.innerHTML=h;
+// ---------------- self-check ----------------
+function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
+var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff'].map(hex);
+function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
+function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
+function check(){
+ var issues=[];
+ document.querySelectorAll('#ui *').forEach(function(e){
+  var cs=getComputedStyle(e),cl=(e.getAttribute('class')||e.tagName),hasT=false;
+  e.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())hasT=true});
+  var tx=e.textContent.trim().slice(0,14);
+  if(hasT&&parseFloat(cs.fontSize)<18)issues.push('font '+cs.fontSize+' '+tx);
+  if(hasT&&!okc(cs.color))issues.push('color '+cs.color+' '+cl);
+  if(!okc(cs.backgroundColor))issues.push('bg '+cs.backgroundColor+' '+cl);
+  ['Top','Right','Bottom','Left'].forEach(function(s){if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!okc(cs['border'+s+'Color']))issues.push('border '+cs['border'+s+'Color']+' '+cl)});
+  if(e instanceof SVGElement&&e.tagName!=='svg'&&(!okc(cs.fill)||!okc(cs.stroke)))issues.push('svg '+cs.fill+'/'+cs.stroke);
+  if(parseFloat(cs.opacity)<1)issues.push('opacity '+cl);
+  if(cs.boxShadow!=='none')issues.push('shadow '+cl);
+  if(/rgba\(/.test(cs.color)||(/rgba\(/.test(cs.backgroundColor)&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'))issues.push('alpha '+cl);
+  if(!(e instanceof SVGElement)&&e.clientWidth>0&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)&&!e.matches('.clip'))issues.push('overflow '+cl+' '+e.scrollWidth+'x'+e.scrollHeight+'>'+e.clientWidth+'x'+e.clientHeight+' '+tx);
+  if(e.matches('.btn,.seg div,.dd,.inp,.tab')&&e.getBoundingClientRect().height<40)issues.push('button<40 '+tx);
+  // inside parent (clip children are allowed to be scrolled out of view)
+  var p=e.parentElement;if(p&&p.id!=='ui'&&!p.matches('.clip')&&!(e instanceof SVGElement)&&e.tagName!=='I'&&!p.matches('.krow,.seg,.t,.h2,.dd,.inp')){var a=rr(e),b=rr(p);if(a[0]<b[0]-1||a[1]<b[1]-1||a[2]>b[2]+1||a[3]>b[3]+1)issues.push('outside parent '+cl+' '+tx)}
+  var a2=rr(e);if(e.getBoundingClientRect().width>0&&!e.closest('.clip')&&(a2[0]<0||a2[1]<0||a2[2]>W||a2[3]>H))issues.push('outside window '+cl+' '+tx);
+ });
+ // siblings must not overlap (except inside .clip lists, the modal and slider parts)
+ document.querySelectorAll('#ui *').forEach(function(p){
+  if(p.matches('.clip,.sl,.seg,.krow,.btn,.t,.dd,.inp,.track')||p instanceof SVGElement)return;
+  var ks=[].filter.call(p.children,function(c){return !(c instanceof SVGElement)&&c.tagName!=='I'&&!c.matches('.badge,[data-modal]')});
+  for(var i=0;i<ks.length;i++)for(var j=i+1;j<ks.length;j++){var a=rr(ks[i]),b=rr(ks[j]);
+   if(a[0]<b[0]&&false)continue;
+   if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]){var ia=ks[i].contains(ks[j])||ks[j].contains(ks[i]);if(!ia)issues.push('overlap '+(ks[i].className||ks[i].tagName)+' / '+(ks[j].className||ks[j].tagName)+' '+ks[i].textContent.trim().slice(0,8)+'|'+ks[j].textContent.trim().slice(0,8))}}});
+ var info={rows_visible:O.rows_visible,cards_full:O.cards_full};
+ document.getElementById('selfcheck').textContent='SELFCHECK '+JSON.stringify({v:v,s:sc,size:key,issues:issues,info:info})+' ENDCHECK';
+}
+document.fonts.ready.then(function(){setTimeout(check,150)});
+})();
+</script>
+</body>
+</html>

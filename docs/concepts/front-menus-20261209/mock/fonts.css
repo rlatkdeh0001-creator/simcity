@@ -1,0 +1,4 @@
+/* The game has no bundled UI font file (cities_do/ has no .ttf/.otf); Godot falls back to the system font.
+   On Windows Korean that is Malgun Gothic, so the mock uses the same local font. */
+@font-face{font-family:"GameKR";src:local("Malgun Gothic"),local("MalgunGothic");font-weight:400}
+@font-face{font-family:"GameKR";src:local("Malgun Gothic Bold"),local("MalgunGothicBold");font-weight:700}
