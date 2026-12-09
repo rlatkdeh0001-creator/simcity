@@ -6,6 +6,8 @@
 <link rel="stylesheet" href="mock/fonts.css">
 <script src="mock/numbers.js"></script>
 <script src="mock/layout.js"></script>
+<script src="mock/numbers-b2.js"></script>
+<script src="mock/layout-b2.js"></script>
 <style>
 :root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -41,12 +43,13 @@ body{font-family:"GameKR","Malgun Gothic",sans-serif;color:var(--ink);font-size:
 <script>
 (function(){
 var q=new URLSearchParams(location.search);
-var v=(q.get('v')||'A').toUpperCase();if('ABC'.indexOf(v)<0)v='A';
+var v=(q.get('v')||'A').toUpperCase();if(['A','B','C','B2'].indexOf(v)<0)v='A';
 var sc=q.get('s');if(['1','2','3'].indexOf(sc)<0)sc='1';
 var W=window.innerWidth,H=window.innerHeight,key=W+'x'+H;
 if(!LAYOUT.sizes[key]){key='1920x1080';W=1920;H=1080}
-var L=LAYOUT.sizes[key],O=L[v],N=window.NUM,TOP=L.dock_top;
-var VN={A:'A 하단 메뉴 + 서랍',B:'B 오른쪽 세로 막대',C:'C 상단 띠'};
+var isB2=(v==='B2');
+var L=isB2?LAYOUT_B2.sizes[key]:LAYOUT.sizes[key],O=L[v],N=isB2?window.NUM_B2:window.NUM,TOP=L.dock_top;
+var VN={A:'A 하단 메뉴 + 서랍',B:'B 오른쪽 세로 막대',C:'C 상단 띠',B2:'B2 오른쪽 세로 막대(수정안)'};
 var SCN={'1':'보기 버튼 모음','2':'교통 혼잡 보기 켬 (줌 0.4 미만 표현, 배경은 줌 0.9 캡처)','3':'문제 알림 · ‘화재 발생’ 누름'};
 var st0=document.getElementById('stage');st0.style.width=W+'px';st0.style.height=H+'px';st0.style.backgroundImage='url(mock/'+L.bg+')';
 var ui=document.getElementById('ui');ui.style.width=W+'px';ui.style.height=H+'px';
@@ -94,7 +97,7 @@ if(v==='A'){
   h+=top('pnl',Dr,ci,'drawer','border-color:#38515e');
   if(on2)h+=legendRow(O.legend)}
  if(sc==='3')h+=alerts(O.alerts)}
-if(v==='B'){var B=O.bar,bi='';
+if(v==='B'||v==='B2'){var B=O.bar,bi='';
  N.views.forEach(function(w,i){var on=on2&&w.key===SEL;bi+=el('btn row'+(on?' on':''),O.btns[i],icon(w.icon,28,on)+'<span class="lab">'+w.label+'</span>')});
  h+=top('pnl',B,bi,'bar');
  if(on2)h+=legendCol(O.legend);
@@ -121,7 +124,11 @@ map.innerHTML=m;
 // ---------------- self-check ----------------
 function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
 var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff'].map(hex);
+// Traffic-light congestion colours are an explicit exception (user 2026-12-09), allowed only
+// for the map paint and the matching legend swatch in the B2 mockup, nowhere else.
+var CONG=['#2e9e4f','#f2c230','#f08a24','#d63a2f'].map(hex);
 function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
+function okcCong(c,e){return okc(c)||(isB2&&CONG.indexOf(c)>=0&&(e.closest('#map')||e.closest('[data-top="legend"]')))}
 function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
 function hit(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
 function check(){
@@ -132,9 +139,9 @@ function check(){
   var tx=(e.textContent||'').trim().slice(0,14);
   if(hasT&&parseFloat(cs.fontSize)<18)issues.push('font '+cs.fontSize+' '+tx);
   if(hasT&&!okc(cs.color))issues.push('color '+cs.color+' '+cl);
-  if(!okc(cs.backgroundColor))issues.push('bg '+cs.backgroundColor+' '+cl);
+  if(!okcCong(cs.backgroundColor,e))issues.push('bg '+cs.backgroundColor+' '+cl);
   ['Top','Right','Bottom','Left'].forEach(function(s){if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!okc(cs['border'+s+'Color']))issues.push('border '+cs['border'+s+'Color']+' '+cl)});
-  if(e instanceof SVGElement&&e.tagName!=='svg'&&(!okc(cs.fill)||!okc(cs.stroke)))issues.push('svg '+cs.fill+'/'+cs.stroke);
+  if(e instanceof SVGElement&&e.tagName!=='svg'&&(!okcCong(cs.fill,e)||!okcCong(cs.stroke,e)))issues.push('svg '+cs.fill+'/'+cs.stroke);
   if(parseFloat(cs.opacity)<1||(e instanceof SVGElement&&(parseFloat(cs.fillOpacity)<1||parseFloat(cs.strokeOpacity)<1)))issues.push('opacity '+cl);
   if(cs.boxShadow!=='none')issues.push('shadow '+cl);
   if(/rgba\(/.test(cs.color)||(/rgba\(/.test(cs.backgroundColor)&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'))issues.push('alpha '+cl);
