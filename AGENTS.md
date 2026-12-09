@@ -189,3 +189,8 @@ asset registration/inspection from city placement and operational simulation.
 - 흐름: 사용자 요청 → cities-claude가 `docs/design/ASSET_REQUEST_*_KO.md` 제작 요청서 작성 → 사용자가 제작을 요청하면 cities-claude가 cities-asset에 전달 → cities-asset이 `assets/<이름>-<날짜>` 브랜치에서 작업, 메시지 끝 `(by cities-asset)`.
 - cities-gpt는 애셋을 만들지 않는다(게임 코드 전담). cities-asset은 게임 코드를 고치지 않고 등록용 카탈로그·메타데이터만 바꾼다.
 - 기존 애셋 원본(.blend, metadata, GLB, spec.json, sprites, npz)은 수정하지 않고 새 버전 파일로 만든다. push·main 반영은 사용자 승인 후. 설치는 D: 드라이브.
+
+## 프로세스 종료 (사용자 승인 2026-12-10)
+
+- 자기가 띄우지 않은 프로세스는 끄지 않는다. python.exe(Hermes 게이트웨이가 이 이름으로 돈다), Hermes.exe, node.exe를 이름이나 메모리 크기만 보고 끄면 안 된다. 게이트웨이를 끄면 모든 봇의 작업이 함께 끊긴다(mistake.md M-033).
+- 자기가 띄운 프로세스(Godot, 측정 스크립트 등)를 꺼야 하면, 띄울 때 기록해 둔 PID만 끈다. 멈춘 것 같아도 PID를 모르면 끄지 말고 보고한다.
