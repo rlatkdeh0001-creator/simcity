@@ -1,0 +1,152 @@
+{
+ "colours": {
+  "초록": {
+   "hex": "#2e9e4f",
+   "L*": 57.7,
+   "protan": "#9f9048",
+   "deutan": "#928755",
+   "L*_protan": 59.7,
+   "L*_deutan": 56.2
+  },
+  "노랑": {
+   "hex": "#f2c230",
+   "L*": 80.6,
+   "protan": "#d9c006",
+   "deutan": "#e5cd39",
+   "L*_protan": 77.6,
+   "L*_deutan": 82.2
+  },
+  "주황": {
+   "hex": "#f08a24",
+   "L*": 67.1,
+   "protan": "#a9950a",
+   "deutan": "#c1ad24",
+   "L*_protan": 61.6,
+   "L*_deutan": 70.4
+  },
+  "빨강": {
+   "hex": "#d63a2f",
+   "L*": 48.9,
+   "protan": "#695e2c",
+   "deutan": "#908128",
+   "L*_protan": 39.9,
+   "L*_deutan": 53.8
+  },
+  "땅(캡처)": {
+   "hex": "#7e9275",
+   "L*": 58.3,
+   "protan": "#948d73",
+   "deutan": "#918b76",
+   "L*_protan": 58.6,
+   "L*_deutan": 57.8
+  },
+  "아스팔트(캡처)": {
+   "hex": "#4c5659",
+   "L*": 35.8,
+   "protan": "#545559",
+   "deutan": "#525359",
+   "L*_protan": 36.2,
+   "L*_deutan": 35.4
+  }
+ },
+ "pairs": {
+  "초록-노랑": {
+   "dL*": 22.9,
+   "contrast": 2.05,
+   "dE_normal": 70.7,
+   "dE_protan": 42.5,
+   "dE_deutan": 50.6
+  },
+  "초록-주황": {
+   "dL*": 9.5,
+   "contrast": 1.37,
+   "dE_normal": 88.1,
+   "dE_protan": 24.3,
+   "dE_deutan": 40.7
+  },
+  "초록-빨강": {
+   "dL*": 8.7,
+   "contrast": 1.36,
+   "dE_normal": 109.2,
+   "dE_protan": 22.2,
+   "dE_deutan": 19.7
+  },
+  "노랑-주황": {
+   "dL*": 13.4,
+   "contrast": 1.5,
+   "dE_normal": 32.2,
+   "dE_protan": 21.4,
+   "dE_deutan": 12.9
+  },
+  "노랑-빨강": {
+   "dL*": 31.6,
+   "contrast": 2.78,
+   "dE_normal": 71.0,
+   "dE_protan": 61.4,
+   "dE_deutan": 37.0
+  },
+  "주황-빨강": {
+   "dL*": 18.2,
+   "contrast": 1.86,
+   "dE_normal": 40.1,
+   "dE_protan": 40.5,
+   "dE_deutan": 24.9
+  },
+  "초록-땅(캡처)": {
+   "dL*": 0.6,
+   "contrast": 1.02,
+   "dE_normal": 40.7,
+   "dE_protan": 25.1,
+   "dE_deutan": 16.5
+  },
+  "초록-아스팔트(캡처)": {
+   "dL*": 21.8,
+   "contrast": 2.2,
+   "dE_normal": 61.6,
+   "dE_protan": 48.6,
+   "dE_deutan": 38.4
+  },
+  "노랑-땅(캡처)": {
+   "dL*": 22.3,
+   "contrast": 2.0,
+   "dE_normal": 66.6,
+   "dE_protan": 66.4,
+   "dE_deutan": 64.6
+  },
+  "노랑-아스팔트(캡처)": {
+   "dL*": 44.7,
+   "contrast": 4.5,
+   "dE_normal": 89.0,
+   "dE_protan": 91.0,
+   "dE_deutan": 88.9
+  },
+  "주황-땅(캡처)": {
+   "dL*": 8.8,
+   "contrast": 1.34,
+   "dE_normal": 69.9,
+   "dE_protan": 49.4,
+   "dE_deutan": 56.0
+  },
+  "주황-아스팔트(캡처)": {
+   "dL*": 31.3,
+   "contrast": 3.01,
+   "dE_normal": 83.5,
+   "dE_protan": 71.4,
+   "dE_deutan": 78.6
+  },
+  "빨강-땅(캡처)": {
+   "dL*": 9.4,
+   "contrast": 1.39,
+   "dE_normal": 78.9,
+   "dE_protan": 24.0,
+   "dE_deutan": 36.2
+  },
+  "빨강-아스팔트(캡처)": {
+   "dL*": 13.1,
+   "contrast": 1.62,
+   "dE_normal": 78.9,
+   "dE_protan": 32.7,
+   "dE_deutan": 55.0
+  }
+ }
+}

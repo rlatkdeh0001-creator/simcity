@@ -8,6 +8,8 @@
 <script src="mock/layout.js"></script>
 <script src="mock/numbers-b2.js"></script>
 <script src="mock/layout-b2.js"></script>
+<script src="mock/numbers-b3.js"></script>
+<script src="mock/layout-b3.js"></script>
 <style>
 :root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,19 +40,22 @@ body{font-family:"GameKR","Malgun Gothic",sans-serif;color:var(--ink);font-size:
 <body>
 <div id="stage"></div>
 <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+<img id="obj" alt="" style="display:none;position:absolute;left:0;top:0">
+<svg id="mapTop" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0"></svg>
 <div id="ui"></div>
 <pre id="selfcheck"></pre>
 <script>
 (function(){
 var q=new URLSearchParams(location.search);
-var v=(q.get('v')||'A').toUpperCase();if(['A','B','C','B2'].indexOf(v)<0)v='A';
-var sc=q.get('s');if(['1','2','3'].indexOf(sc)<0)sc='1';
+var v=(q.get('v')||'A').toUpperCase();if(['A','B','C','B2','B3'].indexOf(v)<0)v='A';
+var isB3=(v==='B3');
+var sc=q.get('s');if((isB3?['4','5','5b','6']:['1','2','3']).indexOf(sc)<0)sc=isB3?'4':'1';
 var W=window.innerWidth,H=window.innerHeight,key=W+'x'+H;
 if(!LAYOUT.sizes[key]){key='1920x1080';W=1920;H=1080}
 var isB2=(v==='B2');
-var L=isB2?LAYOUT_B2.sizes[key]:LAYOUT.sizes[key],O=L[v],N=isB2?window.NUM_B2:window.NUM,TOP=L.dock_top;
-var VN={A:'A 하단 메뉴 + 서랍',B:'B 오른쪽 세로 막대',C:'C 상단 띠',B2:'B2 오른쪽 세로 막대(수정안)'};
-var SCN={'1':'보기 버튼 모음','2':'교통 혼잡 보기 켬 (줌 0.4 미만 표현, 배경은 줌 0.9 캡처)','3':'문제 알림 · ‘화재 발생’ 누름'};
+var L=isB3?LAYOUT_B3.sizes[key]:isB2?LAYOUT_B2.sizes[key]:LAYOUT.sizes[key],O=L[v],N=isB3?window.NUM_B3:isB2?window.NUM_B2:window.NUM,TOP=L.dock_top;
+var VN={A:'A 하단 메뉴 + 서랍',B:'B 오른쪽 세로 막대',C:'C 상단 띠',B2:'B2 오른쪽 세로 막대(수정안)',B3:'B3 신호등 색 시험'};
+var SCN={'1':'보기 버튼 모음','2':'교통 혼잡 보기 켬 (줌 0.4 미만 표현, 배경은 줌 0.9 캡처)','3':'문제 알림 · ‘화재 발생’ 누름','4':'행복도 보기 켬','5':'오염 보기 켬','5b':'오염 보기 켬 · 도로 둘레만 칠','6':'소방 범위 보기 켬'};
 var st0=document.getElementById('stage');st0.style.width=W+'px';st0.style.height=H+'px';st0.style.backgroundImage='url(mock/'+L.bg+')';
 var ui=document.getElementById('ui');ui.style.width=W+'px';ui.style.height=H+'px';
 var map=document.getElementById('map');map.setAttribute('width',W);map.setAttribute('height',H);map.setAttribute('viewBox','0 0 '+W+' '+H);
@@ -71,7 +76,7 @@ var XI='<svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 3
 function st(r){return 'left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px;height:'+r[3]+'px'}
 function el(cls,r,inner,extra,attrs){return '<div class="'+cls+'" style="'+st(r)+(extra?';'+extra:'')+'"'+(attrs||'')+'>'+(inner||'')+'</div>'}
 function top(cls,r,inner,id,extra){return el(cls,r,inner,extra,' data-top="'+id+'"')}
-var SEL=N.selected_view,on2=(sc==='2'),h='';
+var SEL=isB3?N.scenes[sc].view:N.selected_view,on2=(sc==='2'||isB3),h='';
 // ---- legend: same strip drawing as the map (opaque, 4 palette colours + dashes) ----
 function swatch(i){var l=N.levels[i],s='<svg class="ic" width="56" height="20" viewBox="0 0 56 20"><rect x="0" y="0" width="56" height="20" fill="'+l.fill+'" stroke="#edf4f5" stroke-width="2"/>';
  if(l.mark)s+='<path d="M2 10H54" stroke="'+l.mark.stroke+'" stroke-width="'+Math.min(l.mark.w,6)+'" stroke-dasharray="'+l.mark.dash+'" fill="none"/>';return s+'</svg>'}
@@ -80,6 +85,10 @@ function legendRow(R){var s='<div class="t h2" style="left:14px;top:9px">교통 
  return top('pnl',R,s,'legend')}
 function legendCol(R){var s='<div class="t h2" style="left:14px;top:10px">교통 혼잡</div>';
  N.levels.forEach(function(l,i){var y=48+i*48;s+='<div class="t" style="left:14px;top:'+(y+14)+'px;height:20px;width:56px">'+swatch(i)+'</div><div class="t lab" style="left:84px;top:'+(y+11)+'px;width:80px">'+l.name+'</div>'});
+ return top('pnl',R,s,'legend')}
+// B3 legend: traffic-light swatches (same colours as the map paint; S.lv = level per row), short labels only
+function legendB3(R){var S=N.scenes[sc],s='<div class="t h2" style="left:14px;top:10px">'+S.title+'</div>';
+ S.labels.forEach(function(lb,i){var y=48+i*48;s+='<div class="t" style="left:14px;top:'+(y+14)+'px;height:20px;width:56px"><svg class="ic" width="56" height="20" viewBox="0 0 56 20"><rect x="0" y="0" width="56" height="20" fill="'+N.colors[S.lv?S.lv[i]:i]+'" stroke="#edf4f5" stroke-width="2"/></svg></div><div class="t lab" style="left:84px;top:'+(y+11)+'px;width:132px">'+lb+'</div>'});
  return top('pnl',R,s,'legend')}
 // ---- alerts: problem notices only (no success / explanation) ----
 function alerts(R){var s='',y=0;N.alerts.forEach(function(a,i){
@@ -97,10 +106,10 @@ if(v==='A'){
   h+=top('pnl',Dr,ci,'drawer','border-color:#38515e');
   if(on2)h+=legendRow(O.legend)}
  if(sc==='3')h+=alerts(O.alerts)}
-if(v==='B'||v==='B2'){var B=O.bar,bi='';
+if(v==='B'||v==='B2'||v==='B3'){var B=O.bar,bi='';
  N.views.forEach(function(w,i){var on=on2&&w.key===SEL;bi+=el('btn row'+(on?' on':''),O.btns[i],icon(w.icon,28,on)+'<span class="lab">'+w.label+'</span>')});
  h+=top('pnl',B,bi,'bar');
- if(on2)h+=legendCol(O.legend);
+ if(isB3)h+=legendB3(O.legends[sc]);else if(on2)h+=legendCol(O.legend);
  if(sc==='3')h+=alerts(O.alerts)}
 if(v==='C'){var S=O.strip,si='';
  N.views.forEach(function(w,i){var on=on2&&w.key===SEL;si+=el('btn row'+(on?' on':''),O.btns[i],icon(w.icon,24,on)+'<span class="lab">'+w.label+'</span>')});
@@ -108,7 +117,7 @@ if(v==='C'){var S=O.strip,si='';
  if(on2)h+=legendRow(O.legend);
  if(sc==='3')h+=alerts(O.alerts)}
 // mock annotation (not part of the game)
-var tg='<b>'+VN[v]+'</b>'+SCN[sc]+' · HTML 시안 · 점선 칸 = 자리표시';
+var tg='<b>'+VN[v]+'</b>'+SCN[sc]+' · HTML 시안 · '+(isB3?'칠 값은 시안용 가정값 · ':'')+'점선 칸 = 자리표시';
 if(O.tag==='tr')h+='<div class="tag" data-top="vtag" style="right:16px;top:8px">'+tg+'</div>';
 else h+='<div class="tag" data-top="vtag" style="left:16px;top:'+(TOP-12-34)+'px">'+tg+'</div>';
 ui.innerHTML=h;
@@ -120,6 +129,12 @@ if(sc==='2'){var lv={};N.pieces.forEach(function(p){lv[p.fam+p.line+'_'+p.piece]
   if(l.mark)m+='<line x1="'+r.mid[0][0]+'" y1="'+r.mid[0][1]+'" x2="'+r.mid[1][0]+'" y2="'+r.mid[1][1]+'" fill="none" stroke="'+l.mark.stroke+'" stroke-width="'+l.mark.w+'" stroke-dasharray="'+l.mark.dash+'"/>'});}
 if(sc==='3'){var x=L.marker[0],y=L.marker[1],d=function(k){return [x,y-34*k,x+68*k,y,x,y+34*k,x-68*k,y].join(',')};
  m+='<polygon points="'+d(1.0)+'" fill="none" stroke="#142b37" stroke-width="10"/><polygon points="'+d(1.0)+'" fill="none" stroke="#36b7ff" stroke-width="5"/>';}
+// B3: opaque paint on lots / ground (s6: also the road bands), then the capture's cut-out (binary alpha) above it;
+// s6 uses a houses-only cut-out so the road bands stay visible and the houses stay on top
+if(isB3){m='<g shape-rendering="'+(sc==='4'?'crispEdges':'geometricPrecision')+'" fill="'+N.colors[0]+'">';L.paint[sc].forEach(function(p){m+='<polygon points="'+p.pts.map(function(q){return q.join(',')}).join(' ')+'" fill="'+N.colors[p.lv]+'"/>'});m+='</g>';
+ var ob=document.getElementById('obj');ob.src='mock/'+((L.objs&&L.objs[sc])||L.obj);ob.style.display='block';
+ var mt=document.getElementById('mapTop');mt.setAttribute('width',W);mt.setAttribute('height',H);mt.setAttribute('viewBox','0 0 '+W+' '+H);
+ if(sc==='6'){var stn=L.station,c=stn.c;mt.innerHTML='<polygon points="'+stn.pts.map(function(q){return q.join(',')}).join(' ')+'" fill="#142b37" stroke="#edf4f5" stroke-width="2"/><g transform="translate('+(c[0]-11)+','+(c[1]-11)+') scale(0.92)" fill="#edf4f5">'+IC.fire+'</g>'}}
 map.innerHTML=m;
 // ---------------- self-check ----------------
 function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
@@ -128,12 +143,12 @@ var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff'].map(hex);
 // for the map paint and the matching legend swatch in the B2 mockup, nowhere else.
 var CONG=['#2e9e4f','#f2c230','#f08a24','#d63a2f'].map(hex);
 function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
-function okcCong(c,e){return okc(c)||(isB2&&CONG.indexOf(c)>=0&&(e.closest('#map')||e.closest('[data-top="legend"]')))}
+function okcCong(c,e){return okc(c)||((isB2||isB3)&&CONG.indexOf(c)>=0&&(e.closest('#map')||e.closest('[data-top="legend"]')))}
 function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
 function hit(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
 function check(){
  var issues=[];
- document.querySelectorAll('#ui *, #map *').forEach(function(e){
+ document.querySelectorAll('#ui *, #map *, #mapTop *').forEach(function(e){
   var cs=getComputedStyle(e),cl=(e.getAttribute('class')||e.tagName),hasT=false;
   e.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())hasT=true});
   var tx=(e.textContent||'').trim().slice(0,14);
@@ -161,10 +176,11 @@ function check(){
   if(id==='vbtn'){if(hit(a,row)||hit(a,doz)||a[1]<TOP)issues.push('vbtn hits captured HUD')}
   else if(hit(a,dock))issues.push('covers BottomDock '+id)});
  // map shapes must stay on the map (above the dock)
- document.querySelectorAll('#map polygon, #map line').forEach(function(e){var b=e.getBBox();if(b.y+b.height>TOP)issues.push('map shape under dock')});
+ document.querySelectorAll('#map polygon, #map line, #mapTop polygon').forEach(function(e){var b=e.getBBox();if(b.y+b.height>TOP)issues.push('map shape under dock')});
+ if(isB3){var ob=document.getElementById('obj');if(parseFloat(getComputedStyle(ob).opacity)<1||ob.naturalWidth!==W||ob.naturalHeight!==H)issues.push('obj layer '+ob.naturalWidth+'x'+ob.naturalHeight)}
  document.getElementById('selfcheck').textContent='SELFCHECK '+JSON.stringify({v:v,s:sc,size:key,issues:issues,info:{cover:L.cover[sc+v]}})+' ENDCHECK';
 }
-document.fonts.ready.then(function(){setTimeout(check,150)});
+(isB3?Promise.all([document.fonts.ready,new Promise(function(r){var o=document.getElementById('obj');if(o.complete&&o.naturalWidth)r();else{o.addEventListener('load',r);o.addEventListener('error',r)}})]):document.fonts.ready).then(function(){setTimeout(function(){try{check()}catch(err){document.getElementById('selfcheck').textContent='SELFCHECK_ERROR '+err+' '+err.stack}},150)},function(err){document.getElementById('selfcheck').textContent='SELFCHECK_ERROR ready '+err});
 })();
 </script>
 </body>

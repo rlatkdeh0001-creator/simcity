@@ -1,0 +1,116 @@
+{
+ "1920-s4-B3": {
+  "v": "B3",
+  "s": "4",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "cover": 7.4
+  }
+ },
+ "1920-s5-B3": {
+  "v": "B3",
+  "s": "5",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "cover": 6.6
+  }
+ },
+ "1920-s6-B3": {
+  "v": "B3",
+  "s": "6",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "cover": 7.3
+  }
+ },
+ "1280-s4-B3": {
+  "v": "B3",
+  "s": "4",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "cover": 15.4
+  }
+ },
+ "1280-s5-B3": {
+  "v": "B3",
+  "s": "5",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "cover": 14
+  }
+ },
+ "1280-s6-B3": {
+  "v": "B3",
+  "s": "6",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "cover": 15.7
+  }
+ },
+ "_png": {
+  "1920-s4-B3": {
+   "file": "s4-B3.png",
+   "size": "1920x1080",
+   "md5": "53bde613e086d21372408db62436ac06"
+  },
+  "1920-s5-B3": {
+   "file": "s5-B3.png",
+   "size": "1920x1080",
+   "md5": "5782074d62d54296f459f77533b4fe16"
+  },
+  "1920-s6-B3": {
+   "file": "s6-B3.png",
+   "size": "1920x1080",
+   "md5": "9899b9be04811f6cc066cb33509011f2"
+  },
+  "1280-s4-B3": {
+   "file": "mock/w1280/s4-B3.png",
+   "size": "1280x820",
+   "md5": "64676b1d2b1ace486e4f36c01414777c"
+  },
+  "1280-s5-B3": {
+   "file": "mock/w1280/s5-B3.png",
+   "size": "1280x820",
+   "md5": "104695b4a6127d7b985f2e0805334b69"
+  },
+  "1280-s6-B3": {
+   "file": "mock/w1280/s6-B3.png",
+   "size": "1280x820",
+   "md5": "044ab3973b67f3ebd10e06fdc48b96a9"
+  }
+ },
+ "_object_layer_alpha": {
+  "obj-b3-1920.png": [
+   0,
+   255
+  ],
+  "obj-b3-1280.png": [
+   0,
+   255
+  ],
+  "obj-b3v2-1920.png": [
+   0,
+   255
+  ],
+  "obj-b3v2-1280.png": [
+   0,
+   255
+  ],
+  "obj-b3f-1920.png": [
+   0,
+   255
+  ],
+  "obj-b3f-1280.png": [
+   0,
+   255
+  ]
+ },
+ "_note": "B3-2: s5 (polluted ground only, obj-b3v2) and s6 (road bands, houses-only obj-b3f) recaptured; s4 PNGs kept (user: unchanged), s4 pages re-checked with the current html; s5b kept on disk, out of the decision",
+ "_total_issues": 0
+}
