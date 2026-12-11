@@ -53,6 +53,8 @@ var demolition_press_screen := Vector2.ZERO
 var demolition_dragged := false
 var zone := "residential"
 var selected := -1
+var has_selected_building := false
+var _building_slots := {} # Private building ID -> first authoritative array slot, not a retained sprite.
 var stroke := PackedVector2Array()
 var drawing := false
 var zoning_drag := false
@@ -403,14 +405,20 @@ func refresh():
 		labor_rings.queue_redraw()
 	if treasury_label != null:
 		treasury_label.text = "자금: %s" % city.Economy.format_amount(city.funds)
-	var b: Dictionary = city.find_building(selected)
+	# Synchronize before reading the slot: an edit can shift rows without changing selection.
+	if world_renderer!=null:world_renderer.synchronize()
+	elif selected>=0:building_draw_order() # Preselected during _ready, before renderer setup.
+	var slot: int = _building_slots.get(selected, -1) if selected >= 0 else -1
+	var b: Dictionary = {}
+	if slot >= 0 and slot < city.buildings.size() and city.buildings[slot].id == selected:
+		b = city.buildings[slot]
+	has_selected_building = not b.is_empty()
 	info.text = "선택 없음" if b.is_empty() else "#%d · %d×%d · 레벨 %d\n성장 수치 %.0f / %.0f" % [b.id, b.size, b.size, b.level, b.score, city.config.score_threshold]
 	if not b.is_empty():
 		var asset: Dictionary = city.catalog.get_asset(b.get("asset_id", ""))
 		if not asset.is_empty():
 			info.text += "\n%s · %s · 지상 %d층" % [asset.category_name, asset.name, asset.storeys]
 	hud.text = message
-	if world_renderer!=null:world_renderer.synchronize()
 	queue_redraw()
 
 func cancel_zoning_drag() -> void:
@@ -688,7 +696,14 @@ func building_draw_order() -> Array:
 	var records: Array=city.buildings.duplicate()
 	records.append_array(city.public_facilities.lots)
 	var polygons: Array=[]
-	for record: Dictionary in records:polygons.append(city.footprint(record))
+	# Fold the index into the existing geometry pass, before painter order mixes in public lots.
+	_building_slots.clear()
+	var private_count: int = city.buildings.size()
+	for record: Dictionary in records:
+		var slot := polygons.size()
+		if slot < private_count and record.has("id") and not _building_slots.has(record.id):
+			_building_slots[record.id] = slot
+		polygons.append(city.footprint(record))
 	return painter_order.sorted(records,polygons)
 
 func building_depth(building: Dictionary) -> float:
@@ -840,9 +855,11 @@ func draw_metro_station_hover() -> void:
 
 func _draw():
 	# Only active interaction feedback is screen-space; static layers and actors are retained.
-	if transit_view==null or not transit_view.underground:
-		var b:Dictionary=city.find_building(selected)
-		if not b.is_empty():
+	if selected >= 0 and (transit_view==null or not transit_view.underground):
+		var slot: int = _building_slots.get(selected, -1)
+		# Same-signature replacements need no renderer rebind; read the live row each draw.
+		var b: Dictionary = city.buildings[slot] if slot >= 0 and slot < city.buildings.size() else {}
+		if not b.is_empty() and b.id == selected:
 			var outline:=projected_footprint(b) if not building_visual(b).is_empty() else lifted_footprint(b,visual_lift(b))
 			outline.append(outline[0]);draw_polyline(outline,Color.WHITE,2)
 	if zoning_drag:
