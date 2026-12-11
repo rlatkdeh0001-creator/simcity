@@ -1159,7 +1159,9 @@ func _apply_power_state(state: Dictionary):
 		var supply: Dictionary = state.consumers[building.id]
 		var changed:bool=bool(building.get("has_power",false))!=bool(supply.powered)
 		building.has_power = supply.powered
-		if changed and happiness!=null:happiness.note_supply(building)
+		if changed:
+			if simulation!=null:simulation.note_supply(building)
+			elif happiness!=null:happiness.note_supply(building)
 		building.power_ratio = supply.ratio
 
 func advance_power(hours: float) -> Dictionary:
@@ -1206,7 +1208,9 @@ func _apply_water_state(state: Dictionary):
 		var service: Dictionary=state.consumers[building.id]
 		var changed:bool=bool(building.get("has_water",false))!=bool(service.has_water)
 		building.has_water=service.has_water
-		if changed and happiness!=null:happiness.note_supply(building)
+		if changed:
+			if simulation!=null:simulation.note_supply(building)
+			elif happiness!=null:happiness.note_supply(building)
 		building.has_sewage=service.has_sewage
 		building.water_ratio=service.water_ratio
 		building.sewage_ratio=service.sewage_ratio

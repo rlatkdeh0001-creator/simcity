@@ -2,11 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using D=Godot.Collections.Dictionary;
 
 public partial class HappinessCore
 {
-    private readonly record struct PreparedTarget(ScoreInputs Inputs,double Pollution,bool Park,D Result,bool Evaluated,bool PollutionEvaluated);
+    private readonly record struct PreparedTarget(ScoreInputs Inputs,double Pollution,bool Park,ScoredFactors Scoring,bool Evaluated,bool PollutionEvaluated);
     private int _parallelWorkers=Math.Max(1,Math.Min(8,Environment.ProcessorCount-1));
     private int _parallelMinimum=128;
     // Zero is the serial oracle. Positive values force the parallel path for regression tests.
@@ -24,17 +23,17 @@ public partial class HappinessCore
             var b=batch[i];_targetCache.TryGetValue(b.Id,out var cache);
             double pollution=cache?.Pollution??Pollution(b);bool park=cache?.Park??HasNearbyPark(b);
             var inputs=InputsFor(b,pollution,park);bool evaluate=cache?.Inputs!=inputs;
-            // All world/state/cache dictionaries are read-only here. Each new result dictionary
-            // belongs to one worker; it is transferred only after Parallel.For has joined.
-            var result=evaluate?EvaluateScore(inputs):cache!.Result;
-            prepared[i]=new(inputs,pollution,park,result,evaluate,cache==null||!cache.Pollution.HasValue);
+            // World, state and existing score snapshots are read-only in the worker loop.
+            // Publish newly scored snapshots in bucket order after Parallel.For joins.
+            var scoring=evaluate?EvaluateScore(inputs):cache!.Scoring!;
+            prepared[i]=new(inputs,pollution,park,scoring,evaluate,cache==null||!cache.Pollution.HasValue);
         });
         return prepared;
     }
     private void PublishTarget(Building b,State state,PreparedTarget prepared)
     {
-        var cache=Cache(b.Id);cache.Inputs=prepared.Inputs;cache.Pollution=prepared.Pollution;cache.Park=prepared.Park;cache.Result=prepared.Result;
+        var cache=Cache(b.Id);cache.Inputs=prepared.Inputs;cache.Pollution=prepared.Pollution;cache.Park=prepared.Park;cache.Scoring=prepared.Scoring;
         if(prepared.Evaluated)_targetEvaluations++;if(prepared.PollutionEvaluated)_pollutionEvaluations++;
-        state.Target=prepared.Result["target"].AsDouble();state.Factors=prepared.Result["factors"].AsGodotDictionary().Duplicate();
+        SetTarget(state,new(prepared.Scoring,b.Power&&b.Water));
     }
 }

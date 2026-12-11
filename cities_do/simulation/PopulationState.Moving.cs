@@ -6,7 +6,12 @@ using D=Godot.Collections.Dictionary;
 
 public partial class PopulationState
 {
-    internal readonly record struct HousingCondition(int Level,double Actual,double Target,double Infrastructure);
+    internal readonly record struct HousingCondition(int Level,double Actual,double Target,double Infrastructure,bool Outage=false,bool OutageExitReady=false);
+    private const int LowHousingDaysRequired=3;
+    private const double HousingMoveFraction=.2;
+    // At the current daily boundary and the preceding LowHousingDaysRequired-1
+    // boundaries the same outage must have been active; old low days are not credit.
+    internal static bool OutageExitReady(double ageDays)=>ageDays>=LowHousingDaysRequired-1;
     private readonly Dictionary<long,int> _lowHousingDays=new();
     private Dictionary<long,HousingCondition> _housingConditions=new();
     private long _movingDay;
@@ -36,18 +41,19 @@ public partial class PopulationState
     }
     // HAPPINESS_KO: stage 1 <=20, higher stages strictly below 30/40/50/60.
     private static double Retention(int level)=>level==1?20:10+level*10;
+    internal static bool IsLowHousing(int level,double actual)=>level==1?actual<=20:actual<Retention(level);
     private bool AcceptsHouseholds(long home)=>!_taxEnabled||HomeCount(home)>0||!_housingConditions.TryGetValue(home,out var c)||c.Target>=Retention(c.Level);
     private bool AcceptsWorkers(long id)=>!_taxEnabled||!_housingConditions.TryGetValue(id,out var c)||c.Target>=Retention(c.Level)||(_works.TryGetValue(id,out var w)&&w.Filled.Sum()>0)||(_laborInbound.TryGetValue(id,out var inbound)&&inbound.Sum()>0);
-    internal void ApplyHousingHappiness(long day,Dictionary<long,HousingCondition> conditions)
+    internal void ApplyHousingHappiness(long day,Dictionary<long,HousingCondition> conditions,HashSet<long>? recoveringHomes=null)
     {
         if(!_taxEnabled||day<=_movingDay)return;
         _movingDay=day;_housingConditions=conditions;
         var quotas=new Dictionary<long,int>();
         foreach(var pair in conditions)
         {
-            var c=pair.Value;bool low=c.Level==1?c.Actual<=20:c.Actual<Retention(c.Level);
+            var c=pair.Value;bool low=IsLowHousing(c.Level,c.Actual);
             _lowHousingDays[pair.Key]=low?_lowHousingDays.GetValueOrDefault(pair.Key)+1:0;
-            if(_lowHousingDays[pair.Key]>=3)quotas[pair.Key]=(int)Math.Ceiling(HomeCount(pair.Key)*.2);
+            if(_lowHousingDays[pair.Key]>=LowHousingDaysRequired)quotas[pair.Key]=(int)Math.Ceiling(HomeCount(pair.Key)*HousingMoveFraction);
         }
         foreach(long id in _lowHousingDays.Keys.ToArray())if(!conditions.ContainsKey(id))_lowHousingDays.Remove(id);
         var ranked=conditions.OrderByDescending(p=>p.Value.Target).ThenBy(p=>p.Key).ToArray();
@@ -65,7 +71,16 @@ public partial class PopulationState
                 long fringe=-1;
                 if(!poor.Fringe)foreach(var candidate in conditions.OrderBy(p=>p.Value.Infrastructure).ThenBy(p=>p.Key))
                     if(candidate.Key!=h.Home&&candidate.Value.Infrastructure<current.Infrastructure&&_homes.ContainsKey(candidate.Key)&&Vacant(candidate.Key)>0){fringe=candidate.Key;break;}
-                if(fringe<0)Depart(h);
+                if(fringe<0)
+                {
+                    // Late repair does not discharge an existing backlog of poverty exits at once.
+                    if(current.Outage||recoveringHomes?.Contains(h.Home)==true)
+                    {
+                        if((current.Outage&&!current.OutageExitReady)||!quotas.TryGetValue(h.Home,out int exitQuota)||exitQuota<=0)continue;
+                        quotas[h.Home]=exitQuota-1;
+                    }
+                    Depart(h);
+                }
                 else {Move(h,fringe);poor.Fringe=true;poor.Days=0;poor.Happiness=40;_householdMoves++;}
                 changed=true;continue;
             }
@@ -74,7 +89,13 @@ public partial class PopulationState
             long target=-1;
             foreach(var candidate in ranked)
                 if(candidate.Key!=h.Home&&candidate.Value.Target>current.Target&&_homes.ContainsKey(candidate.Key)&&Vacant(candidate.Key)>0&&AcceptsHouseholds(candidate.Key)){target=candidate.Key;break;}
-            if(target<0)continue;
+            if(target<0)
+            {
+                // During a sustained outage, leave town only if no better vacant
+                // home is available. This still needs the existing low-score streak.
+                if(current.OutageExitReady){quotas[h.Home]--;Depart(h);changed=true;}
+                continue;
+            }
             quotas[h.Home]--;Move(h,target);_householdMoves++;changed=true;
         }
         changed|=MoveUnhappyWorkers(conditions);
@@ -125,7 +146,13 @@ public partial class PopulationState
     private D ExportMoving()
     {
         var lows=new D();foreach(var pair in _lowHousingDays.OrderBy(p=>p.Key))lows[pair.Key]=pair.Value;
-        var conditions=new D();foreach(var pair in _housingConditions.OrderBy(p=>p.Key))conditions[pair.Key]=new D{["level"]=pair.Value.Level,["actual"]=pair.Value.Actual,["target"]=pair.Value.Target,["infrastructure"]=pair.Value.Infrastructure};
+        var conditions=new D();foreach(var pair in _housingConditions.OrderBy(p=>p.Key))
+        {
+            var c=pair.Value;var row=new D{["level"]=c.Level,["actual"]=c.Actual,["target"]=c.Target,["infrastructure"]=c.Infrastructure};
+            if(c.Outage)row["outage"]=true;
+            if(c.OutageExitReady)row["outage_exit_ready"]=true;
+            conditions[pair.Key]=row;
+        }
         var poverty=new D();foreach(var pair in _poverty.OrderBy(p=>p.Key))poverty[pair.Key]=new D{["days"]=pair.Value.Days,["fringe"]=pair.Value.Fringe,["happiness"]=pair.Value.Happiness};
         return new D{["day"]=_movingDay,["moves"]=_householdMoves,["departed_households"]=_departedHouseholds,["departed_people"]=_departedPeople,["lows"]=lows,["conditions"]=conditions,["poverty"]=poverty};
     }
@@ -135,7 +162,20 @@ public partial class PopulationState
         long Nonnegative(string key){long value=TaxInteger(d[key]);if(value<0)throw new ArgumentException("Negative moving counter");return value;}
         var lows=new Dictionary<long,int>();foreach(var key in d["lows"].AsGodotDictionary().Keys){long value=TaxInteger(d["lows"].AsGodotDictionary()[key]);if(value<0||value>int.MaxValue)throw new ArgumentException("Invalid moving streak");lows.Add(TaxInteger(key),(int)value);}
         var conditions=new Dictionary<long,HousingCondition>();var source=d["conditions"].AsGodotDictionary();foreach(var key in source.Keys)
-        {var c=source[key].AsGodotDictionary();int level=checked((int)TaxInteger(c["level"]));TaxBand(level);double a=(double)TaxNumber(c["actual"]),t=(double)TaxNumber(c["target"]),i=(double)TaxNumber(c["infrastructure"]);if(a>100||t>100||i>100)throw new ArgumentException("Invalid housing condition");conditions.Add(TaxInteger(key),new(level,a,t,i));}
+        {
+            var c=source[key].AsGodotDictionary();int level=checked((int)TaxInteger(c["level"]));TaxBand(level);
+            double a=(double)TaxNumber(c["actual"]),t=(double)TaxNumber(c["target"]),i=(double)TaxNumber(c["infrastructure"]);
+            if(a>100||t>100||i>100)throw new ArgumentException("Invalid housing condition");
+            bool Flag(string name)
+            {
+                if(!c.TryGetValue(name,out var flag))return false;
+                if(flag.VariantType!=Variant.Type.Bool)throw new ArgumentException("Invalid outage flag");
+                return flag.AsBool();
+            }
+            bool outage=Flag("outage"),exitReady=Flag("outage_exit_ready");
+            if(exitReady&&!outage)throw new ArgumentException("Outage exit eligibility without outage");
+            conditions.Add(TaxInteger(key),new(level,a,t,i,outage,exitReady));
+        }
         var poverty=new Dictionary<long,PovertyState>();source=d["poverty"].AsGodotDictionary();foreach(var key in source.Keys)
         {var c=source[key].AsGodotDictionary();int days=checked((int)TaxInteger(c["days"]));double happiness=(double)TaxNumber(c["happiness"]);if(days<0||happiness>100||c["fringe"].VariantType!=Variant.Type.Bool)throw new ArgumentException("Invalid poverty state");poverty.Add(TaxInteger(key),new(){Days=days,Fringe=c["fringe"].AsBool(),Happiness=happiness});}
         return new(Nonnegative("day"),Nonnegative("moves"),Nonnegative("departed_households"),Nonnegative("departed_people"),lows,conditions,poverty);

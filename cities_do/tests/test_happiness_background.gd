@@ -46,7 +46,8 @@ func run():
   var rng:=RandomNumberGenerator.new();rng.seed=seed_value
   var left=load("res://simulation/HappinessCore.cs").new();var right=load("res://tests/reference/HappinessReferenceCore.cs").new();var seeded:Array=[]
   for i in range(30):seeded.append(building(i+1,Vector2(rng.randf_range(-400,400),rng.randf_range(-400,400)),"industrial" if i%5==0 else "residential"))
-  for core in [left,right]:core.Configure(config);core.SetWorld(seeded,[],roads)
+  var serial=load("res://simulation/HappinessCore.cs").new();serial.SetParallelWorkers(0)
+  for core in [left,right,serial]:core.Configure(config);core.SetWorld(seeded,[],roads)
   left.EnableBackground()
   for tick in range(80 if "--t3-short" in OS.get_cmdline_user_args() else 5400):
    var supplies:=PackedInt64Array()
@@ -54,7 +55,8 @@ func run():
    check(left.SubmitBackgroundTick(48,supplies),"logical submit seed=%d tick=%d"%[seed_value,tick])
    left.SuspendBackground()
    var value:Dictionary=left.PublishBackgroundTick()
-   check(value.logical_tick==tick+1 and same(raw(value),right.Tick(48,supplies)),"three-day result exact seed=%d tick=%d"%[seed_value,tick])
+   var scheduled:bool=tick%75==1 or (tick+1)%1800==0
+   check(value.logical_tick==tick+1 and same_with_outage(raw(value),right.Tick(48,supplies),serial.Tick(48,supplies),1,scheduled),"three-day result exact with same-policy outage row seed=%d tick=%d"%[seed_value,tick])
   check(left.CityHappiness()==right.CityHappiness(),"three-day published average seed="+str(seed_value))
   left.SuspendBackground()
  print("RESULT %d/%d background snapshot checks passed"%[count-failed,count]);quit(0 if failed==0 else 1)

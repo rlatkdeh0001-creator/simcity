@@ -5,6 +5,7 @@ const Clock=preload("res://core/city_clock.gd")
 const WORLD_KEYS=["roads","public_lots","power_plants","water_facilities","junctions","road_joins","external_infrastructure","transit_routes","transit_lines"]
 const META_KEYS=["funds","population_enabled","happiness_enabled","difficulty","city_name","next_transit_route_id","next_transit_line_id","next_road_id"]
 const HAPPINESS_KEYS=["happiness","happiness_target","happiness_factors"]
+const UTILITY_KEYS=["has_power","power_ratio","has_water","water_ratio","has_sewage","sewage_ratio"]
 var owner:WeakRef
 var worker
 var enabled:=false
@@ -141,9 +142,6 @@ func _changed():_revision+=1
 func note_building(building:Dictionary):
  if not enabled or _publishing:return
  var id:int=building.id
- # Parent's generic building hook also carries utility supply changes during a job.
- # Structural writes must already have been deferred; only these fields may race publication.
- if has_pending():_supplies[id]={"has_power":building.get("has_power",false),"has_water":building.get("has_water",false)}
  _by_id[id]=building;_building_changes[id]=building;_changed()
 func note_remove(id:int):
  if not enabled or _publishing:return
@@ -152,10 +150,11 @@ func note_remove(id:int):
  else:_building_changes.erase(id) # Create then delete before submission is a no-op.
  _changed()
 func note_supply(building:Dictionary):
- if not enabled or _publishing:return
- # Utility supply is allowed to change during a job. Preserve it across geometry publication.
+ if not enabled:return
+ # Coalesce both resolved flags per ID without enqueuing a geometry edit.
+ # A main-side solve in a clock listener belongs to the next submission.
  _supplies[int(building.id)]={"has_power":building.get("has_power",false),"has_water":building.get("has_water",false)}
- _by_id[int(building.id)]=building;_building_changes[int(building.id)]=building;_changed()
+ _changed()
 func note_zone(parcel_id:String,zone:String):
  if not enabled or _publishing:return
  _zones[parcel_id]=zone;_changed()
@@ -194,6 +193,7 @@ func _make_delta(city)->Dictionary:
    for key:String in HAPPINESS_KEYS:record.erase(key)
    ops.append({"kind":"update" if _published_ids.has(id) else "create","id":id,"record":record})
  if not ops.is_empty():delta.building_ops=ops
+ if not _supplies.is_empty():delta.supplies=_supplies.duplicate(true)
  if _zones_dirty:
   for id:Variant in city.zone_designations:
    if _known_zones.get(id,"")!=city.zone_designations[id]:_zones[id]=city.zone_designations[id]
@@ -293,8 +293,10 @@ func _publish()->bool:
   var saved:Dictionary={}
   for key:String in HAPPINESS_KEYS:
    if row.has(key):saved[key]=row[key]
+  # Solvers on main own these fields; a worker upsert may predate a newer solve.
+  for key:String in UTILITY_KEYS:
+   if row.has(key):saved[key]=row[key]
   row.clear();row.merge(incoming.duplicate(true),true);row.merge(saved,true)
-  if _supplies.has(id):row.merge(_supplies[id],true)
   if not existing:city.buildings.append(row)
   _by_id[id]=row;_published_ids[id]=true
  city.population.attach_read_view(result.population_view)

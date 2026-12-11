@@ -11,7 +11,7 @@ public partial class HappinessCore
         if(_backgroundEnabled)throw new InvalidOperationException("Tax edits require the full city worker");
         foreach(var b in _buildings.Values)
         {
-            var s=_states[b.Id];Observe(b,s);if(!Qualifies(b,s))s.Pending=false;
+            var s=_states[b.Id];ObserveGrowth(b,s);if(!Qualifies(b,s))s.Pending=false;
         }
     }
 }

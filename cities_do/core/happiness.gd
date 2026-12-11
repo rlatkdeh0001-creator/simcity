@@ -126,6 +126,9 @@ func _apply_result(result:Dictionary,materialize:bool):
   for id in result.updates:
    if not records.has(id):continue
    var b:Dictionary=records[id];var values:Dictionary=result.updates[id]
+   # An outage can publish its episode before the building's first scoring bucket.
+   # Like materialize_values(), only put initialized scores on compatibility rows.
+   if not values.get("initialized",false):continue
    b.happiness=values.actual;b.happiness_target=values.target;b.happiness_factors=values.factors
  for id in result.upgrades:
   if not records.has(id):continue

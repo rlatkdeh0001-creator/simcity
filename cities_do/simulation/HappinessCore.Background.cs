@@ -22,7 +22,7 @@ public partial class HappinessCore
     private sealed record WorldCommand(WorldSnapshot World):BackgroundCommand;
     private sealed record AcknowledgeCommand(long Id,bool Success,int Level):BackgroundCommand;
     private sealed record PublishedState(bool Initialized,double Actual,double Target,double Housing,double? Since,
-        ImmutableDictionary<string,double> Factors);
+        OutageEpisode? Outage,ImmutableDictionary<string,double> Factors);
     private sealed record PublishedPreviewState(double Target,ImmutableDictionary<string,double> Factors);
     private sealed record PublishedBackground(ImmutableDictionary<long,PublishedState> States,
         ImmutableDictionary<long,PublishedPreviewState> Previews,double Elapsed,Variant CityHappiness);
@@ -42,7 +42,7 @@ public partial class HappinessCore
     private long _backgroundSubmitted,_backgroundPublished,_backgroundSkipped;
     private IReadOnlyDictionary<long,HappinessPeople>? _submittedGroups;
     private readonly HashSet<long> _backgroundDirtyStates=new();
-    private readonly Dictionary<long,D> _backgroundPreviewSources=new();
+    private readonly Dictionary<long,BuildingScore> _backgroundPreviewSources=new();
     private PublishedBackground _publishedBackground=new(ImmutableDictionary<long,PublishedState>.Empty,
         ImmutableDictionary<long,PublishedPreviewState>.Empty,0,default);
     private PublishedBackground _workerBackground=new(ImmutableDictionary<long,PublishedState>.Empty,
@@ -167,7 +167,7 @@ public partial class HappinessCore
         foreach(long id in _workerBackground.States.Keys)
             if(!_states.ContainsKey(id))states.Remove(id);
         foreach(long id in _backgroundDirtyStates)
-            if(_states.TryGetValue(id,out var s))states[id]=new(s.Initialized,s.Actual,s.Target,s.Housing,s.Since,FreezeFactors(s.Factors));
+            if(_states.TryGetValue(id,out var s))states[id]=new(s.Initialized,s.Actual,s.Target,s.Housing,s.Since,s.Outage,FreezeFactors(s.Factors));
         _backgroundDirtyStates.Clear();
         var previews=_workerBackground.Previews.ToBuilder();
         foreach(long id in _workerBackground.Previews.Keys)
@@ -178,8 +178,8 @@ public partial class HappinessCore
         foreach(var building in _buildings.Values)
         {
             var preview=Calculate(building);
-            if(_backgroundPreviewSources.TryGetValue(building.Id,out var old)&&ReferenceEquals(old,preview))continue;
-            previews[building.Id]=new(preview["target"].AsDouble(),FreezeFactors(preview["factors"].AsGodotDictionary()));
+            if(_backgroundPreviewSources.TryGetValue(building.Id,out var old)&&ReferenceEquals(old.Scoring,preview.Scoring)&&old.Supplied==preview.Supplied)continue;
+            previews[building.Id]=new(preview.Target,FreezeFactors(preview.Factors));
             _backgroundPreviewSources[building.Id]=preview;
         }
         return new(states.ToImmutable(),previews.ToImmutable(),_elapsed,_cityHappiness);
@@ -189,13 +189,12 @@ public partial class HappinessCore
     private D PublishedInspect(long id)
     {
         var published=_publishedBackground;var s=published.States[id];
-        return new D {["initialized"]=s.Initialized,["actual"]=s.Actual,["target"]=s.Target,["factors"]=ThawFactors(s.Factors),
-            ["housing"]=s.Housing,["held_seconds"]=s.Since.HasValue?Math.Max(0,published.Elapsed-s.Since.Value):0};
+        return WithOutage(new D {["initialized"]=s.Initialized,["actual"]=s.Actual,["target"]=s.Target,["factors"]=ThawFactors(s.Factors),
+            ["housing"]=s.Housing,["held_seconds"]=s.Since.HasValue?Math.Max(0,published.Elapsed-s.Since.Value):0},s.Outage);
     }
     private D PublishedPreview(long id)
     {
-        var preview=_publishedBackground.Previews[id];
-        return new D {["target"]=preview.Target,["factors"]=ThawFactors(preview.Factors)};
+        return ReadCityPreview(_publishedBackground,id);
     }
     private static WorldSnapshot CaptureWorld(A buildings,A facilities,double[] roads)
     {
