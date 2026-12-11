@@ -77,7 +77,10 @@ func world_checks():
  for i in range(75):upgrades.append_array(core.Tick(48,PackedInt64Array()).upgrades)
  check(upgrades==[1],"qualifying building requests one upgrade in its own bucket")
  core.Acknowledge(1,true,2);check(core.Inspect(1).held_seconds==0,"successful level change resets next-level timer")
- core.Tick(48,PackedInt64Array([1,0,1]));check(core.Inspect(1).actual==0 and core.Inspect(1).held_seconds==0,"power loss immediately zeros happiness and interrupts continuity")
+ var before_loss:float=core.Inspect(1).actual
+ core.Tick(48,PackedInt64Array([1,0,1]))
+ var outage:Dictionary=core.Inspect(1)
+ check(before_loss>0 and outage.actual==before_loss and outage.target==0 and outage.held_seconds==0,"power loss keeps the recorded actual at the outage edge, zeros the target and interrupts continuity")
  var poor:Dictionary=body(1,100);poor.employed=0
  core=fresh();core.SetWorld([body(1,100)],[],road);core.Tick(48,PackedInt64Array());core.Tick(48,PackedInt64Array());core.SetWorld([poor],[],road);core.Tick(86400,PackedInt64Array());check(core.Inspect(1).actual==45,"actual happiness declines by at most five per day")
  check(core.Inspect(1).held_seconds==0,"dropping below threshold resets continuous holding")

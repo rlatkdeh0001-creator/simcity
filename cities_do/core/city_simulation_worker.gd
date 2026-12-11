@@ -106,7 +106,7 @@ func _validate(delta:Dictionary)->String:
  for op:Dictionary in delta.get("building_ops",[]):
   var kind:String=op.get("kind","");var id:int=op.get("id",-1)
   if kind not in ["create","update","remove"] or seen.has(id):return "invalid/duplicate building operation"
-  seen[id]=true
+  seen[id]=kind
   if kind=="create" and (id<city.next_id or existing.has(id)):return "create ID collides with simulation/public lot or is below next_id"
   if kind!="create" and not previous.has(id):return "unknown building ID"
   if kind!="remove":
@@ -115,6 +115,15 @@ func _validate(delta:Dictionary)->String:
    for field:String in ["zone","size","level","x","y"]:
     if not row.has(field):return "missing building field: "+field
    if row.zone not in ["residential","commercial","industrial"]:return "invalid building zone"
+ var supplies:Variant=delta.get("supplies",{})
+ if not supplies is Dictionary:return "invalid utility supply journal"
+ for id:Variant in supplies:
+  var kind:String=seen.get(id,"")
+  if not id is int or kind=="remove" or (not previous.has(id) and kind!="create"):
+   return "unknown utility supply building ID"
+  var flags:Variant=supplies[id]
+  if not flags is Dictionary or flags.size()!=2 or not flags.get("has_power") is bool or not flags.get("has_water") is bool:
+   return "invalid utility supply flags"
  for key:Variant in delta.get("meta",{}):
   if str(key) not in ["funds","population_enabled","happiness_enabled","difficulty","city_name","next_transit_route_id","next_transit_line_id","next_road_id"]:return "unsupported meta field"
  for key:Variant in delta.get("world",{}):
@@ -164,6 +173,11 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
   else:
    var row:Dictionary=by_id[id];row.clear();row.merge(op.record.duplicate(true),true);city.population.record_building(row)
   geometry_changed=true
+ # Apply resolved service before society reads it, without invalidating geometry.
+ var supplies:Dictionary=delta.get("supplies",{})
+ for id:Variant in supplies:
+  var row:Dictionary=by_id[id]
+  row.has_power=supplies[id].has_power;row.has_water=supplies[id].has_water
  for key:Variant in delta.get("zones",{}):
   if str(delta.zones[key]).is_empty():city.zone_designations.erase(key)
   else:city.zone_designations[key]=delta.zones[key]

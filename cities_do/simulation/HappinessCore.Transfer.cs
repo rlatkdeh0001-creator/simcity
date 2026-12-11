@@ -40,19 +40,39 @@ public partial class HappinessCore
                 ["capacity"]=f.Capacity,["position"]=f.Position,["polygon"]=f.Polygon});
         foreach(var pair in _states)
         {
-            var s=pair.Value;states[pair.Key]=new D {["initialized"]=s.Initialized,["pending"]=s.Pending,["level"]=s.Level,["actual"]=s.Actual,["target"]=s.Target,
-                ["housing"]=s.Housing,["since"]=s.Since.HasValue?Variant.From(s.Since.Value):default,["factors"]=s.Factors.Duplicate(true)};
+            var s=pair.Value;var row=WithOutage(new D {["initialized"]=s.Initialized,["pending"]=s.Pending,["level"]=s.Level,["actual"]=s.Actual,["target"]=s.Target,
+                ["housing"]=s.Housing,["since"]=s.Since.HasValue?Variant.From(s.Since.Value):default,["factors"]=s.Factors.Duplicate(true)},s.Outage);
+            if(s.OutageRecovery)row["outage_recovery"]=true;
+            states[pair.Key]=row;
         }
         foreach(var p in _assignments)assignments.Add(new D {["building"]=p.Key.Building,["kind"]=p.Key.Kind,["school"]=p.Key.School,["facility"]=p.Value});
-        return new D {["configuration"]=new D {["goods"]=_goods,["commute"]=_commute,["garbage"]=_garbage,["tax"]=_tax,["fire_buildings_per_incident"]=_fireMultiplier},
+        var result=new D {["configuration"]=new D {["goods"]=_goods,["commute"]=_commute,["garbage"]=_garbage,["tax"]=_tax,["fire_buildings_per_incident"]=_fireMultiplier},
             ["buildings"]=buildings,["facilities"]=facilities,["roads"]=(double[])_indexedRoads.Clone(),["states"]=states,["assignments"]=assignments,
             ["elapsed"]=_elapsed,["next_day"]=_nextDay,["bucket"]=_bucket,["assigned"]=_assigned,["city_happiness"]=_cityHappiness};
+        if(_priorWorldSupplies!=null)
+        {
+            var prior=new D();foreach(var (id,supply) in _priorWorldSupplies)prior[id]=new A{ supply.Power,supply.Water };
+            result["prior_world_supplies"]=prior;
+        }
+        return result;
     }
     public void ImportCityCheckpoint(D checkpoint)
     {
         if(_backgroundEnabled)throw new InvalidOperationException("Import requires a fresh synchronous core");
         Configure(checkpoint["configuration"].AsGodotDictionary());
         SetWorld(checkpoint["buildings"].AsGodotArray(),checkpoint["facilities"].AsGodotArray(),checkpoint["roads"].AsFloat64Array());
+        _priorWorldSupplies=null;
+        if(checkpoint.TryGetValue("prior_world_supplies",out var pending))
+        {
+            var rows=pending.AsGodotDictionary();
+            foreach(var id in rows.Keys)
+            {
+                var flags=rows[id].AsGodotArray();
+                if(!_buildings.ContainsKey(id.AsInt64())||flags.Count!=2||flags[0].VariantType!=Variant.Type.Bool||flags[1].VariantType!=Variant.Type.Bool)
+                    throw new ArgumentException("Invalid prior utility supply");
+                (_priorWorldSupplies??=new())[id.AsInt64()]=(flags[0].AsBool(),flags[1].AsBool());
+            }
+        }
         // Checkpoint capacities are already scaled; preserve their exact binary values.
         foreach(var item in checkpoint["facilities"].AsGodotArray())
         {var d=item.AsGodotDictionary();_facilities[d["id"].AsInt64()].Capacity=d["capacity"].AsDouble();}
@@ -62,7 +82,9 @@ public partial class HappinessCore
             var d=states[key].AsGodotDictionary();
             _states[key.AsInt64()]=new State {Initialized=d["initialized"].AsBool(),Pending=d["pending"].AsBool(),Level=(int)d["level"].AsInt64(),
                 Actual=d["actual"].AsDouble(),Target=d["target"].AsDouble(),Housing=d["housing"].AsDouble(),
-                Since=d["since"].VariantType==Variant.Type.Nil?null:d["since"].AsDouble(),Factors=d["factors"].AsGodotDictionary().Duplicate(true)};
+                Since=d["since"].VariantType==Variant.Type.Nil?null:d["since"].AsDouble(),Factors=d["factors"].AsGodotDictionary().Duplicate(true),
+                OutageRecovery=Flag(d,"outage_recovery"),
+                Outage=d.TryGetValue("outage_since",out var started)&&d.TryGetValue("pre_outage_actual",out var saved)?new(started.AsDouble(),saved.AsDouble()):null};
         }
         _assignments.Clear();foreach(var item in checkpoint["assignments"].AsGodotArray())
         {var d=item.AsGodotDictionary();_assignments[(d["building"].AsInt64(),d["kind"].AsString(),(int)d["school"].AsInt64())]=d["facility"].AsInt64();}

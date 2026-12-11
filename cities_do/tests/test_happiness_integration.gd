@@ -28,8 +28,9 @@ func run():
  check(home.size>=2 and home.level==2,"growth uses existing lot/level application")
  for i in range(3600):city.advance_happiness(48)
  check(home.level==2,"50 happiness cannot satisfy the next 60 threshold")
+ var before_loss:float=home.happiness
  home.has_water=false;city.advance_happiness(48)
- check(home.happiness==0,"production water shortage immediately propagates to happiness")
+ check(before_loss>0 and home.happiness==before_loss and home.happiness_target==0,"production water shortage immediately zeros the target without zeroing actual happiness")
  var frozen:float=city.happiness.core.Inspect(home.id).held_seconds
  city.advance_society(0)
  check(city.happiness.core.Inspect(home.id).held_seconds==frozen,"zero real delta cannot advance happiness time")

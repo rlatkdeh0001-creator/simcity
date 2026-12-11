@@ -6,10 +6,18 @@ using D=Godot.Collections.Dictionary;
 
 public partial class HappinessCore
 {
-    private readonly record struct ScoreInputs(double Employment,double Health,double Police,double Fire,double Education,double Park,double Housing,double Pollution,int Landmark,bool Power,bool Water,double Goods,double Tax);
+    private readonly record struct ScoreInputs(double Employment,double Health,double Police,double Fire,double Education,double Park,double Housing,double Pollution,int Landmark,double Goods,double Tax);
+    // Utility flags gate the target, not its factors. Keep an owned, read-only factor
+    // snapshot with the supplied score so that an outage or repair can reuse both.
+    private sealed record ScoredFactors(double SuppliedTarget,D Factors);
+    private readonly record struct BuildingScore(ScoredFactors Scoring,bool Supplied)
+    {
+        internal double Target=>Supplied?Scoring.SuppliedTarget:0;
+        internal D Factors=>Scoring.Factors;
+    }
     private sealed class CachedTarget
     {
-        internal double? Pollution;internal bool? Park;internal ScoreInputs? Inputs;internal D Result=new();
+        internal double? Pollution;internal bool? Park;internal ScoreInputs? Inputs;internal ScoredFactors? Scoring;
     }
     private readonly Dictionary<long,CachedTarget> _targetCache=new();
     private double[] _indexedRoads=System.Array.Empty<double>();
@@ -23,15 +31,20 @@ public partial class HappinessCore
     }
     private bool CachedPark(Building b)
     {var cache=Cache(b.Id);cache.Park??=HasNearbyPark(b);return cache.Park.Value;}
-    private D CachedScore(Building b,ScoreInputs inputs)
+    private ScoredFactors CachedScore(Building b,ScoreInputs inputs)
     {
-        var cache=Cache(b.Id);if(cache.Inputs.HasValue&&cache.Inputs.Value==inputs)return cache.Result;
+        var cache=Cache(b.Id);if(cache.Inputs.HasValue&&cache.Inputs.Value==inputs)return cache.Scoring!;
         cache.Inputs=inputs;_targetEvaluations++;
-        return cache.Result=EvaluateScore(inputs);
+        return cache.Scoring=EvaluateScore(inputs);
     }
-    private D EvaluateScore(ScoreInputs inputs)=>Score(new D {["employment"]=inputs.Employment,["power"]=inputs.Power,["water"]=inputs.Water,
-        ["health"]=inputs.Health,["police"]=inputs.Police,["fire"]=inputs.Fire,["education"]=inputs.Education,
-        ["goods"]=inputs.Goods,["tax"]=inputs.Tax,["park"]=inputs.Park,["housing"]=inputs.Housing,["pollution_noise"]=inputs.Pollution,["landmark"]=inputs.Landmark});
+    private ScoredFactors EvaluateScore(ScoreInputs inputs)
+    {
+        using var input=new D {["employment"]=inputs.Employment,["power"]=true,["water"]=true,
+            ["health"]=inputs.Health,["police"]=inputs.Police,["fire"]=inputs.Fire,["education"]=inputs.Education,
+            ["goods"]=inputs.Goods,["tax"]=inputs.Tax,["park"]=inputs.Park,["housing"]=inputs.Housing,["pollution_noise"]=inputs.Pollution,["landmark"]=inputs.Landmark};
+        using var score=Score(input);
+        return new(score["target"].AsDouble(),score["factors"].AsGodotDictionary());
+    }
     private static bool SameSource(Building a,Building b)=>a.Zone==b.Zone&&a.Position==b.Position;
     private static bool SameFacility(Facility a,Facility b)=>a.Kind==b.Kind&&a.Position==b.Position&&a.Road==b.Road&&a.Polygon.SequenceEqual(b.Polygon);
     private void DirtyPollution(IEnumerable<Building> buildings)

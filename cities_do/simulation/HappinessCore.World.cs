@@ -21,11 +21,28 @@ public partial class HappinessCore
     private sealed class State
     {
         internal bool Initialized,Pending;internal int Level;internal double Actual,Target,Housing;internal double? Since;
+        internal OutageEpisode? Outage;
+        // Late repair can end the outage while the home is still below retention.
+        internal bool OutageRecovery;
         internal D Factors=new();
+    }
+    // Provisional outage policy, in accepted game seconds (not real time or day number).
+    private const double GameDaySeconds=86400, OutageLossPerDay=20;
+    private readonly record struct OutageEpisode(double Started,double SavedActual)
+    {
+        internal double ActualAt(double time)=>Math.Max(0,SavedActual-OutageLossPerDay*Math.Max(0,time-Started)/GameDaySeconds);
+    }
+    private static D WithOutage(D row,OutageEpisode? outage)
+    {
+        if(outage is { } active){row["outage_since"]=active.Started;row["pre_outage_actual"]=active.SavedActual;}
+        return row;
     }
     private readonly record struct Edge(int A,int B,long Road,Vector2 Start,Vector2 End,double Length);
     private readonly record struct Anchor(int Edge,double FromStart);
     private readonly Dictionary<long,Building> _buildings=new();
+    // SetWorld input is visible to Preview immediately, but may not enter historical
+    // day decisions before the next accepted tick. Only changed surviving IDs enter this journal.
+    private Dictionary<long,(bool Power,bool Water)>? _priorWorldSupplies;
     private readonly List<Building>[] _buckets=Enumerable.Range(0,75).Select(_=>new List<Building>()).ToArray();
     private readonly Dictionary<long,Facility> _facilities=new();
     private readonly Dictionary<long,State> _states=new();
@@ -35,7 +52,7 @@ public partial class HappinessCore
     private readonly Dictionary<(long Building,string Kind,int School),long> _assignments=new();
     private IReadOnlyDictionary<long,HappinessPeople> _groups=new Dictionary<long,HappinessPeople>();
     private PopulationState? _population;
-    private double _elapsed,_nextDay=86400;
+    private double _elapsed,_nextDay=GameDaySeconds;
     private bool _assigned;
     private int _bucket;
     public void BindPopulation(PopulationState population)
@@ -54,6 +71,7 @@ public partial class HappinessCore
     {
         var roads=snapshot.Roads.ToArray();
         var previous=new Dictionary<long,Building>(_buildings);var previousFacilities=new Dictionary<long,Facility>(_facilities);
+        var pending=_priorWorldSupplies;_priorWorldSupplies=null;
         var previousAnchors=new Dictionary<long,Anchor?>(_facilityAnchors);bool roadsChanged=!_indexedRoads.SequenceEqual(roads);_indexedRoads=(double[])roads.Clone();
         var seen=new HashSet<long>();_buildings.Clear();_facilities.Clear();_routes.Clear();
         foreach(var bucket in _buckets)bucket.Clear();
@@ -62,6 +80,11 @@ public partial class HappinessCore
             long id=value.Id;seen.Add(id);
             var b=new Building {Id=id,Road=value.Road,Position=value.Position,Polygon=value.Polygon.ToArray(),Zone=value.Zone,
                 Level=value.Level,Power=value.Power,Water=value.Water,Noise=value.Noise,Fixture=value.Fixture};
+            if(previous.TryGetValue(id,out var old))
+            {
+                var accepted=pending!=null&&pending.TryGetValue(id,out var earlier)?earlier:(old.Power,old.Water);
+                if(accepted!=(b.Power,b.Water))(_priorWorldSupplies??=new())[id]=accepted;
+            }
             _buildings[id]=b;_buckets[(int)(((id%75)+75)%75)].Add(b);
             if(!_states.TryGetValue(id,out var state))_states[id]=state=new();
             if(state.Level!=b.Level){state.Since=null;state.Pending=false;}state.Level=b.Level;
@@ -197,33 +220,82 @@ public partial class HappinessCore
     {
         var people=People(b.Id);double education=0;int students=people.Students.Sum();
         if(students>0)for(int i=0;i<4;i++)education+=Service(b,"education",i)*people.Students[i]/students;
+        var finance=_population?.FinanceFactors(b.Id)??(_goods,_tax);
         return new ScoreInputs(people.Eligible>0?(double)people.Employed/people.Eligible:0,
             Service(b,"health"),Service(b,"police"),Service(b,"fire"),education,
-            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,b.Power,b.Water,
-            _population?.FinanceFactors(b.Id).Goods??_goods,_population?.FinanceFactors(b.Id).Tax??_tax);
+            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,finance.Item1,finance.Item2);
     }
-    private D Calculate(Building b)=>CachedScore(b,InputsFor(b,CachedPollution(b),CachedPark(b)));
+    private BuildingScore Calculate(Building b)=>new(CachedScore(b,InputsFor(b,CachedPollution(b),CachedPark(b))),b.Power&&b.Water);
     public D Preview(long id)
     {
         RequireBackgroundOwner();
         if(_backgroundEnabled&&!IsBackgroundWorker)return PublishedPreview(id);
-        return Calculate(_buildings[id]).Duplicate(true);
+        var score=Calculate(_buildings[id]);
+        return WithOutage(new D {["target"]=score.Target,["factors"]=score.Factors.Duplicate(true)},_states[id].Outage);
     }
-    private void Target(Building b,State state){var value=Calculate(b);state.Target=value["target"].AsDouble();state.Factors=value["factors"].AsGodotDictionary().Duplicate();}
+    private void Target(Building b,State state)=>SetTarget(state,Calculate(b));
+    // Both owners treat the factor snapshot as read-only. Inspect, Preview and
+    // checkpoints still copy it; the worker publishes a separate immutable map.
+    private static void SetTarget(State state,BuildingScore score){state.Target=score.Target;state.Factors=score.Factors;}
     private bool Qualifies(Building b,State s)=>s.Initialized&&b.Power&&b.Water&&People(b.Id).Count>0&&b.Level<5&&s.Actual>=(_population?.TaxGrowthThreshold(b.Zone,b.Level+1,40+b.Level*10)??40+b.Level*10);
-    private void Observe(Building b,State s)
+    private bool ObserveOutage(Building b,State s)
     {
-        double actual=s.Actual,target=s.Target;double? since=s.Since;
-        if(!b.Power||!b.Water){s.Actual=0;s.Target=0;}
-        if(!Qualifies(b,s))s.Since=null;
-        if(IsBackgroundWorker&&(actual!=s.Actual||target!=s.Target||since!=s.Since))_backgroundDirtyStates.Add(b.Id);
+        if(!b.Power||!b.Water)
+        {
+            if(s.Outage is { } active){s.Actual=active.ActualAt(_elapsed);return false;}
+            s.Outage=new(_elapsed,s.Actual);
+            s.OutageRecovery=false;
+        }
+        else
+        {
+            if(s.Outage is not { } active)return false;
+            bool late=_elapsed-active.Started>GameDaySeconds;
+            s.Actual=late?active.ActualAt(_elapsed):active.SavedActual;
+            s.OutageRecovery=late&&s.Actual<active.SavedActual&&PopulationState.IsLowHousing(b.Level,s.Actual);
+            s.Outage=null;
+        }
+        if(s.Initialized)Target(b,s);
+        return true;
+    }
+    private void ObserveGrowth(Building b,State s)
+    {
+        if(!s.Since.HasValue||Qualifies(b,s))return;
+        s.Since=null;
+        if(IsBackgroundWorker)_backgroundDirtyStates.Add(b.Id);
+    }
+    // Reuse String Variants across a tick's rows without changing public key types
+    // or sharing mutable dictionaries. The engine copies keys and retains values on insert.
+    private sealed class InspectKeys:IDisposable
+    {
+        internal readonly Variant Initialized="initialized", Actual="actual", Target="target", Factors="factors",
+            Housing="housing", Held="held_seconds", OutageSince="outage_since", OutageActual="pre_outage_actual";
+        public void Dispose()
+        {
+            Initialized.Dispose();Actual.Dispose();Target.Dispose();Factors.Dispose();
+            Housing.Dispose();Held.Dispose();OutageSince.Dispose();OutageActual.Dispose();
+        }
+    }
+    private D InspectState(State s,InspectKeys keys)
+    {
+        using var factors=s.Factors.Duplicate(true);
+        using Variant value=factors;
+        var row=new D {[keys.Initialized]=s.Initialized,[keys.Actual]=s.Actual,[keys.Target]=s.Target,[keys.Factors]=value,
+            [keys.Housing]=s.Housing,[keys.Held]=s.Since.HasValue?Math.Max(0,_elapsed-s.Since.Value):0};
+        if(s.Outage is { } active){row[keys.OutageSince]=active.Started;row[keys.OutageActual]=active.SavedActual;}
+        return row;
+    }
+    private void WriteUpdate(D updates,long id,State s,InspectKeys keys)
+    {
+        using var row=InspectState(s,keys);
+        using Variant value=row;
+        updates[id]=value;
     }
     public D Inspect(long id)
     {
         RequireBackgroundOwner();
         if(_backgroundEnabled&&!IsBackgroundWorker)return PublishedInspect(id);
-        var s=_states[id];return new D {["initialized"]=s.Initialized,["actual"]=s.Actual,["target"]=s.Target,["factors"]=s.Factors.Duplicate(true),
-            ["housing"]=s.Housing,["held_seconds"]=s.Since.HasValue?Math.Max(0,_elapsed-s.Since.Value):0};
+        using var keys=new InspectKeys();
+        return InspectState(_states[id],keys);
     }
     private Variant _cityHappiness;
     public Variant CityHappiness()
@@ -242,47 +314,90 @@ public partial class HappinessCore
     {
         RequireBackgroundOwner();
         if(_backgroundEnabled&&!IsBackgroundWorker)throw new InvalidOperationException("Use SubmitBackgroundTick/PublishBackgroundTick while background mode is enabled");
-        var upgrades=new A();var updates=new D();if(!double.IsFinite(seconds)||seconds<=0)return new D {["upgrades"]=upgrades,["updates"]=updates};
+        using var upgrades=new A();using var updates=new D();
+        using Variant upgradeRows=upgrades,updateRows=updates;
+        if(!double.IsFinite(seconds)||seconds<=0)return new D {["upgrades"]=upgradeRows,["updates"]=updateRows};
+        using var keys=new InspectKeys();
         _elapsed+=seconds;RefreshGroups();
+        // Supply snapshots are observations at the accepted tick's endpoint. Earlier
+        // housing decisions see the previous supply and the decay at their boundary.
+        if(_nextDay<_elapsed-1e-8)AdvanceBeforeSupplyObservation(updates,keys);
+        _priorWorldSupplies=null;
         for(int i=0;i+2<supplies.Length;i+=3)if(_buildings.TryGetValue(supplies[i],out var b)){b.Power=supplies[i+1]!=0;b.Water=supplies[i+2]!=0;}
         if(!_assigned)AssignServices();
+        bool atDay=_elapsed+1e-8>=_nextDay;
+        HashSet<long>? repairedAtDay=null;
         foreach(var b in _buildings.Values)
         {
-            var s=_states[b.Id];double before=s.Actual;Observe(b,s);if(before!=s.Actual)updates[b.Id]=Inspect(b.Id);
-        }
-        while(_elapsed+1e-8>=_nextDay)
-        {
-            AssignServices();
-            foreach(var b in _buildings.Values)
+            var s=_states[b.Id];
+            if(!b.Power||!b.Water||s.Outage.HasValue)
             {
-                var s=_states[b.Id];if(!s.Initialized)continue;
-                int neighbors=b.Zone=="residential"?HigherNeighbors(b):0;
-                s.Housing+=Math.Sign(Math.Min(5,neighbors)-s.Housing);Target(b,s);
-                s.Actual+=Math.Clamp(s.Target-s.Actual,-5,5);Observe(b,s);updates[b.Id]=Inspect(b.Id);
+                double before=s.Actual;bool transition=ObserveOutage(b,s);
+                ObserveGrowth(b,s);
+                if(transition||before!=s.Actual)WriteUpdate(updates,b.Id,s,keys);
+                if(atDay&&transition&&s.Outage==null)(repairedAtDay??=new()).Add(b.Id);
             }
-            if(_population!=null)
-            {
-                var housing=new Dictionary<long,PopulationState.HousingCondition>();
-                foreach(var b in _buildings.Values)
-                {
-                    var s=_states[b.Id];Target(b,s);
-                    double infrastructure=_population.FringeInfrastructure(b.Id,Service(b,"health"),Service(b,"police"),Service(b,"fire"),Service(b,"education"),CachedPark(b),b.Power,b.Water,b.Road>=0);
-                    housing[b.Id]=new(b.Level,s.Actual,s.Target,infrastructure);
-                }
-                _population.ApplyHousingHappiness((long)Math.Floor(_nextDay/86400),housing);RefreshGroups();
-            }
-            _nextDay+=86400;
+            else ObserveGrowth(b,s);
         }
+        if(atDay)AdvanceHappinessDay(updates,repairedAtDay,keys);
         var prepared=PrepareBucket(_buckets[_bucket]);int preparedIndex=0;
         foreach(var b in _buckets[_bucket])
         {
             var s=_states[b.Id];if(prepared==null)Target(b,s);else PublishTarget(b,s,prepared[preparedIndex++]);
             if(!s.Initialized){s.Actual=s.Target;s.Initialized=true;}
-            Observe(b,s);if(Qualifies(b,s)&&!s.Since.HasValue)s.Since=_elapsed;
-            if(s.Since.HasValue&&_elapsed-s.Since.Value>=86400-1e-8&&!s.Pending){s.Pending=true;upgrades.Add(b.Id);}
-            updates[b.Id]=Inspect(b.Id);
+            ObserveGrowth(b,s);if(!s.Since.HasValue&&Qualifies(b,s))s.Since=_elapsed;
+            if(s.Since.HasValue&&_elapsed-s.Since.Value>=GameDaySeconds-1e-8&&!s.Pending){s.Pending=true;upgrades.Add(b.Id);}
+            WriteUpdate(updates,b.Id,s,keys);
         }
-        _bucket=(_bucket+1)%75;UpdateCityHappiness();return new D {["upgrades"]=upgrades,["updates"]=updates,["city_happiness"]=_cityHappiness};
+        _bucket=(_bucket+1)%75;UpdateCityHappiness();return new D {["upgrades"]=upgradeRows,["updates"]=updateRows,["city_happiness"]=_cityHappiness};
+    }
+    private void AdvanceHappinessDay(D updates,HashSet<long>? repairedAtBoundary,InspectKeys keys)
+    {
+        AssignServices();
+        foreach(var b in _buildings.Values)
+        {
+            var s=_states[b.Id];if(!s.Initialized)continue;
+            int neighbors=b.Zone=="residential"?HigherNeighbors(b):0;
+            s.Housing+=Math.Sign(Math.Min(5,neighbors)-s.Housing);Target(b,s);
+            if(s.Outage is { } active)s.Actual=active.ActualAt(_nextDay);
+            else if(b.Power&&b.Water&&(repairedAtBoundary==null||!repairedAtBoundary.Contains(b.Id)))s.Actual+=Math.Clamp(s.Target-s.Actual,-5,5);
+            if(s.OutageRecovery&&!PopulationState.IsLowHousing(b.Level,s.Actual))s.OutageRecovery=false;
+            ObserveGrowth(b,s);WriteUpdate(updates,b.Id,s,keys);
+        }
+        if(_population!=null)
+        {
+            var housing=new Dictionary<long,PopulationState.HousingCondition>();
+            HashSet<long>? recoveringHomes=null;
+            foreach(var b in _buildings.Values)
+            {
+                var s=_states[b.Id];Target(b,s);
+                double infrastructure=_population.FringeInfrastructure(b.Id,Service(b,"health"),Service(b,"police"),Service(b,"fire"),Service(b,"education"),CachedPark(b),b.Power,b.Water,b.Road>=0);
+                bool outage=s.Outage.HasValue;
+                bool exitReady=s.Outage is { } active&&PopulationState.OutageExitReady((_nextDay-active.Started)/GameDaySeconds);
+                housing[b.Id]=new(b.Level,s.Actual,s.Target,infrastructure,outage,exitReady);
+                if(s.OutageRecovery)(recoveringHomes??=new()).Add(b.Id);
+            }
+            _population.ApplyHousingHappiness((long)Math.Floor(_nextDay/GameDaySeconds),housing,recoveringHomes);RefreshGroups();
+        }
+        _nextDay+=GameDaySeconds;
+    }
+    private void AdvanceBeforeSupplyObservation(D updates,InspectKeys keys)
+    {
+        List<(Building Building,bool Power,bool Water)>? endpoint=null;
+        if(_priorWorldSupplies!=null)
+        {
+            endpoint=new(_priorWorldSupplies.Count);
+            foreach(var (id,accepted) in _priorWorldSupplies)
+            {
+                var b=_buildings[id];endpoint.Add((b,b.Power,b.Water));
+                (b.Power,b.Water)=accepted;
+            }
+        }
+        try {while(_nextDay<_elapsed-1e-8)AdvanceHappinessDay(updates,null,keys);}
+        finally
+        {
+            if(endpoint!=null)foreach(var row in endpoint)(row.Building.Power,row.Building.Water)=(row.Power,row.Water);
+        }
     }
     public void Acknowledge(long id,bool success,int level)
     {
