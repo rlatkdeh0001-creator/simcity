@@ -301,8 +301,7 @@ func trench_at(road:Dictionary,point:Vector2,vehicle_probe:bool=false)->Trench:
  return null
 ## Open-trench cars move into their clip group. Ordinary E2 covered cars
 ## remain visible in the underground view, unlike the E4d central underpass.
-func place_vehicle(sprite:Sprite2D,road:Dictionary,point:Vector2):
- var height:=Height.height_at(road,point)
+func place_vehicle(sprite:Sprite2D,road:Dictionary,point:Vector2,height:float=Height.height_at(road,point)):
  var parent:Node2D=renderer.actors
  if height< -Height.EPS:
   var covered:=Height.covered_at(height)

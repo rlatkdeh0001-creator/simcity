@@ -176,11 +176,14 @@ public partial class PopulationState : RefCounted
     }
     private void SyncChanges(List<Building> buildings,bool matchChanges)
     {
-        var seen=new HashSet<long>();bool jobsChanged=false;ResetLaborInventory();
+        // Managed geometry already has a unique, up-to-date ID index. A packed
+        // caller may supply a different list even when transport is enabled.
+        var seen=ReferenceEquals(buildings,_geometry)?null:new HashSet<long>();
+        bool jobsChanged=false;ResetLaborInventory();
         foreach(var b in buildings)
         {
             CountLaborBuilding(b);
-            seen.Add(b.Id);var state=new Contribution(b.Zone,b.Zone=="residential"?Units(b):0);bool had=_buildingStates.TryGetValue(b.Id,out var old);
+            seen?.Add(b.Id);var state=new Contribution(b.Zone,b.Zone=="residential"?Units(b):0);bool had=_buildingStates.TryGetValue(b.Id,out var old);
             if(!had||state!=old)
             {
                 if(had)RemoveContribution(b.Id,old);_counts[b.Zone]++;
@@ -203,9 +206,23 @@ public partial class PopulationState : RefCounted
                 else {work!.Zone=b.Zone;work.HasZone=true;}
             }
         }
-        foreach(long id in _buildingStates.Keys.ToArray())if(!seen.Contains(id)) {RemoveContribution(id,_buildingStates[id]);_buildingStates.Remove(id);}
-        foreach(long id in _workOrder.ToArray())if(!seen.Contains(id)||_buildingStates[id].Zone=="residential")
-        {foreach(int n in _works[id].Slots)_jobCount-=n;_works.Remove(id);_workOrder.Remove(id);ReconcileWork(id);jobsChanged=true;}
+        // All current IDs have now been inserted, even on a same-count replacement.
+        if(_buildingStates.Count!=(seen?.Count??_geometryIndices.Count))
+        {
+            foreach(long id in _buildingStates.Keys.ToArray())
+            {
+                if(seen?.Contains(id)??_geometryIndices.ContainsKey(id))continue;
+                RemoveContribution(id,_buildingStates[id]);_buildingStates.Remove(id);
+            }
+        }
+        // Demand may already have refreshed contributions before Sync. Check
+        // the previous workplaces independently and rebuild order only below.
+        foreach(long id in _workOrder)
+        {
+            if(_buildingStates.TryGetValue(id,out var current)&&current.Zone!="residential")continue;
+            foreach(int n in _works[id].Slots)_jobCount-=n;
+            _works.Remove(id);ReconcileWork(id);jobsChanged=true;
+        }
         // Input order is the legacy rebuild's insertion priority, including reordered fixtures.
         _homeOrder.Clear();_workOrder.Clear();foreach(var b in buildings)if(b.Zone=="residential")_homeOrder.Add(b.Id);else _workOrder.Add(b.Id);
         // Without a housing edit the previous reconciliation exhausted every vacancy

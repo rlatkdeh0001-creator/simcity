@@ -19,6 +19,10 @@ var _revision:=0
 var _submitted_revision:=0
 var _submitted_funds:=0
 var _published_tick:=0
+# Main-owned visual edits can happen before submit or while a result is pending.
+# A scan acknowledges this epoch, not the general revision (supplies are not art).
+var render_edit_epoch:=0
+var _renderer_publication:Dictionary={}
 var _by_id:Dictionary={}
 var _published_ids:Dictionary={}
 var _building_changes:Dictionary={}
@@ -74,7 +78,7 @@ func initialize()->bool:
   "population":city.population.core.ExportCityCheckpoint(),
   "population_config":city.population.config.duplicate(true),
   "happiness":city.happiness.core.ExportCityCheckpoint(),
-  "happiness_vars":_adapter_script._capture_object(city.happiness,["owner","core","bound","records","background_enabled","_read_view"])}
+  "happiness_vars":_adapter_script._capture_object(city.happiness,["owner","core","bound","records","background_enabled","_read_view","_worker_supplies"])}
  for b:Dictionary in city.buildings:_by_id[int(b.id)]=b;_published_ids[int(b.id)]=true
  _known_zones=city.zone_designations.duplicate(true)
  # Boot has a published T0 read surface as well; no stale main-core reads during boot.
@@ -82,7 +86,9 @@ func initialize()->bool:
  city.population.attach_read_view(load("res://core/native_population_view.gd").capture_boot(city.population.core.CaptureCityReadView()))
  city.happiness.attach_read_view(load("res://core/native_happiness_view.gd").capture_boot(city.happiness.core.CaptureCityReadView()))
  worker=worker_script.new()
- worker.Initialize(_adapter_script.new(),checkpoint)
+ var adapter=_adapter_script.new()
+ adapter.use_owned_geometry()
+ worker.Initialize(adapter,checkpoint)
  worker.AdoptBootViews(city.population.published_read_view(),city.happiness.published_read_view())
  enabled=true
  return true
@@ -104,6 +110,11 @@ func has_pending()->bool:
 func is_applying_publication()->bool:return _publishing
 func get_published_tick()->int:return _published_tick
 func queued_edit_count()->int:return _edits.size()
+func take_renderer_publication()->Dictionary:
+ # One synchronous consumer; other renderers/nested notifications can scan normally.
+ var publication:=_renderer_publication
+ _renderer_publication={}
+ return publication
 func _is_loan_intent(intent:Callable)->bool:
  return intent.get_object()==owner.get_ref() and intent.get_method()=="set_loan_amount"
 func edit_publication_tick(is_loan:bool=false)->int:
@@ -141,33 +152,40 @@ func _replay_edits():
 func _changed():_revision+=1
 func note_building(building:Dictionary):
  if not enabled or _publishing:return
+ owner.get_ref().utilities.mark_dirty()
  var id:int=building.id
- _by_id[id]=building;_building_changes[id]=building;_changed()
+ _by_id[id]=building;_building_changes[id]=building;render_edit_epoch+=1;_changed()
 func note_remove(id:int):
  if not enabled or _publishing:return
+ owner.get_ref().utilities.mark_dirty()
  _by_id.erase(id);_supplies.erase(id)
  if _published_ids.has(id):_building_changes[id]=null
  else:_building_changes.erase(id) # Create then delete before submission is a no-op.
- _changed()
+ render_edit_epoch+=1;_changed()
 func note_supply(building:Dictionary):
  if not enabled:return
  # Coalesce both resolved flags per ID without enqueuing a geometry edit.
  # A main-side solve in a clock listener belongs to the next submission.
- _supplies[int(building.id)]={"has_power":building.get("has_power",false),"has_water":building.get("has_water",false)}
+ var id:=int(building.id)
+ var supply:={"has_power":building.get("has_power",false),"has_water":building.get("has_water",false)}
+ _supplies[id]=supply
+ owner.get_ref().utilities.invalidate_mismatched_supply(id,supply)
  _changed()
 func note_zone(parcel_id:String,zone:String):
  if not enabled or _publishing:return
- _zones[parcel_id]=zone;_changed()
+ _zones[parcel_id]=zone;render_edit_epoch+=1;_changed()
 func note_world_dirty(key:String):
  assert(key in WORLD_KEYS,"Unknown worker world field: "+key)
  if not enabled or _publishing:return
- _world_dirty[key]=true;_changed()
+ _world_dirty[key]=true
+ if key in ["roads","public_lots","junctions","road_joins","transit_routes","transit_lines"]:render_edit_epoch+=1
+ _changed()
 func note_roads():note_world_dirty("roads")
 func remove_building(id:int):note_remove(id)
 func note_world():
  for key:String in WORLD_KEYS:note_world_dirty(key)
 func note_zones():
- if enabled and not _publishing:_zones_dirty=true;_changed()
+ if enabled and not _publishing:_zones_dirty=true;render_edit_epoch+=1;_changed()
 func note_meta(key:String,value:Variant):
  assert(key in META_KEYS,"Unknown worker metadata field: "+key)
  if not enabled or _publishing:return
@@ -320,7 +338,11 @@ func _publish()->bool:
  is_publishing_clock=false
  if not result.building_upserts.is_empty() or not removed.is_empty():city.utilities.mark_dirty()
  _publishing=false
+ # Only an accepted, reconciled native result can authorize the renderer's skip.
+ # Pass the already immutable output lists, not the input journal or a clock event.
+ _renderer_publication={"tick":_published_tick,"upserts":result.building_upserts,"removals":result.building_removals}
  city.society_changed.emit()
+ _renderer_publication={}
  return true
 func suspend():
  if not enabled or _stopped:return

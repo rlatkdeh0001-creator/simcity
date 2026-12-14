@@ -3,6 +3,11 @@ extends RefCounted
 const SPACING := 32.0
 const RANGE := 64.0
 const EPS := 0.001
+# A cell is twice the service radius. One neighbor cell on each side is
+# conservative even at rounded Vector2 distance boundaries.
+const SERVICE_CELL := 128.0
+const SERVICE_CELL_LIMIT := 1.0e9
+const NO_SERVICE_NODES := []
 const RATES := {"highly_developed":[.0024,.0010],"developed":[.0027,.0012],"peer":[.0030,.0015]}
 var bounds: Vector2
 var plants: Array[Dictionary] = []
@@ -17,6 +22,9 @@ var revision := 0:
   revision=value
   changed.emit()
 var graph_revision := -1
+# Private derived state: only primitive values, arrays and dictionaries cross a
+# worker checkpoint. An older checkpoint has no cache, even on a rebuilt grid.
+var _network_cache := {}
 var imported_kwh := 0.0
 var exported_kwh := 0.0
 var pending_doth := 0.0
@@ -162,20 +170,79 @@ func _node(p: Vector2, service: bool, lookup: Dictionary) -> int:
  lookup[key]=id
  return id
 
-func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, export_multiplier:float=1.0) -> Dictionary:
+func network_components() -> Array:
  rebuild()
+ # Node order and the order inside each neighbor list are observable. Public
+ # edits can change either without a revision; don't rely on the counter alone.
+ var keys := []
+ var dense := true
+ for node in nodes:
+  if node.id!=keys.size(): dense=false
+  keys.append(_key(node.position))
+ if dense and not _network_cache.is_empty() and keys==_network_cache.points and adjacency==_network_cache.edges:
+  return _network_cache.components.duplicate(true)
+
+ # A component's ID is the quantized position of its first DFS root, not
+ # its ordinal in the solve. Remap even when a disjoint demolition shifts
+ # every numeric node ID. Noncanonical public graphs use the legacy walk.
+ var by_key := {}
+ for i in range(keys.size()): by_key[keys[i]]=i
+ var reusable := dense and by_key.size()==keys.size()
+ var remap := []
+ var roots := {}
+ if reusable and not _network_cache.is_empty():
+  for point in _network_cache.points: remap.append(by_key.get(point,-1))
+  for prior in _network_cache.components:
+   var root: int=remap[prior[0]]
+   if root!=-1: roots[root]=prior
+ var components := []
+ var ids := {}
+ for node in nodes:
+  if ids.has(node.id): continue
+  var network_id := _key(node.position)
+  var members := []
+  if roots.has(node.id): members=_remap_network(roots[node.id],remap,ids)
+  if members.is_empty():
+   var queue := [node.id]
+   while not queue.is_empty():
+    var id: int=queue.pop_back()
+    if ids.has(id): continue
+    ids[id]=network_id
+    members.append(id)
+    for other in adjacency[id]: queue.append(other)
+  else:
+   for id in members: ids[id]=network_id
+  components.append(members)
+ if reusable:
+  _network_cache={"points":keys,"edges":adjacency.duplicate(true),"components":components,"ids":ids}
+ else:
+  _network_cache={}
+ return components.duplicate(true)
+
+func _remap_network(previous: Array, remap: Array, assigned: Dictionary) -> Array:
+ var members := []
+ var root: int=remap[previous[0]]
+ var ids: Dictionary=_network_cache.ids
+ for old_id in previous:
+  var id: int=remap[old_id]
+  # Missing vertex (-1), new earlier root, or overlap with an earlier walk.
+  if id<root or assigned.has(id): return []
+  var prior: Array=_network_cache.edges[old_id]
+  var current: Array=adjacency[id]
+  if prior.size()!=current.size(): return []
+  for i in range(prior.size()):
+   var other: int=prior[i]
+   # Only reuse closed components, including after asymmetric public edits.
+   if ids[other]!=ids[old_id] or remap[other]!=current[i]: return []
+  members.append(id)
+ return members
+
+func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, export_multiplier:float=1.0) -> Dictionary:
  var groups := []
  var membership := {}
- for node in nodes:
-  if membership.has(node.id): continue
-  var group := {"id":groups.size(),"nodes":[],"plants":[],"ports":[],"consumers":[],"generation_kw":0.0,"demand_kw":0.0,"import_kw":0.0,"export_kw":0.0,"supplied_kw":0.0,"ratio":0.0,"trade_port":{},"active_sources":[]}
-  var queue := [node.id]
-  while not queue.is_empty():
-   var id: int=queue.pop_back()
-   if membership.has(id): continue
-   membership[id]=group.id
-   group.nodes.append(id)
-   for other in adjacency[id]: queue.append(other)
+ for members in network_components():
+  var group := {"id":groups.size(),"nodes":members,"plants":[],"ports":[],"consumers":[],"generation_kw":0.0,"demand_kw":0.0,"import_kw":0.0,"export_kw":0.0,"supplied_kw":0.0,"ratio":0.0,"trade_port":{},"active_sources":[]}
+  for id in members: membership[id]=group.id
   groups.append(group)
  for plant in plants:
   var id := _find_node(plant.position)
@@ -188,19 +255,12 @@ func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, exp
  for port in ports:
   var id := _find_node(port.position)
   if not adjacency[id].is_empty(): groups[membership[id]].ports.append(port)
+ var service_index := _service_index(membership,groups,true)
+ var can_attach: bool=not service_index.all.is_empty()
  var states := {}
  for consumer in consumers:
-  var selected := -1
-  var attachment := -1
-  var nearest := INF
-  for node in nodes:
-   var group: Dictionary=groups[membership[node.id]]
-   if not node.service or adjacency[node.id].is_empty() or (group.generation_kw<=0 and group.ports.is_empty()): continue
-   var distance: float=node.position.distance_squared_to(consumer.position)
-   if distance<=RANGE*RANGE and distance<nearest:
-    nearest=distance
-    selected=group.id
-    attachment=node.id
+  var attachment := _nearest_service_node(consumer.position,service_index) if can_attach else -1
+  var selected: int=membership[attachment] if attachment!=-1 else -1
   var demand: float=maxf(0,consumer.demand_kw)
   states[consumer.id]={"connected":selected!=-1,"powered":false,"ratio":0.0,"demand_kw":demand,"supplied_kw":0.0,"group":selected,"node":attachment}
   if selected!=-1:
@@ -261,6 +321,64 @@ func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, exp
      if path.size()>1: routes.append({"points":path,"length":path_length(path)})
  last_state={"consumers":states,"groups":groups,"import_kw":total_import,"export_kw":total_export,"cost_doth":cost,"revenue_doth":revenue,"routes":routes,"billing_active":hours>0}
  return last_state
+
+# These buckets are solve-local, not published or retained across revisions.
+# For power, eligibility includes the freshly computed generation and ports;
+# water deliberately accepts service nodes even on unserved pipe components.
+func _service_index(membership: Dictionary, groups: Array, require_power_source: bool = false) -> Dictionary:
+ var eligible := []
+ var cells := {}
+ var indexable := true
+ for node in nodes:
+  if not node.service or adjacency[node.id].is_empty(): continue
+  if require_power_source:
+   var group: Dictionary=groups[membership[node.id]]
+   if group.generation_kw<=0 and group.ports.is_empty(): continue
+  # Public nodes may be reordered. Only canonical order permits ID-based
+  # tie breaking across buckets; otherwise scan in the caller's order.
+  if indexable and not eligible.is_empty() and node.id<eligible[-1].id:
+   cells.clear()
+   indexable=false
+  eligible.append(node)
+  if not indexable: continue
+  var position: Vector2=node.position
+  if not _service_indexable(position):
+   # Preserve exhaustive selection on unusual coordinates instead of narrowing
+   # a Vector2i cell coordinate beyond the supported integer range.
+   cells.clear()
+   indexable=false
+   continue
+  var cell := _service_cell(position)
+  if not cells.has(cell): cells[cell]=[]
+  cells[cell].append(node)
+ return {"all":eligible,"cells":cells}
+
+func _service_indexable(position: Vector2) -> bool:
+ return position.is_finite() and absf(position.x)<=SERVICE_CELL_LIMIT and absf(position.y)<=SERVICE_CELL_LIMIT
+
+func _service_cell(position: Vector2) -> Vector2i:
+ return Vector2i(floori(position.x/SERVICE_CELL),floori(position.y/SERVICE_CELL))
+
+func _nearest_service_node(position: Vector2, service_index: Dictionary) -> int:
+ if not position.is_finite(): return -1
+ var cells: Dictionary=service_index.cells
+ var indexed := not cells.is_empty() and _service_indexable(position)
+ var cell := _service_cell(position) if indexed else Vector2i.ZERO
+ var offsets := 1 if indexed else 0
+ var attachment := -1
+ var nearest := INF
+ for dy in range(-offsets,offsets+1):
+  for dx in range(-offsets,offsets+1):
+   var candidates: Array=cells.get(cell+Vector2i(dx,dy),NO_SERVICE_NODES) if indexed else service_index.all
+   for node in candidates:
+    var distance: float=node.position.distance_squared_to(position)
+    var id: int=node.id
+    # Rebuild emits ascending IDs; explicit ties preserve the first original
+    # node even when a later-ID bucket is traversed first.
+    if distance<=RANGE*RANGE and (distance<nearest or (indexed and distance==nearest and id<attachment)):
+     nearest=distance
+     attachment=id
+ return attachment
 
 func _find_node(p: Vector2) -> int:
  for node in nodes:

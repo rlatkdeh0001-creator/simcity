@@ -80,19 +80,11 @@ func remove_pipe(id: int) -> bool:
 func solve(consumers: Array, budget: float = INF, days: float = 0.0, export_multiplier:float=1.0) -> Dictionary:
  if not is_finite(days) or days<0: days=0
  budget=maxf(0,budget)
- geometry.rebuild()
  var groups := []
  var membership := {}
- for node in geometry.nodes:
-  if membership.has(node.id): continue
-  var group := {"id":groups.size(),"nodes":[],"ports":[],"consumers":[],"water_sources":[],"sewage_sinks":[],"water_capacity":0.0,"sewage_capacity":0.0,"demand":0.0,"water_supplied":0.0,"sewage_generated":0.0,"sewage_treated":0.0,"water_import":0.0,"water_export":0.0,"sewage_export":0.0}
-  var queue := [node.id]
-  while not queue.is_empty():
-   var id: int=queue.pop_back()
-   if membership.has(id): continue
-   membership[id]=group.id
-   group.nodes.append(id)
-   for adjacent in geometry.adjacency[id]: queue.append(adjacent)
+ for members in geometry.network_components():
+  var group := {"id":groups.size(),"nodes":members,"ports":[],"consumers":[],"water_sources":[],"sewage_sinks":[],"water_capacity":0.0,"sewage_capacity":0.0,"demand":0.0,"water_supplied":0.0,"sewage_generated":0.0,"sewage_treated":0.0,"water_import":0.0,"water_export":0.0,"sewage_export":0.0}
+  for id in members: membership[id]=group.id
   groups.append(group)
  for facility in facilities:
   var id: int=geometry._find_node(facility.position)
@@ -107,18 +99,12 @@ func solve(consumers: Array, budget: float = INF, days: float = 0.0, export_mult
  for port in geometry.ports:
   var id: int=geometry._find_node(port.position)
   if not geometry.adjacency[id].is_empty(): groups[membership[id]].ports.append(port)
+ var service_index: Dictionary=geometry._service_index(membership,groups)
+ var can_attach: bool=not service_index.all.is_empty()
  var states := {}
  for consumer in consumers:
-  var attachment := -1
-  var selected := -1
-  var nearest := INF
-  for node in geometry.nodes:
-   if not node.service or geometry.adjacency[node.id].is_empty(): continue
-   var distance: float=node.position.distance_squared_to(consumer.position)
-   if distance<=RANGE*RANGE and distance<nearest:
-    nearest=distance
-    attachment=node.id
-    selected=membership[node.id]
+  var attachment: int=geometry._nearest_service_node(consumer.position,service_index) if can_attach else -1
+  var selected: int=membership[attachment] if attachment!=-1 else -1
   var demand: float=consumer.demand_m3_day
   if not is_finite(demand): demand=0
   demand=maxf(0,demand)

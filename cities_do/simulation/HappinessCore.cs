@@ -17,7 +17,7 @@ public partial class HappinessCore:RefCounted
         ApplyConfiguration(snapshot);
     }
     private void ApplyConfiguration(ConfigurationSnapshot config)
-    {_goods=config.Goods;_commute=config.Commute;_garbage=config.Garbage;_tax=config.Tax;_fireMultiplier=config.FireMultiplier;_targetCache.Clear();}
+    {_goods=config.Goods;_commute=config.Commute;_garbage=config.Garbage;_tax=config.Tax;_fireMultiplier=config.FireMultiplier;_targetCache.Clear();_scores.Clear();}
     private static double Number(D d,string key)=>d.TryGetValue(key,out var v)?v.AsDouble():0;
     public D Score(D input)
     {

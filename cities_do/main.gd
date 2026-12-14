@@ -338,7 +338,8 @@ func _process(delta: float):
 	if labor_panel!=null:labor_panel.position.x=maxf(8,get_viewport_rect().size.x-490)
 	if city.buildings.size()!=before_buildings or (labor_panel!=null and labor_panel.visible): refresh()
 	# Simulation/billing runs regardless of the power tab or visual pause.
-	var utility_state:Dictionary=city.advance_utilities(delta)
+	# The live scene only reads service rows. Editor and worker changes are journalled.
+	var utility_state:Dictionary=city.advance_utilities(delta,true)
 	power_snapshot = utility_state.power
 	water_snapshot = utility_state.water
 	if water_overlay != null: water_overlay.update_state(delta)

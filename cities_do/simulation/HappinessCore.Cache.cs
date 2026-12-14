@@ -9,7 +9,12 @@ public partial class HappinessCore
     private readonly record struct ScoreInputs(double Employment,double Health,double Police,double Fire,double Education,double Park,double Housing,double Pollution,int Landmark,double Goods,double Tax);
     // Utility flags gate the target, not its factors. Keep an owned, read-only factor
     // snapshot with the supplied score so that an outage or repair can reuse both.
-    private sealed record ScoredFactors(double SuppliedTarget,D Factors);
+    private sealed record ScoredFactors(double SuppliedTarget,D Factors)
+    {
+        // Only the publication owner calls this after parallel preparation joins.
+        private System.Collections.Immutable.ImmutableDictionary<string,double>? _frozen;
+        internal System.Collections.Immutable.ImmutableDictionary<string,double> Frozen()=>_frozen??=FreezeFactors(Factors);
+    }
     private readonly record struct BuildingScore(ScoredFactors Scoring,bool Supplied)
     {
         internal double Target=>Supplied?Scoring.SuppliedTarget:0;
@@ -22,7 +27,16 @@ public partial class HappinessCore
     private readonly Dictionary<long,CachedTarget> _targetCache=new();
     private double[] _indexedRoads=System.Array.Empty<double>();
     private long _targetEvaluations,_pollutionEvaluations;
-    public D CacheStats()=>new D {["target_evaluations"]=_targetEvaluations,["pollution_evaluations"]=_pollutionEvaluations};
+    // Per-core, bounded, serial-only interning. Distinguish -0.0 from +0.0 in
+    // factor values (record equality otherwise merges them). Never publish D.
+    private readonly Dictionary<(ScoreInputs,int),ScoredFactors> _scores=new();
+    private long _scoreMaterializations;
+    public D CacheStats()=>new D {["target_evaluations"]=_targetEvaluations,["pollution_evaluations"]=_pollutionEvaluations,["score_materializations"]=_scoreMaterializations};
+    private static int ZeroSigns(ScoreInputs x)
+    {
+        static int Bit(double v,int bit)=>v==0 && double.IsNegative(v)?bit:0;
+        return Bit(x.Pollution,1)|Bit(x.Goods,2)|Bit(x.Tax,4)|Bit(x.Housing,8);
+    }
     private CachedTarget Cache(long id)
     {if(!_targetCache.TryGetValue(id,out var value))_targetCache[id]=value=new();return value;}
     private double CachedPollution(Building b)
@@ -35,10 +49,17 @@ public partial class HappinessCore
     {
         var cache=Cache(b.Id);if(cache.Inputs.HasValue&&cache.Inputs.Value==inputs)return cache.Scoring!;
         cache.Inputs=inputs;_targetEvaluations++;
-        return cache.Scoring=EvaluateScore(inputs);
+        var key=(inputs,ZeroSigns(inputs));
+        if(!_scores.TryGetValue(key,out var score))
+        {
+            if(_scores.Count>=1024)_scores.Clear();
+            _scores.Add(key,score=EvaluateScore(inputs));
+        }
+        return cache.Scoring=score;
     }
     private ScoredFactors EvaluateScore(ScoreInputs inputs)
     {
+        System.Threading.Interlocked.Increment(ref _scoreMaterializations);
         using var input=new D {["employment"]=inputs.Employment,["power"]=true,["water"]=true,
             ["health"]=inputs.Health,["police"]=inputs.Police,["fire"]=inputs.Fire,["education"]=inputs.Education,
             ["goods"]=inputs.Goods,["tax"]=inputs.Tax,["park"]=inputs.Park,["housing"]=inputs.Housing,["pollution_noise"]=inputs.Pollution,["landmark"]=inputs.Landmark};
