@@ -8,7 +8,7 @@
   "width_m": 32.0,
   "length_m": 32.0,
   "triangles": 83403,
-  "model": "res://assets/services/waste-recycling-center.glb",
+  "model": "res://assets/services/waste-recycling-center-v2.glb",
   "preview": "res://assets/services/waste-recycling-center.png",
   "spec": "res://assets/services/specs/waste-recycling-center.json",
   "source": "assets/waste-study/recycling-center/building.blend",

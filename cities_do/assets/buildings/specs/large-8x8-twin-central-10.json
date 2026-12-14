@@ -8,7 +8,7 @@
   "width_m": 32.0,
   "length_m": 32.0,
   "triangles": 87036,
-  "model": "res://assets/buildings/models/large-8x8-twin-central-10.glb",
+  "model": "res://assets/buildings/models/large-8x8-twin-central-10-v2.glb",
   "preview": "res://assets/buildings/large-8x8-twin-central-10.png",
   "spec": "res://assets/buildings/specs/large-8x8-twin-central-10.json",
   "source": "assets/commercial-study/large-8x8-twin-central-10/building.blend",

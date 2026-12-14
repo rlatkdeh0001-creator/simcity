@@ -10,7 +10,7 @@
   ],
   "height_m": 10.07,
   "storeys": 3,
-  "model": "res://assets/services/fire-station.glb",
+  "model": "res://assets/services/fire-station-v2.glb",
   "preview": "res://assets/services/fire-station.png",
   "source": "assets/fire-study/fire-station/building.blend",
   "front_axis": [

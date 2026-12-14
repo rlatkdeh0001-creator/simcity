@@ -8,7 +8,7 @@
   "width_m": 32.0,
   "length_m": 32.0,
   "triangles": 26460,
-  "model": "res://assets/services/power-coal.glb",
+  "model": "res://assets/services/power-coal-v2.glb",
   "preview": "res://assets/services/power-coal.png",
   "spec": "res://assets/services/specs/power-coal.json",
   "source": "assets/power-study/coal/building.blend",

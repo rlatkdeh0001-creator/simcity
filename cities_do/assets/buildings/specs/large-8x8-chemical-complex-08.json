@@ -8,7 +8,7 @@
   "width_m": 32.0,
   "length_m": 32.0,
   "triangles": 44496,
-  "model": "res://assets/buildings/models/large-8x8-chemical-complex-08.glb",
+  "model": "res://assets/buildings/models/large-8x8-chemical-complex-08-v2.glb",
   "preview": "res://assets/buildings/large-8x8-chemical-complex-08.png",
   "spec": "res://assets/buildings/specs/large-8x8-chemical-complex-08.json",
   "source": "assets/industrial-study/large-8x8-chemical-complex-08/building.blend",

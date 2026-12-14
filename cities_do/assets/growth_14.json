@@ -27,7 +27,7 @@
         1030.2196
       ],
       "lot_width_px": 537.7650000000001,
-      "model": "res://assets/buildings/models/medium-2x2-multiplex-01.glb",
+      "model": "res://assets/buildings/models/medium-2x2-multiplex-01-v2.glb",
       "spec": "res://assets/buildings/specs/medium-2x2-multiplex-01.json",
       "height_m": 17.990001678466797,
       "width_m": 8.0,
@@ -161,7 +161,7 @@
         1031.3014
       ],
       "lot_width_px": 478.8805,
-      "model": "res://assets/buildings/models/medium-2x2-corner-villa-02.glb",
+      "model": "res://assets/buildings/models/medium-2x2-corner-villa-02-v2.glb",
       "spec": "res://assets/buildings/specs/medium-2x2-corner-villa-02.json",
       "height_m": 21.040000915527344,
       "width_m": 8.0,
@@ -295,7 +295,7 @@
         1024.8632
       ],
       "lot_width_px": 326.7454,
-      "model": "res://assets/buildings/models/large-2x2-slim-tower-01.glb",
+      "model": "res://assets/buildings/models/large-2x2-slim-tower-01-v2.glb",
       "spec": "res://assets/buildings/specs/large-2x2-slim-tower-01.json",
       "height_m": 33.23999786376953,
       "width_m": 8.0,
@@ -429,7 +429,7 @@
         1012.8488
       ],
       "lot_width_px": 275.92569999999995,
-      "model": "res://assets/buildings/models/large-2x2-pencil-tower-02.glb",
+      "model": "res://assets/buildings/models/large-2x2-pencil-tower-02-v2.glb",
       "spec": "res://assets/buildings/specs/large-2x2-pencil-tower-02.json",
       "height_m": 39.339996337890625,
       "width_m": 8.0,
@@ -563,7 +563,7 @@
         1027.9704
       ],
       "lot_width_px": 660.2013999999999,
-      "model": "res://assets/buildings/models/medium-2x2-neighborhood-01.glb",
+      "model": "res://assets/buildings/models/medium-2x2-neighborhood-01-v2.glb",
       "spec": "res://assets/buildings/specs/medium-2x2-neighborhood-01.json",
       "height_m": 13.389999389648438,
       "width_m": 8.0,
@@ -697,7 +697,7 @@
         1029.5611
       ],
       "lot_width_px": 573.6099999999999,
-      "model": "res://assets/buildings/models/medium-2x2-cafe-building-02.glb",
+      "model": "res://assets/buildings/models/medium-2x2-cafe-building-02-v2.glb",
       "spec": "res://assets/buildings/specs/medium-2x2-cafe-building-02.json",
       "height_m": 16.440000534057617,
       "width_m": 8.0,
@@ -831,7 +831,7 @@
         1032.5367
       ],
       "lot_width_px": 411.6389,
-      "model": "res://assets/buildings/models/large-2x2-slim-office-01.glb",
+      "model": "res://assets/buildings/models/large-2x2-slim-office-01-v2.glb",
       "spec": "res://assets/buildings/specs/large-2x2-slim-office-01.json",
       "height_m": 25.59000015258789,
       "width_m": 8.0,
@@ -965,7 +965,7 @@
         1028.6555
       ],
       "lot_width_px": 342.7878,
-      "model": "res://assets/buildings/models/large-2x2-boutique-hotel-02.glb",
+      "model": "res://assets/buildings/models/large-2x2-boutique-hotel-02-v2.glb",
       "spec": "res://assets/buildings/specs/large-2x2-boutique-hotel-02.json",
       "height_m": 31.690000534057617,
       "width_m": 8.0,
@@ -1099,7 +1099,7 @@
         984.1656
       ],
       "lot_width_px": 801.9802,
-      "model": "res://assets/buildings/models/medium-2x2-bakery-01.glb",
+      "model": "res://assets/buildings/models/medium-2x2-bakery-01-v2.glb",
       "spec": "res://assets/buildings/specs/medium-2x2-bakery-01.json",
       "height_m": 8.420000076293945,
       "width_m": 8.0,
@@ -1233,7 +1233,7 @@
         1026.0513
       ],
       "lot_width_px": 764.6581,
-      "model": "res://assets/buildings/models/medium-2x2-electronics-02.glb",
+      "model": "res://assets/buildings/models/medium-2x2-electronics-02-v2.glb",
       "spec": "res://assets/buildings/specs/medium-2x2-electronics-02.json",
       "height_m": 10.630000114440918,
       "width_m": 8.0,
@@ -1635,7 +1635,7 @@
         824.7511
       ],
       "lot_width_px": 801.9802,
-      "model": "res://assets/buildings/models/small-4x4-logistics-01.glb",
+      "model": "res://assets/buildings/models/small-4x4-logistics-01-v2.glb",
       "spec": "res://assets/buildings/specs/small-4x4-logistics-01.json",
       "height_m": 5.53000020980835,
       "width_m": 16.0,
@@ -1769,7 +1769,7 @@
         826.4454
       ],
       "lot_width_px": 801.9802,
-      "model": "res://assets/buildings/models/small-4x4-metalshop-02.glb",
+      "model": "res://assets/buildings/models/small-4x4-metalshop-02-v2.glb",
       "spec": "res://assets/buildings/specs/small-4x4-metalshop-02.json",
       "height_m": 5.644999980926514,
       "width_m": 16.0,

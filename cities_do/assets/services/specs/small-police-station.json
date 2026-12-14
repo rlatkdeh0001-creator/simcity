@@ -10,7 +10,7 @@
   ],
   "height_m": 4.995,
   "storeys": 1,
-  "model": "res://assets/services/small-police-station.glb",
+  "model": "res://assets/services/small-police-station-v2.glb",
   "preview": "res://assets/services/small-police-station.png",
   "source": "assets/police-study/small-police-station/building.blend",
   "front_axis": [

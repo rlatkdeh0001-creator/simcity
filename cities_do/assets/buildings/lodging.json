@@ -52,7 +52,7 @@
       "lodging": true,
       "lodging_type": "motel",
       "growth_enabled": false,
-      "model": "res://assets/buildings/models/small-2x2-motel-01.glb",
+      "model": "res://assets/buildings/models/small-2x2-motel-01-v2.glb",
       "texture": "res://assets/buildings/small-2x2-motel-01.png",
       "image_size": [
         900,
@@ -87,7 +87,7 @@
       "lodging": true,
       "lodging_type": "motel",
       "growth_enabled": false,
-      "model": "res://assets/buildings/models/medium-2x2-motel-02.glb",
+      "model": "res://assets/buildings/models/medium-2x2-motel-02-v2.glb",
       "texture": "res://assets/buildings/medium-2x2-motel-02.png",
       "image_size": [
         900,
@@ -122,7 +122,7 @@
       "lodging": true,
       "lodging_type": "motel",
       "growth_enabled": false,
-      "model": "res://assets/buildings/models/small-4x4-motel-03.glb",
+      "model": "res://assets/buildings/models/small-4x4-motel-03-v2.glb",
       "texture": "res://assets/buildings/small-4x4-motel-03.png",
       "image_size": [
         900,
@@ -192,7 +192,7 @@
       "lodging": true,
       "lodging_type": "hotel",
       "growth_enabled": false,
-      "model": "res://assets/buildings/models/medium-4x4-hotel-01.glb",
+      "model": "res://assets/buildings/models/medium-4x4-hotel-01-v2.glb",
       "texture": "res://assets/buildings/medium-4x4-hotel-01.png",
       "image_size": [
         900,
@@ -227,7 +227,7 @@
       "lodging": true,
       "lodging_type": "hotel",
       "growth_enabled": false,
-      "model": "res://assets/buildings/models/large-4x4-hotel-02.glb",
+      "model": "res://assets/buildings/models/large-4x4-hotel-02-v2.glb",
       "texture": "res://assets/buildings/large-4x4-hotel-02.png",
       "image_size": [
         900,
@@ -262,7 +262,7 @@
       "lodging": true,
       "lodging_type": "hotel",
       "growth_enabled": false,
-      "model": "res://assets/buildings/models/large-8x8-hotel-03.glb",
+      "model": "res://assets/buildings/models/large-8x8-hotel-03-v2.glb",
       "texture": "res://assets/buildings/large-8x8-hotel-03.png",
       "image_size": [
         900,

@@ -8,7 +8,7 @@
   "width_m": 16.0,
   "length_m": 16.0,
   "triangles": 36840,
-  "model": "res://assets/buildings/models/large-4x4-chemical-06.glb",
+  "model": "res://assets/buildings/models/large-4x4-chemical-06-v2.glb",
   "preview": "res://assets/buildings/large-4x4-chemical-06.png",
   "spec": "res://assets/buildings/specs/large-4x4-chemical-06.json",
   "source": "assets/industrial-study/large-4x4-chemical-06/building.blend",

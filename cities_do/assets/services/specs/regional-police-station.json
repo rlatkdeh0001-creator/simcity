@@ -10,7 +10,7 @@
   ],
   "height_m": 22.475,
   "storeys": 4,
-  "model": "res://assets/services/regional-police-station.glb",
+  "model": "res://assets/services/regional-police-station-v2.glb",
   "preview": "res://assets/services/regional-police-station.png",
   "source": "assets/police-study/regional-police-station/building.blend",
   "front_axis": [

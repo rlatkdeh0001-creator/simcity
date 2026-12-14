@@ -8,7 +8,7 @@
   "width_m": 16.0,
   "length_m": 16.0,
   "triangles": 44472,
-  "model": "res://assets/buildings/models/medium-4x4-office-retail-05.glb",
+  "model": "res://assets/buildings/models/medium-4x4-office-retail-05-v2.glb",
   "preview": "res://assets/buildings/medium-4x4-office-retail-05.png",
   "spec": "res://assets/buildings/specs/medium-4x4-office-retail-05.json",
   "source": "assets/commercial-study/medium-4x4-office-retail-05/building.blend",
