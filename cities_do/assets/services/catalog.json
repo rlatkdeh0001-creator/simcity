@@ -195,7 +195,7 @@
       ],
       "height_m": 5.985,
       "storeys": 1,
-      "model": "res://assets/services/small-fire-station-v2.glb",
+      "model": "res://assets/services/small-fire-station-v3.glb",
       "preview": "res://assets/services/small-fire-station.png",
       "source": "assets/fire-study/small-fire-station/building.blend",
       "front_axis": [
@@ -384,7 +384,7 @@
       ],
       "height_m": 4.995,
       "storeys": 1,
-      "model": "res://assets/services/small-police-station-v2.glb",
+      "model": "res://assets/services/small-police-station-v3.glb",
       "preview": "res://assets/services/small-police-station.png",
       "source": "assets/police-study/small-police-station/building.blend",
       "front_axis": [

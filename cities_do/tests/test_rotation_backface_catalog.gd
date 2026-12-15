@@ -1,7 +1,13 @@
 extends SceneTree
-## Approved v2 models. Independent of both the catalog and the import cache.
+## Approved backface models. Independent of both the catalog and the import cache.
 const Buildings = preload("res://core/building_catalog.gd")
 const Facilities = preload("res://core/public_facilities.gd")
+const SIDEWALL_V3 := [
+	"small-fire-station",
+	"small-police-station",
+	"small-4x4-logistics-01",
+	"small-4x4-metalshop-02",
+]
 # ID, registration family, cells X/Z, audited top and minimum Y in metres.
 # Lodging audit exports use source coordinates, unlike the bottom-zero game exports.
 const ROWS := [
@@ -95,7 +101,7 @@ func run() -> void:
 		var folder := "buildings" if private_lot else ("landmarks" if family == "landmark" else "services")
 		var base := "res://assets/" + folder + "/"
 		var stem := base + ("models/" if private_lot else "") + id
-		var path := stem + "-v2.glb"
+		var path := stem + ("-v3.glb" if id in SIDEWALL_V3 else "-v2.glb")
 		seen[id] = true
 		var entry: Dictionary
 		if private_lot:
@@ -116,7 +122,7 @@ func run() -> void:
 				var live: Dictionary = facilities.entries.get(id, {})
 				var engine := family if family in ["power", "landmark"] else "none"
 				check(live.get("model") == path and live.get("engine") == engine, id + " public loader and role")
-		if not check(entry.get("model") == path, id + " primary v2 path"): continue
+		if not check(entry.get("model") == path, id + " primary model path"): continue
 		var image := base + id + ".png"
 		check(entry.get("texture" if private_lot else "preview") == image and FileAccess.file_exists(image), id + " original PNG path")
 		if family in ["growth", "registered", "power", "waste", "emergency"]:
@@ -138,6 +144,9 @@ func run() -> void:
 		var updated_nodes := {}
 		var original := bounds_for(stem + ".glb", marker, row[3], previous_nodes)
 		var current := bounds_for(path, marker, row[3], updated_nodes)
+		if id in SIDEWALL_V3:
+			var v2 := bounds_for(stem + "-v2.glb", marker, row[3], {})
+			check(current == v2, id + " unchanged v2 bounds and datum")
 		if family == "lodging":
 			check(not entry.has("render_height_offset_m") and current.position.y == 0.0 and current == original, id + " exact lodging datum and envelope without render correction")
 			check(not previous_nodes.is_empty(), id + " imported original lodging nodes")
