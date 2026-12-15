@@ -1,5 +1,9 @@
 # CITIES_DO 스킬 인계장
 
+## R1 열린 트렌치와 도로 입력 (cities-gpt)
+
+기존 로컬 `software-development/test-driven-development`, `systematic-debugging`, `godot-windows-validation`, `requesting-code-review` 절차를 적용한다. 새 외부 설치·업스트림 고정 SHA·라이선스/NOTICE 변경 없음. 도로 입력 높이와 화면 투영을 구분하고, `tools/run_dotnet.py`를 거쳐 격리한 실제 창에서 `test_r1_trench_ui.gd`로 눌러서 놓기와 지하 전환을 확인한다. [수정 파일·관련 시험·캡처 및 범위](design/R1_ROAD_TOOLS_RESULT_KO.md). 사용자 지시로 작업과 병합 모두 관련 시험만 실행하며 전수·성능 측정은 하지 않는다.
+
 ## E5e 건물 그리기 순서·30만 첫 화면 (2026-12-04, cities-gpt)
 
 구현 `25ce8171f1`의 `cities_do/core/isometric_order.gd`와 `cities_do/tests/test_isometric_order_e5e.gd`는 투영 이웃 탐색·동점·순환·편집 뒤 결과를 구버전 Git blob과 바이트 단위로 대조한다. 로컬 `godot-scale-regression/references/cache-and-spatial-correctness.md`에는 선후관계 보존, 기존 조건이 실제로 ID를 읽는 시점, 정적 진입점의 도형 개수 기준을 보강했다. `godot-windows-validation`의 실창 확인과 `spike`의 리허설→별도 본측정을 적용했다. 새 외부 도구 설치·업스트림 개정·라이선스/NOTICE 변경 없음. 검증은 `tools/run_dotnet.py` 경유: 순서 215/215, 30만 안정 표시 43.988초, E8 30만 회전은 재방문까지 지연이 커 현 구현 채택 기준 미달. D27 3쌍, 전수의 실제 통과 수, 네이티브 시점 및 추적 한계는 [E5e 결과와 증거 묶음](../artifacts/e5e-draw-order-20261204/RESULT_KO.md)에 있다. 전역 비이차 복잡도나 E8 병합을 주장하지 않는다.

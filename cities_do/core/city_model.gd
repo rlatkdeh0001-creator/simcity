@@ -866,11 +866,16 @@ func _add_height_road(points: PackedVector2Array, heights_m: PackedFloat64Array,
 		addition.heights_m=PackedFloat64Array()
 		for point:Vector2 in addition.points:addition.heights_m.append(preload("res://core/road_height.gd").height_at(road,point))
 	if sunken:
-		# Open trench walls cannot be opened by a same-level junction box.
-		var layered:Dictionary=RoadJunctions.analyze(roads+additions)
+		const Height=preload("res://core/road_height.gd")
+		var combined:=roads+additions
+		var layered:Dictionary=RoadJunctions.analyze(combined)
 		for patch:Dictionary in layered.junctions+layered.joins:
-			var level:float=float(patch.get("height_m",0))
-			if level< -.0001 and level>=preload("res://core/road_height.gd").PORTAL_M-.0001 and (patch in layered.junctions or patch.has("box")):return {"ok":false,"reason":"트렌치 안에는 교차로를 만들 수 없습니다"}
+			var level:float=patch.height_m
+			if level>=-Height.EPS or level<Height.PORTAL_M-Height.EPS:continue
+			if patch.transition and not patch.has("box"):continue
+			# Only level trench arms may form a junction or a width-change box.
+			for id:int in layered.nodes[patch.key].road_ids:
+				if not Height.flat_trench_at(combined[id],patch.position):return {"ok":false,"reason":"트렌치 안에는 교차로를 만들 수 없습니다"}
 	var support_plan:Dictionary=preload("res://core/road_height.gd").supports(self,road)
 	if not support_plan.ok:return support_plan
 	for addition:Dictionary in additions:

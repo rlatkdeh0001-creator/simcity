@@ -2,6 +2,7 @@ extends RefCounted
 const Profile=preload("res://core/road_profile.gd")
 ## E1/E2 height geometry. Units: horizontal city cells (4m), vertical metres.
 const EPS := .0001
+const TRENCH_M := -5.0
 const SHALLOWEST_ROAD_TUNNEL_M := -10.0
 ## E2 portal: road surface = -(4.5m clearance + 1.0m cover slab + 0.5m portal beam).
 const PORTAL_CLEARANCE_M := 4.5
@@ -124,7 +125,9 @@ static func surface_ribbons(road:Dictionary)->Array[PackedVector2Array]:
  for piece:Dictionary in open_pieces(road):
   for ribbon:PackedVector2Array in geometry.ribbons(piece.points,float(road.width),true,true):result.append(ribbon)
  return result
-## Reversible placeholder relation only (config depth_cost is disabled and unpriced).
+static func _flat_trench_span(a:float,b:float)->bool:
+ return absf(a-TRENCH_M)<=EPS and absf(b-TRENCH_M)<=EPS and absf(a-b)<=EPS
+## R1 fixes the flat trench factor only. Other spans retain the unpriced placeholder.
 static func depth_cost_factor(road:Dictionary)->float:
  var settings:Dictionary=config.get("depth_cost",{})
  var reference:float=maxf(EPS,float(settings.get("reference_depth_m",10.0)))
@@ -135,7 +138,8 @@ static func depth_cost_factor(road:Dictionary)->float:
  for i in range(1,heights.size()):
   var length:float=road.points[i-1].distance_to(road.points[i])
   var depth:=maxf(0.0,-(heights[i-1]+heights[i])/2)
-  weighted+=length*(1.0+pow(depth/reference,exponent));total+=length
+  var factor:=2.0 if _flat_trench_span(heights[i-1],heights[i]) else 1.0+pow(depth/reference,exponent)
+  weighted+=length*factor;total+=length
  return weighted/total if total>EPS else 1.0
 static func usable_under_deck(road:Dictionary,polygon:PackedVector2Array)->bool:
  # Parks may use open space, never the earth-filled part below the +5m abutment.
@@ -221,6 +225,19 @@ static func same_level_contact(a:Dictionary,b:Dictionary)->bool:
    for point:Vector2 in hits:
     if absf(height_at(a,point)-height_at(b,point))<EPS:return true
  return false
+## Check both sides of each incident vertex. A ramp may have a flat landing
+## elsewhere on its path; touching -5m on the slope is not a landing.
+static func flat_trench_at(road:Dictionary,point:Vector2)->bool:
+ if Profile.is_center_structure(road):return false
+ var points:PackedVector2Array=road.points
+ var heights:PackedFloat64Array=road.get("heights_m",PackedFloat64Array())
+ if heights.size()!=points.size():return false
+ var found:=false
+ for i in range(1,points.size()):
+  if point.distance_to(Geometry2D.get_closest_point_to_segment(point,points[i-1],points[i]))>2*EPS:continue
+  if not _flat_trench_span(heights[i-1],heights[i]):return false
+  found=true
+ return found
 static func validate(road:Dictionary,bounds:Vector2)->String:
  if not Profile.valid_selection(road.kind,road.lanes,int(road.get("major_side",1)),int(road.get("travel_dir",0))):return "도로 경로가 필요합니다"
  if road.has("road_variant") and Profile.branch_profile(road).is_empty() and not Profile.is_center_structure(road):return "지원하지 않는 분기 도로입니다"
@@ -229,9 +246,10 @@ static func validate(road:Dictionary,bounds:Vector2)->String:
  var heights:PackedFloat64Array=road.heights_m
  var error:=profile_error(road.points,heights,road.kind,bounds)
  if not error.is_empty():return error
- # New roads may slope through the open trench, but cannot stay flat there.
+ # Only ordinary two-way roads have a buildable open-trench level.
  for i in range(1,heights.size()):
   if heights[i]<-EPS and not covered_at(heights[i]) and absf(heights[i]-heights[i-1])<=EPS:
+   if _flat_trench_span(heights[i-1],heights[i]) and not Profile.is_center_structure(road):continue
    return "열린 트렌치에는 평탄한 도로를 만들 수 없습니다"
  return ""
 ## Whole-run grade check shared by roads and rail: a run is every consecutive

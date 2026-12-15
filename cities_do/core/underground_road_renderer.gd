@@ -3,18 +3,19 @@ extends RefCounted
 ## road surface, portal strip, portal mouth and cars in the trench) sits in one
 ## clip_children group per trench, drawn before WorldActors. Barriers above
 ## ground are retained pieces in TrenchBarriers, y-sorted together with WorldActors
-## and shown in both views. Covered parts are not drawn here: the underground view
+## and shown in both views except for surface-only cuts. Covered parts are not drawn here: the underground view
 ## paints them like metro tunnels (transit_view.gd).
 const Height=preload("res://core/road_height.gd")
 const Profile=preload("res://core/road_profile.gd")
 const Geometry=preload("res://core/road_geometry.gd")
 const Elevated=preload("res://core/elevated_road_renderer.gd")
+const Layout=preload("res://core/trench_layout.gd")
 const WALL:="retaining-wall-01/wall.png"
 const PORTAL:="tunnel-portal-01/portal.png"
 const WALL_STRIP_M:=9.0 # wall.png 720px at 80px/m
 const PORTAL_STRIP_M:=2.6 # portal.png 208px at 80px/m
 const BARRIER_M:=1.1 # Shared top 88px: barrier above ground; ground level is v=1.1m.
-const WALL_INSET:=.125 # retaining-wall-01 spec wall_thickness_m 0.5m: inner width W-1.0m.
+const WALL_INSET:=Layout.WALL_INSET
 const BARRIER_WIDTH:=.1 # 0.4m barrier top band (cells).
 const CENTER_BARRIER_HALF:=.0625 # 0.5m overall width in a 16m centre.
 const FAR_RAISE_M:=4.0 # Clip outline far edge raise (ASSET_REQUEST 5절 6번).
@@ -43,9 +44,11 @@ var vehicle_trench_lookups:=0
 var vehicle_trench_group_visits:=0
 var vehicle_trench_footprint_visits:=0
 var barriers:Array=[]
+var surface_nodes:Dictionary={}
 var portals:Array=[]
 var rail_silhouettes:Dictionary={}
 func _init(owner):owner_reference=weakref(owner)
+
 func project(point:Vector2,height_m:float)->Vector2:return renderer.elevated.project(point,height_m)
 func projected(polygon_value:PackedVector2Array,source:Dictionary)->PackedVector2Array:
  var result:=PackedVector2Array()
@@ -74,6 +77,7 @@ func barrier_piece(road:Dictionary,footprint:PackedVector2Array)->Elevated.Piece
  for point in footprint:depth=maxf(depth,renderer.iso(point).y)
  node.base_depth=depth;node.position.y=depth
  renderer.trench_actors.add_child(node);barriers.append(node)
+ if road.get("surface_only",false):surface_nodes[node]=true
  return node
 func rebuild():
  for trench:Trench in trenches:
@@ -83,13 +87,22 @@ func rebuild():
   trench.hide();trench.queue_free()
  for node in barriers:node.hide();node.queue_free()
  trenches.clear();barriers.clear();portals.clear()
- trenches_by_source.clear()
+ trenches_by_source.clear();surface_nodes.clear()
  var city=renderer.view.city
- for visual:Dictionary in city.road_visuals:
-  if not Height.sunken(visual):continue
-  # E4d retains a flat split/merge lead just above the trench. Do not
-  # admit the 0m lead through the legacy tolerance at the -EPS clip limit.
-  for part:Dictionary in Height.pieces_between(visual,Height.PORTAL_M,-Height.EPS,Profile.is_center_structure(visual)):build_trench(city,visual,part)
+ var cuts:Array=[]
+ for visual:Dictionary in Layout.visuals(city):
+  # Strict bounds keep flat 0m leads and exit remainders out of the trench.
+  var shallow:=Layout.surface_only(visual)
+  for part:Dictionary in Height.pieces_between(visual,Height.PORTAL_M,-Height.EPS,true):
+   if shallow:cuts.append({"visual":visual,"part":part,"patches":[]})
+   else:build_trench(city,visual,part)
+ for group:Dictionary in Layout.components(city,cuts):
+  var trench:=new_trench(false);surface_nodes[trench]=true
+  # At a join one arm's projected floor can cover the next arm's wall.
+  var faces:=piece("TrenchWalls",group.cuts[0].visual,PackedVector2Array()) if not group.patches.is_empty() else null
+  for cut:Dictionary in group.cuts:build_trench(city,cut.visual,cut.part,trench,cut.patches,faces)
+  for patch:Dictionary in group.patches.values():build_junction(city,trench,patch,faces)
+  if faces!=null:trench.add_child(faces)
  # E3b: rail trenches reuse the same clip group, walls, barriers and portal as a 10m structure.
  var routes=preload("res://core/transit_routes.gd")
  for route:Dictionary in city.transit_routes:
@@ -118,6 +131,7 @@ func rebuild():
     if first:node.world_bounds=Rect2(point,Vector2.ZERO);first=false
     else:node.world_bounds=node.world_bounds.expand(point)
   node.world_bounds=node.world_bounds.grow(2);node.queue_redraw()
+ sync_visibility()
 func trench_key(road:Dictionary)->Variant:return "rail:%d"%int(road.rail_route_id) if road.has("rail_route_id") else int(road.get("parcel_id",-1))
 ## E3b: trench track (ballast, then running strips) from the transit geometry, at its own depth.
 func rail_commands(road:Dictionary)->Array:
@@ -139,7 +153,11 @@ func rail_commands(road:Dictionary)->Array:
    command.color=Color.WHITE;command.uv=item.uv;command.texture=image
   result.append(command)
  return result
-func build_trench(city,visual:Dictionary,part:Dictionary):
+func new_trench(rail:bool)->Trench:
+ var trench:=Trench.new();trench.name="RailTrench" if rail else "UndergroundTrench";trench.z_index=7;trench.clip_children=CanvasItem.CLIP_CHILDREN_ONLY
+ renderer.add_child(trench);trenches.append(trench)
+ return trench
+func build_trench(city,visual:Dictionary,part:Dictionary,trench:Trench=null,patches:Array=[],faces:Elevated.Piece=null):
  var road:Dictionary=visual.duplicate();road.points=part.points;road.heights_m=part.heights_m
  var rail:=road.has("rail_route_id")
  var center:=Profile.is_center_structure(road)
@@ -171,13 +189,20 @@ func build_trench(city,visual:Dictionary,part:Dictionary):
  var median_right:=Profile.offset_path(points,-CENTER_BARRIER_HALF) if divided else PackedVector2Array()
  var asphalt_half:=half if rail else minf(Profile.asphalt_width(road)/2,half)
  var asphalt_left:=Profile.offset_path(points,asphalt_half);var asphalt_right:=Profile.offset_path(points,-asphalt_half)
- var trench:=Trench.new();trench.name="RailTrench" if rail else "UndergroundTrench";trench.z_index=7;trench.clip_children=CanvasItem.CLIP_CHILDREN_ONLY
- trench.source_ids=[trench_key(visual)] if rail else visual.get("source_ids",[visual.get("parcel_id",-1)]).duplicate()
- if trench.source_ids.is_empty():trench.source_ids=[visual.get("parcel_id",-1)]
- renderer.add_child(trench);trenches.append(trench)
- for id in trench.source_ids:
+ if trench==null:trench=new_trench(rail)
+ else:road.surface_only=true
+ var ids:Array=visual.get("source_ids",[])
+ if rail or ids.is_empty():ids=[trench_key(visual)]
+ for id in ids:
+  if not trench.source_ids.has(id):trench.source_ids.append(id)
   var owned:Array=trenches_by_source.get_or_add(id,[])
   if owned.is_empty() or owned[-1]!=trench:owned.append(trench)
+ var regions:Array[PackedVector2Array]=[];var mark_regions:Array[PackedVector2Array]=[]
+ var wall_regions:Array[PackedVector2Array]=[]
+ var bounds:=Vector2(city.width,city.height)
+ for patch:Dictionary in patches:
+  regions.append(patch.mask);mark_regions.append_array(patch.marks)
+  wall_regions.append(patch.mask);wall_regions.append_array(patch.gates)
  var body:=piece("TrenchBody",road,PackedVector2Array());trench.add_child(body)
  var markings:Array=[] if rail else Geometry.lane_marks(road)
  if not rail:markings.append_array(Geometry.shoulder_marks(road))
@@ -187,20 +212,16 @@ func build_trench(city,visual:Dictionary,part:Dictionary):
  var side_station:=Vector2.ZERO
  for i in range(1,points.size()):
   var footprint:=PackedVector2Array([left[i-1],left[i],right[i],right[i-1]])
-  trench.footprints.append(footprint)
-  # Clip outline = the ground footprint plus a band above its far edge raised 4m, so
-  # the end edges stay square (a raised end vertex would shear off a floor wedge).
-  trench.outlines.append(PackedVector2Array([project(left[i-1],0),project(left[i],0),project(right[i],0),project(right[i-1],0)]))
-  for pair in [[left,points],[right,points]]:
-   var edge:PackedVector2Array=pair[0]
-   var outward:Vector2=edge[i-1]-points[i-1]
-   if outward.x+outward.y<0:trench.outlines.append(PackedVector2Array([project(edge[i-1],0),project(edge[i],0),project(edge[i],raise),project(edge[i-1],raise)]))
-  polygon(body,projected(footprint,source),Color("c8cbc3"))
-  if not rail:polygon(body,projected(PackedVector2Array([asphalt_left[i-1],asphalt_left[i],asphalt_right[i],asphalt_right[i-1]]),source),Color("4c5659"))
+  for floor_shape in Geometry.outside_regions([footprint],regions):
+   trench.footprints.append(floor_shape);trench.outlines.append(renderer.project(floor_shape))
+   polygon(body,projected(floor_shape,source),Color("c8cbc3"))
+  if not rail:
+   var asphalt:=PackedVector2Array([asphalt_left[i-1],asphalt_left[i],asphalt_right[i],asphalt_right[i-1]])
+   for shape in Geometry.outside_regions([asphalt],regions):polygon(body,projected(shape,source),Color("4c5659"))
   for line in markings:
-   for clipped in Geometry2D.intersect_polyline_with_polygon(line,footprint):body.commands.append({"line":projected(clipped,source),"color":Color("e8e7dc"),"width":.65})
+   for clipped in Geometry2D.intersect_polyline_with_polygon(line,footprint):append_mark(body,clipped,source,bounds,mark_regions,Color("e8e7dc"),.65)
   if median.size()>=2:
-   for clipped in Geometry2D.intersect_polyline_with_polygon(median,footprint):body.commands.append({"line":projected(clipped,source),"color":Color("e8be57"),"width":.8})
+   for clipped in Geometry2D.intersect_polyline_with_polygon(median,footprint):append_mark(body,clipped,source,bounds,mark_regions,Color("e8be57"),.8)
   var ha:=Height.height_at(source,points[i-1]);var hb:=Height.height_at(source,points[i])
   for side in range(2):
    var edge:PackedVector2Array=left if side==0 else right
@@ -215,21 +236,62 @@ func build_trench(city,visual:Dictionary,part:Dictionary):
     outer_a=rim[i-1];outer_b=rim[i]
     side_station[side]+=span
    # Only the far wall's trench face looks at the camera; it is cut at the road surface.
-   if far:walls.append([a,b,ha,hb,u,-normal])
    if rail and normal.x+normal.y>Height.EPS:trench.near_edges.append(PackedVector2Array([project(a,0),project(b,0)]))
-   build_barrier(road,PackedVector2Array([a,b,outer_b,outer_a]),normal,u,far,span if center else -1.0)
+   var edges:Array=[PackedVector2Array([a,b])] if wall_regions.is_empty() else Geometry.visible_lines(PackedVector2Array([a,b]),bounds,wall_regions)
+   for visible:PackedVector2Array in edges:
+    var x:=visible[0];var y:=visible[-1];var phase:=u+a.distance_to(x)
+    if far:
+     # Raising the combined mask exposes the opposite arm through grass.
+     if faces==null:raised_outline(trench,x,y,raise)
+     walls.append([x,y,ha if x==a else Height.height_at(source,x),hb if y==b else Height.height_at(source,y),phase,-normal])
+    build_barrier(road,PackedVector2Array([x,y,outer_b+(y-b),outer_a+(x-a)]),normal,phase,far,span if center else -1.0)
   if divided:build_center_barrier(trench,road,PackedVector2Array([median_left[i-1],median_left[i],median_right[i],median_right[i-1]]),ha,hb,i)
  if rail:body.commands.append_array(rail_commands(road))
- for wall:Array in walls:band(body,wall[0],wall[1],0,0,wall[2],wall[3],wall[4],WALL,WALL_STRIP_M,BARRIER_M,shade(WALL_SHADE,wall[5]))
+ var wall_body:=body if faces==null else faces
+ for wall:Array in walls:band(wall_body,wall[0],wall[1],0,0,wall[2],wall[3],wall[4],WALL,WALL_STRIP_M,BARRIER_M,shade(WALL_SHADE,wall[5]))
  for end:int in [0,points.size()-1]:
   var h:=Height.height_at(source,points[end])
   if h>-2*Height.EPS:continue # Meets the at-grade road surface.
+  if visual.get("open_start",false) and points[end].distance_to(visual.points[0])<.001:continue
+  if visual.get("open_end",false) and points[end].distance_to(visual.points[-1])<.001:continue
+  if patches.any(func(p):return p.junction.position.distance_to(points[end])<.001):continue
   var tangent:Vector2=(points[1]-points[0]).normalized() if end==0 else (points[-1]-points[-2]).normalized()
   var inward:=tangent if end==0 else -tangent
   var a:Vector2=left[end];var b:Vector2=right[end]
   var visual_end:bool=points[end].distance_to(visual.points[0])<.001 or points[end].distance_to(visual.points[-1])<.001
   if absf(h-Height.portal_for(road))<.001 and not visual_end:build_portal(trench,road,a,b,inward,h)
-  elif not joined(city,visual,points[end],h):build_end_wall(trench,body,road,a,b,inward,h)
+  elif not joined(city,visual,points[end],h):build_end_wall(trench,wall_body,road,a,b,inward,h)
+func append_mark(body,line:PackedVector2Array,source:Dictionary,bounds:Vector2,regions:Array[PackedVector2Array],color:Color,width:float):
+ for visible:PackedVector2Array in ([line] if regions.is_empty() else Geometry.visible_lines(line,bounds,regions)):
+  body.commands.append({"line":projected(visible,source),"color":color,"width":width})
+## Keep the end sections square: lifting the footprint itself shears off a floor wedge.
+func raised_outline(trench:Trench,a:Vector2,b:Vector2,raise:float):
+ trench.outlines.append(PackedVector2Array([project(a,0),project(b,0),project(b,raise),project(a,raise)]))
+func build_junction(city,trench:Trench,patch:Dictionary,faces:Elevated.Piece):
+ var junction:Dictionary=patch.junction;var shape:PackedVector2Array=patch.shape
+ var h:float=junction.height_m
+ var road:={"surface_only":true,"points":junction.arms[0].points.slice(0,2),"heights_m":PackedFloat64Array([h,h]),"source_ids":trench.source_ids}
+ var body:=piece("TrenchJunction",road,shape);trench.add_child(body)
+ trench.footprints.append(shape);trench.outlines.append(renderer.project(shape))
+ polygon(body,projected(shape,road),Color("c8cbc3"))
+ for asphalt in Geometry2D.intersect_polygons(junction.asphalt,shape):polygon(body,projected(asphalt,road),Color("4c5659"))
+ if junction.get("taper",false):
+  var paint:=preload("res://core/road_transitions.gd").paint(junction)
+  if not paint.is_empty():
+   if paint.median.size()>=2:body.commands.append({"line":projected(paint.median,road),"color":Color("e8be57"),"width":.8})
+   for line in paint.white:body.commands.append({"line":projected(line,road),"color":Color("e8e7dc"),"width":.65})
+ var bounds:=Vector2(city.width,city.height)
+ for i in range(shape.size()):
+  if junction.get("taper",false) and i in [1,3]:continue # Both cross-sections meet the arms.
+  var a:=shape[i];var b:=shape[(i+1)%shape.size()]
+  var normal:=(b-a).orthogonal().normalized()
+  if Geometry2D.is_point_in_polygon((a+b)/2+normal*.001,shape):normal=-normal
+  var far:=normal.x+normal.y<0
+  for edge in Geometry.visible_lines(PackedVector2Array([a,b]),bounds,patch.gates):
+   var x:=edge[0];var y:=edge[-1]
+   if far:
+    band(faces,x,y,0,0,h,h,0,WALL,WALL_STRIP_M,BARRIER_M,shade(WALL_SHADE,-normal))
+   build_barrier(road,PackedVector2Array([x,y,y+normal*BARRIER_WIDTH,x+normal*BARRIER_WIDTH]),normal,0,far)
 func joined(city,visual:Dictionary,point:Vector2,h:float)->bool:
  if visual.has("rail_route_id"):
   for other:Dictionary in city.transit_routes:
@@ -237,8 +299,9 @@ func joined(city,visual:Dictionary,point:Vector2,h:float)->bool:
    for end:Vector2 in [other.points[0],other.points[-1]]:
     if end.distance_to(point)<.001 and absf(Height.height_at(other,end)-h)<.001:return true
   return false
- for other:Dictionary in city.road_visuals:
-  if other==visual or not Height.sunken(other):continue
+ var ids:Array=visual.get("source_ids",[visual.get("parcel_id",-1)])
+ for other:Dictionary in city.roads:
+  if ids.has(other.get("parcel_id",-1)) or not Height.sunken(other):continue
   for end:Vector2 in [other.points[0],other.points[-1]]:
    if end.distance_to(point)<.001 and absf(Height.height_at(other,end)-h)<.001:return true
  return false
@@ -380,4 +443,5 @@ func place_train(sprite:Sprite2D,structure:Dictionary,point:Vector2,pose:Diction
   sync_train_visibility(sprite)
 func sync_visibility():
  var view=renderer.view;var viewport:=Rect2(Vector2.ZERO,view.get_viewport_rect().size)
- for node in trenches+barriers:node.visible=viewport.intersects(Rect2(view.origin+node.world_bounds.position*view.map_zoom,node.world_bounds.size*view.map_zoom))
+ for node in trenches+barriers:
+  node.visible=not (view.transit_view.underground and surface_nodes.has(node)) and viewport.intersects(Rect2(view.origin+node.world_bounds.position*view.map_zoom,node.world_bounds.size*view.map_zoom))
