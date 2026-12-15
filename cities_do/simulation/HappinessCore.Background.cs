@@ -156,6 +156,7 @@ public partial class HappinessCore
     }
     private static ImmutableDictionary<string,double> FreezeFactors(D factors)
     {
+        if(factors.Count==0)return ImmutableDictionary<string,double>.Empty;
         var result=ImmutableDictionary.CreateBuilder<string,double>();
         foreach(var key in factors.Keys)result[key.AsString()]=factors[key].AsDouble();
         return result.ToImmutable();
@@ -167,7 +168,15 @@ public partial class HappinessCore
         foreach(long id in _workerBackground.States.Keys)
             if(!_states.ContainsKey(id))states.Remove(id);
         foreach(long id in _backgroundDirtyStates)
-            if(_states.TryGetValue(id,out var s))states[id]=new(s.Initialized,s.Actual,s.Target,s.Housing,s.Since,s.Outage,FreezeFactors(s.Factors));
+        {
+            if(!_states.TryGetValue(id,out var s))continue;
+            // A preview may be newer than the last scored bucket. Only reuse
+            // its immutable map for the very same source, never by ID alone.
+            var scoring=_targetCache.GetValueOrDefault(id)?.Scoring;
+            var factors=scoring!=null&&ReferenceEquals(scoring.Factors,s.Factors)
+                ?scoring.Frozen():FreezeFactors(s.Factors);
+            states[id]=new(s.Initialized,s.Actual,s.Target,s.Housing,s.Since,s.Outage,factors);
+        }
         _backgroundDirtyStates.Clear();
         var previews=_workerBackground.Previews.ToBuilder();
         foreach(long id in _workerBackground.Previews.Keys)
@@ -179,7 +188,7 @@ public partial class HappinessCore
         {
             var preview=Calculate(building);
             if(_backgroundPreviewSources.TryGetValue(building.Id,out var old)&&ReferenceEquals(old.Scoring,preview.Scoring)&&old.Supplied==preview.Supplied)continue;
-            previews[building.Id]=new(preview.Target,FreezeFactors(preview.Factors));
+            previews[building.Id]=new(preview.Target,preview.Scoring.Frozen());
             _backgroundPreviewSources[building.Id]=preview;
         }
         return new(states.ToImmutable(),previews.ToImmutable(),_elapsed,_cityHappiness);
@@ -196,16 +205,50 @@ public partial class HappinessCore
     {
         return ReadCityPreview(_publishedBackground,id);
     }
+    // One set of native string keys per capture. No Godot handles cross the
+    // snapshot boundary, including optional fixture data and polygon storage.
+    private sealed class BuildingKeys:IDisposable
+    {
+        private readonly Variant _id="id",_road="road",_level="level",_zone="zone",_position="position",
+            _polygon="polygon",_power="power",_water="water",_noise="noise",_occupants="occupants",
+            _eligible="eligible",_employed="employed",_students="students";
+        public void Dispose()
+        {
+            _id.Dispose();_road.Dispose();_level.Dispose();_zone.Dispose();_position.Dispose();_polygon.Dispose();
+            _power.Dispose();_water.Dispose();_noise.Dispose();_occupants.Dispose();_eligible.Dispose();
+            _employed.Dispose();_students.Dispose();
+        }
+        private static long Integer(D d,Variant key)=>d.TryGetValue(key,out var v)?v.AsInt64():0;
+        private static bool Enabled(D d,Variant key)=>d.TryGetValue(key,out var v)&&v.AsBool();
+        private HappinessPeople Fixture(D d)
+        {
+            int count=(int)Integer(d,_occupants),eligible=(int)Integer(d,_eligible),employed=(int)Integer(d,_employed);
+            if(!d.TryGetValue(_students,out var students))
+                return count==0&&eligible==0&&employed==0?EmptyPeople:new(count,eligible,employed,NoStudents);
+            using(students)
+            using(var a=students.AsGodotArray())
+                return new(count,eligible,employed,ImmutableArray.Create((int)a[0].AsInt64(),(int)a[1].AsInt64(),(int)a[2].AsInt64(),(int)a[3].AsInt64()));
+        }
+        internal BuildingSnapshot Capture(D d)
+        {
+            using var zone=d[_zone];
+            var points=ImmutableArray<Vector2>.Empty;
+            if(d.TryGetValue(_polygon,out var polygon))
+            {
+                using(polygon)points=ImmutableArray.CreateRange(polygon.AsVector2Array());
+            }
+            return new(Integer(d,_id),Integer(d,_road),(int)Integer(d,_level),zone.AsString(),d[_position].AsVector2(),
+                points,Enabled(d,_power),Enabled(d,_water),Enabled(d,_noise),Fixture(d));
+        }
+    }
     private static WorldSnapshot CaptureWorld(A buildings,A facilities,double[] roads)
     {
         var ownedBuildings=ImmutableArray.CreateBuilder<BuildingSnapshot>(buildings.Count);
+        using var keys=new BuildingKeys();
         foreach(var value in buildings)
         {
-            var d=value.AsGodotDictionary();var students=ImmutableArray.CreateBuilder<int>(4);
-            for(int i=0;i<4;i++)students.Add(d.TryGetValue("students",out var values)?(int)values.AsGodotArray()[i].AsInt64():0);
-            var fixture=new HappinessPeople((int)Long(d,"occupants"),(int)Long(d,"eligible"),(int)Long(d,"employed"),students.MoveToImmutable());
-            ownedBuildings.Add(new(Long(d,"id"),Long(d,"road"),(int)Long(d,"level"),d["zone"].AsString(),d["position"].AsVector2(),
-                ImmutableArray.CreateRange(Polygon(d)),Flag(d,"power"),Flag(d,"water"),Flag(d,"noise"),fixture));
+            using(value)
+            using(var d=value.AsGodotDictionary())ownedBuildings.Add(keys.Capture(d));
         }
         var ownedFacilities=ImmutableArray.CreateBuilder<FacilitySnapshot>(facilities.Count);
         foreach(var value in facilities)

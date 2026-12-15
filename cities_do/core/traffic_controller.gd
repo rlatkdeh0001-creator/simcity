@@ -77,7 +77,12 @@ func seed_traffic():
 func update(delta: float):
 	if not running or simulation == null: return
 	simulation.update(delta)
-	bridge.sync(simulation.vehicles)
+	# The facade owns these actors. Between fixed steps use the pose the
+	# bridge actually applied, not elapsed time (paused edits still count).
+	for vehicle: Dictionary in simulation.vehicles:
+		if bridge.last_lane.get(vehicle.id) != vehicle.lane or bridge.last_progress.get(vehicle.id) != vehicle.progress:
+			bridge.sync(simulation.vehicles)
+			return
 
 func update_city(city,delta:float):
 	if not running:return
@@ -100,15 +105,26 @@ func stop():
 	bridge = null
 	simulation = null
 
-func sprite_path(asset_id:String,heading:Vector2)->String:
+## Rebuild once per visible fleet pass. The public catalog may be edited in place.
+func sprite_directories() -> Dictionary:
+	var directories := {}
+	for asset: Dictionary in catalog:
+		if asset.has("preview") and not directories.has(asset.id):
+			directories[asset.id] = str(asset.preview).get_base_dir()
+	return directories
+
+func sprite_path(asset_id:String,heading:Vector2,directories:Variant=null)->String:
 	var azimuth:=wrapf(heading.angle()-deg_to_rad(45.0),0,TAU)
 	var angle:=(int(round(rad_to_deg(azimuth)/45.0))*45)%360
 	var directory:="res://assets/vehicles/sprites/"+asset_id
-	for asset:Dictionary in catalog:
-		if asset.id==asset_id and asset.has("preview"):directory=str(asset.preview).get_base_dir();break
+	if directories != null:
+		directory = directories.get(asset_id, directory)
+	else:
+		for asset:Dictionary in catalog:
+			if asset.id==asset_id and asset.has("preview"):directory=str(asset.preview).get_base_dir();break
 	return "%s/%03d.png"%[directory,angle]
-func texture_for(asset_id: String, heading: Vector2) -> Texture2D:
-	var path:=sprite_path(asset_id,heading)
+func texture_for(asset_id: String, heading: Vector2, directories: Variant = null) -> Texture2D:
+	var path:=sprite_path(asset_id,heading,directories)
 	if not textures.has(path):
 		if FileAccess.file_exists(path+".import") and ResourceLoader.exists(path):
 			textures[path]=load(path);return textures[path]

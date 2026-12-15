@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Godot;
@@ -5,19 +6,29 @@ using D=Godot.Collections.Dictionary;
 
 public partial class PopulationState
 {
+    // Five zeros means enabled without inbound demand; empty means disabled.
+    private static readonly ImmutableArray<int> NoReservations = ImmutableArray.Create(0, 0, 0, 0, 0);
     private ImmutableDictionary<long,PopulationReadView.Workplace> _cityReadWorks=ImmutableDictionary<long,PopulationReadView.Workplace>.Empty;
     private static ImmutableDictionary<string,long> FreezeCityNumbers(D d){var b=ImmutableDictionary.CreateBuilder<string,long>();foreach(var key in d.Keys)b[key.AsString()]=d[key].AsInt64();return b.ToImmutable();}
     // Worker-only capture. O(workplaces) comparisons, never O(people) native exports.
     public PopulationReadView CaptureCityReadView()
     {
         var builder=_cityReadWorks.ToBuilder();
-        foreach(long id in _cityReadWorks.Keys)if(!_works.ContainsKey(id))builder.Remove(id);
+        foreach(var existing in _cityReadWorks)if(!_works.ContainsKey(existing.Key))builder.Remove(existing.Key);
         foreach(var pair in _works)
         {
             var w=pair.Value;
-            var reserved=_laborEnabled?Enumerable.Range(0,5).Select(stage=>InboundReserved(pair.Key,stage)).ToArray():System.Array.Empty<int>();
-            if(_cityReadWorks.TryGetValue(pair.Key,out var old)&&old.Zone==w.Zone&&old.HasZone==w.HasZone&&old.Slots.SequenceEqual(w.Slots)&&old.Filled.SequenceEqual(w.Filled)&&old.InboundReserved.SequenceEqual(reserved))continue;
-            builder[pair.Key]=new(w.Zone,w.HasZone,ImmutableArray.CreateRange(w.Slots),ImmutableArray.CreateRange(w.Filled),ImmutableArray.CreateRange(reserved));
+            int[]? inbound = null;
+            if (_laborEnabled) _laborInbound.TryGetValue(pair.Key, out inbound);
+            var fallback = _laborEnabled ? NoReservations : ImmutableArray<int>.Empty;
+            ReadOnlySpan<int> reserved = inbound is null ? fallback.AsSpan() : inbound;
+            if (_cityReadWorks.TryGetValue(pair.Key, out var old) && old.Zone == w.Zone && old.HasZone == w.HasZone
+                && old.Slots.AsSpan().SequenceEqual(w.Slots) && old.Filled.AsSpan().SequenceEqual(w.Filled)
+                && old.InboundReserved.AsSpan().SequenceEqual(reserved)) continue;
+
+            // Never publish the mutable plan: reconciliation can clamp it in place.
+            builder[pair.Key] = new(w.Zone, w.HasZone, ImmutableArray.CreateRange(w.Slots),
+                ImmutableArray.CreateRange(w.Filled), inbound is null ? fallback : ImmutableArray.CreateRange(inbound));
         }
         _cityReadWorks=builder.ToImmutable();
         return new PopulationReadView {TaxValue=GetTaxStatus(),Works=_cityReadWorks,StatValues=FreezeCityNumbers(_geometryEnabled?StatsManaged():Stats()),

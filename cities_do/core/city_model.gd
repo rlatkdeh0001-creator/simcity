@@ -433,13 +433,13 @@ func _queued_simulation_edit()->Dictionary:
 	if loans.bankrupt:return {"ok":false,"queued":false,"code":"bankrupt","reason":"파산 · 게임 오버"}
 	return {"ok":false,"queued":true,"changed":0,"code":"queued","reason":"시뮬레이션 반영 대기"}
 
-func advance_utilities(seconds:float)->Dictionary:
+func advance_utilities(seconds:float,scene_owned:bool=false)->Dictionary:
 	if loans.bankrupt:seconds=0.0
 	if simulation!=null or (happiness_enabled and population_enabled and happiness.background_enabled):
 		# Consume only accepted logical clock credit. Keep original per-frame metering
 		# chunks where possible; rejected/busy cycles cannot bill or age the networks.
 		seconds=minf(maxf(0.0,seconds),maxf(0.0,clock.game_seconds-utilities.elapsed)/Clock.SCALE)
-	var result:Dictionary=utilities.advance(seconds)
+	var result:Dictionary=utilities.advance(seconds,scene_owned and simulation!=null)
 	if simulation==null and not _detached_worker:
 		var previous_days:int=loans.negative_days
 		loans.evaluate_day(mini(loans.last_day,floori(utilities.elapsed/86400.0)),treasury_balance())
@@ -1150,6 +1150,7 @@ func utility_balance() -> float:
 	return maxf(0,treasury_balance()-(simulation.loan_reservation if simulation!=null else 0.0))
 
 func power_state() -> Dictionary:
+	utilities.invalidate_power_loads()
 	var state: Dictionary = power.solve(power_consumers(),utility_balance())
 	_apply_power_state(state)
 	return state
@@ -1166,6 +1167,7 @@ func _apply_power_state(state: Dictionary):
 
 func advance_power(hours: float) -> Dictionary:
 	if not is_finite(hours) or hours<=0: return power_state()
+	utilities.invalidate_power_loads()
 	var state: Dictionary = power.solve(power_consumers(),utility_balance(),hours,utilities.export_price_multiplier())
 	power.imported_kwh += state.import_kw*hours
 	power.exported_kwh += state.export_kw*hours
@@ -1216,11 +1218,13 @@ func _apply_water_state(state: Dictionary):
 		building.sewage_ratio=service.sewage_ratio
 
 func water_state() -> Dictionary:
+	utilities.invalidate_water_loads()
 	var state: Dictionary=water.solve(water_consumers(),utility_balance(),0.0,utilities.export_price_multiplier())
 	_apply_water_state(state)
 	return state
 
 func advance_water(days: float) -> Dictionary:
+	utilities.invalidate_water_loads()
 	var state: Dictionary=water.advance(water_consumers(),days,utility_balance(),utilities.export_price_multiplier())
 	water.pending_doth+=state.revenue_doth-state.cost_doth
 	var nearest_integer := roundf(water.pending_doth)

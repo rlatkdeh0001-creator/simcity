@@ -19,6 +19,13 @@ func inspect(id:int)->Dictionary:return _read_view.Inspect(id) if _read_view!=nu
 func preview(id:int)->Dictionary:return _read_view.Preview(id) if _read_view!=null else core.Preview(id)
 var background_enabled:=false
 var supply_changes:Dictionary={}
+# Only the private mailbox owns every mutation. A restored checkpoint or a
+# supply edit needs a full observation at the next accepted happiness tick.
+# Keep this transient state out of saves, including zero-time financing edits.
+enum SupplyMode { FULL, PRIME, CURRENT }
+var _worker_supplies:=SupplyMode.FULL
+func refresh_worker_supplies():
+ _worker_supplies=SupplyMode.PRIME
 func note_supply(building:Dictionary):
  if _read_view!=null:return
  supply_changes[building.id]=PackedInt64Array([building.id,int(building.get("has_power",false)),int(building.get("has_water",false))])
@@ -106,7 +113,7 @@ func advance(game_seconds:float)->void:
  var current:int=hash([city.roads,city.public_facilities.lots])
  if dirty or last_count!=city.buildings.size() or current!=signature:_rebuild(city);signature=current
  var supplies:=PackedInt64Array()
- if background_enabled:
+ if background_enabled or _worker_supplies==SupplyMode.CURRENT:
   for change:PackedInt64Array in supply_changes.values():supplies.append_array(change)
   supply_changes.clear()
  else:
@@ -117,7 +124,9 @@ func advance(game_seconds:float)->void:
  supply_changes.clear()
  if background_enabled:
   assert(core.SubmitBackgroundTick(game_seconds,supplies),"one logical happiness job per accepted boundary")
+ elif city._detached_worker:_apply_result(core.TickCityRows(game_seconds,supplies),true)
  else:_apply_result(core.Tick(game_seconds,supplies),true)
+ if _worker_supplies==SupplyMode.PRIME:_worker_supplies=SupplyMode.CURRENT
 func _apply_result(result:Dictionary,materialize:bool):
  var city=owner.get_ref()
  if city==null:return

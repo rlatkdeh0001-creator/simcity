@@ -89,7 +89,10 @@ public partial class PopulationState
         for(int i=first;i<last;i++)
         {
             var p=_people[i];if(p.Work!=-1||p.Age<_workingAge||LaborExternal(p))continue;
-            long home=_laborHouseholdHomes.GetValueOrDefault(p.Household,-1);var key=(home,p.Education);
+            long home=_laborHouseholdHomes.GetValueOrDefault(p.Household,-1);
+            // An unanchored home has no routes. Do not evict reachable homes with empty lists.
+            if(!_laborAccess.TryGetValue(home,out var access)||!access.Valid)continue;
+            var key=(home,p.Education);
             if(!_laborCandidates.TryGetValue(key,out var candidates))
             {
                 candidates=new();foreach(var job in LaborOrder(home))for(int stage=Math.Max(0,p.Education-1);stage<=Math.Min(4,p.Education+1);stage++)candidates.Add((job.Work,stage));

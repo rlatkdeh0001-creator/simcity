@@ -6,6 +6,12 @@ var city
 var logical_tick:=0
 var edit_revision:=0
 var previous:Dictionary={}
+var _owned_geometry:=false
+func use_owned_geometry():
+ # Only the private mailbox adapter has a complete journal. Direct callers
+ # may change arbitrary building fields between steps, so keep full diffs there.
+ assert(city==null)
+ _owned_geometry=true
 var transit_operations=preload("res://core/transit_operations.gd").new()
 
 # ONE idle initialization capture, never part of a normal frame/tick.
@@ -20,7 +26,7 @@ static func capture(source)->Dictionary:
   for key:String in ["funds","power","water","utilities","economic_ledger","_treasury_recovered"]:
    owned.model.values[key]=_capture_value(source.get(key))
   return owned
- var checkpoint:Dictionary={"model":_capture_object(source,["population","happiness","simulation"]),"population":source.population.core.ExportCityCheckpoint(),"population_config":source.population.config.duplicate(true),"happiness":source.happiness.core.ExportCityCheckpoint(),"happiness_vars":_capture_object(source.happiness,["owner","core","bound","records","background_enabled","_read_view"])}
+ var checkpoint:Dictionary={"model":_capture_object(source,["population","happiness","simulation"]),"population":source.population.core.ExportCityCheckpoint(),"population_config":source.population.config.duplicate(true),"happiness":source.happiness.core.ExportCityCheckpoint(),"happiness_vars":_capture_object(source.happiness,["owner","core","bound","records","background_enabled","_read_view","_worker_supplies"])}
  return checkpoint
 static func _capture_object(source,skip:Array=[])->Dictionary:
  var values:Dictionary={}
@@ -85,6 +91,7 @@ func boot(checkpoint:Dictionary)->Dictionary:
  city.happiness.bound=city.population.core
  city.happiness.records.clear()
  for b:Dictionary in city.buildings:city.happiness.records[b.id]=b
+ if _owned_geometry:city.happiness.refresh_worker_supplies()
  previous=_geometry_snapshot()
  return {"ok":true}
 func _geometry_snapshot()->Dictionary:
@@ -101,8 +108,9 @@ func _validate(delta:Dictionary)->String:
  if int(delta.get("revision",edit_revision))<edit_revision:return "revision went backwards"
  var seen:Dictionary={}
  var existing:Dictionary={}
- for b:Dictionary in city.buildings:existing[int(b.id)]=true
- for lot:Dictionary in city.public_facilities.lots:existing[int(lot.id)]=true
+ if not delta.get("building_ops",[]).is_empty():
+  for b:Dictionary in city.buildings:existing[int(b.id)]=true
+  for lot:Dictionary in city.public_facilities.lots:existing[int(lot.id)]=true
  for op:Dictionary in delta.get("building_ops",[]):
   var kind:String=op.get("kind","");var id:int=op.get("id",-1)
   if kind not in ["create","update","remove"] or seen.has(id):return "invalid/duplicate building operation"
@@ -160,8 +168,10 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
  if not problem.is_empty():return _error(problem)
  var financing_flush:bool=bool(delta.get("financing_flush",false)) and int(delta.get("revision",edit_revision))>edit_revision
  if tick!=logical_tick+1 or (seconds!=float(city.config.development_interval_seconds) and not (seconds==0 and (not delta.get("loan_commands",[]).is_empty() or financing_flush))):return _error("step must advance exactly one configured interval or a zero-time financing edit prefix")
+ var generation:int=city._commuting_generation
  var by_id:Dictionary={}
- for b:Dictionary in city.buildings:by_id[int(b.id)]=b
+ if not delta.get("building_ops",[]).is_empty() or not delta.get("supplies",{}).is_empty():
+  for b:Dictionary in city.buildings:by_id[int(b.id)]=b
  var geometry_changed:=false
  for op:Dictionary in delta.get("building_ops",[]):
   var id:int=op.id
@@ -175,6 +185,7 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
   geometry_changed=true
  # Apply resolved service before society reads it, without invalidating geometry.
  var supplies:Dictionary=delta.get("supplies",{})
+ if _owned_geometry and not supplies.is_empty():city.happiness.refresh_worker_supplies()
  for id:Variant in supplies:
   var row:Dictionary=by_id[id]
   row.has_power=supplies[id].has_power;row.has_water=supplies[id].has_water
@@ -223,12 +234,16 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
  city.advance_society(seconds)
  transit_operations.advance(city,seconds)
  logical_tick=tick;edit_revision=int(delta.get("revision",edit_revision))
- var current:=_geometry_snapshot();var changed:Array[Dictionary]=[];var removed:=PackedInt64Array()
- for id:Variant in current:
-  if not previous.has(id) or previous[id]!=current[id]:changed.append(current[id].duplicate(true))
- for id:Variant in previous:
-  if not current.has(id):removed.append(int(id))
- previous=current
+ # Development and upgrades call orient_building, which advances generation.
+ # Happiness fields are not geometry. Supplies are: never drop their upserts.
+ var changed:Array[Dictionary]=[];var removed:=PackedInt64Array()
+ if not _owned_geometry or geometry_changed or not supplies.is_empty() or world.has("roads") or city._commuting_generation!=generation or city.buildings.size()!=previous.size():
+  var current:=_geometry_snapshot()
+  for id:Variant in current:
+   if not previous.has(id) or previous[id]!=current[id]:changed.append(current[id].duplicate(true))
+  for id:Variant in previous:
+   if not current.has(id):removed.append(int(id))
+  previous=current
  return {"ok":true,"logical_tick":logical_tick,"revision":edit_revision,"building_upserts":changed,"building_removals":removed,
   "clock_seconds":city.clock.game_seconds,"society_elapsed":city.society_elapsed,"development_elapsed":city.development_elapsed,"development_cursor":city.development_cursor,
   "next_id":city.next_id,"rng_seed":city.rng.seed,"rng_state":city.rng.state,"appearance_seed":city.appearance_rng.seed,"appearance_state":city.appearance_rng.state,

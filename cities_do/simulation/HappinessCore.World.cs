@@ -11,7 +11,7 @@ public partial class HappinessCore
     {
         internal long Id,Road;internal int Level;internal string Zone="";
         internal Vector2 Position;internal Vector2[] Polygon=System.Array.Empty<Vector2>();
-        internal bool Power,Water,Noise;internal int LandmarkBonus;internal HappinessPeople Fixture=new();
+        internal bool Power,Water,Noise;internal int LandmarkBonus;internal HappinessPeople Fixture=EmptyPeople;
     }
     private sealed class Facility
     {
@@ -24,7 +24,7 @@ public partial class HappinessCore
         internal OutageEpisode? Outage;
         // Late repair can end the outage while the home is still below retention.
         internal bool OutageRecovery;
-        internal D Factors=new();
+        internal required D Factors;
     }
     // Provisional outage policy, in accepted game seconds (not real time or day number).
     private const double GameDaySeconds=86400, OutageLossPerDay=20;
@@ -46,6 +46,11 @@ public partial class HappinessCore
     private readonly List<Building>[] _buckets=Enumerable.Range(0,75).Select(_=>new List<Building>()).ToArray();
     private readonly Dictionary<long,Facility> _facilities=new();
     private readonly Dictionary<long,State> _states=new();
+    // No factor dictionary is modified in-place. Inspect/export duplicate it,
+    // and the first score replaces this per-core empty placeholder wholesale.
+    private readonly D _emptyFactors=new();
+    private static readonly System.Collections.Immutable.ImmutableArray<int> NoStudents=System.Collections.Immutable.ImmutableArray.Create(0,0,0,0);
+    private static readonly HappinessPeople EmptyPeople=new(0,0,0,NoStudents);
     private readonly List<Edge> _edges=new();
     private readonly List<List<(int Node,double Cost)>> _graph=new();
     private readonly Dictionary<long,(Anchor Anchor,double[] Costs)> _routes=new();
@@ -73,11 +78,13 @@ public partial class HappinessCore
         var previous=new Dictionary<long,Building>(_buildings);var previousFacilities=new Dictionary<long,Facility>(_facilities);
         var pending=_priorWorldSupplies;_priorWorldSupplies=null;
         var previousAnchors=new Dictionary<long,Anchor?>(_facilityAnchors);bool roadsChanged=!_indexedRoads.SequenceEqual(roads);_indexedRoads=(double[])roads.Clone();
-        var seen=new HashSet<long>();_buildings.Clear();_facilities.Clear();_routes.Clear();
+        _buildings.Clear();_facilities.Clear();_routes.Clear();
+        _buildings.EnsureCapacity(snapshot.Buildings.Length);
+        _states.EnsureCapacity(snapshot.Buildings.Length);
         foreach(var bucket in _buckets)bucket.Clear();
         foreach(var value in snapshot.Buildings)
         {
-            long id=value.Id;seen.Add(id);
+            long id=value.Id;
             var b=new Building {Id=id,Road=value.Road,Position=value.Position,Polygon=value.Polygon.ToArray(),Zone=value.Zone,
                 Level=value.Level,Power=value.Power,Water=value.Water,Noise=value.Noise,Fixture=value.Fixture};
             if(previous.TryGetValue(id,out var old))
@@ -86,10 +93,11 @@ public partial class HappinessCore
                 if(accepted!=(b.Power,b.Water))(_priorWorldSupplies??=new())[id]=accepted;
             }
             _buildings[id]=b;_buckets[(int)(((id%75)+75)%75)].Add(b);
-            if(!_states.TryGetValue(id,out var state))_states[id]=state=new();
+            if(!_states.TryGetValue(id,out var state))_states[id]=state=new(){Factors=_emptyFactors};
             if(state.Level!=b.Level){state.Since=null;state.Pending=false;}state.Level=b.Level;
         }
-        foreach(long id in _states.Keys.ToArray())if(!seen.Contains(id))_states.Remove(id);
+        // The rebuilt index already contains the exact set of surviving IDs.
+        foreach(long id in _states.Keys.ToArray())if(!_buildings.ContainsKey(id))_states.Remove(id);
         foreach(var value in snapshot.Facilities)
         {
             var f=new Facility {Id=value.Id,Road=value.Road,Position=value.Position,Polygon=value.Polygon.ToArray(),
@@ -109,7 +117,7 @@ public partial class HappinessCore
         if(IsBackgroundWorker){_groups=_submittedGroups??_buildings.ToDictionary(p=>p.Key,p=>p.Value.Fixture);return;}
         _groups=_population?.HappinessGroups()??_buildings.ToDictionary(p=>p.Key,p=>p.Value.Fixture);
     }
-    private HappinessPeople People(long id)=>_groups.TryGetValue(id,out var p)?p:new HappinessPeople();
+    private HappinessPeople People(long id)=>_groups.TryGetValue(id,out var p)?p:EmptyPeople;
     private void BuildRoads(double[] roads)
     {
         if(roads.Length%5!=0)throw new ArgumentException("Road segments require road ID and endpoint XY pairs");
@@ -218,7 +226,8 @@ public partial class HappinessCore
     }
     private ScoreInputs InputsFor(Building b,double pollution,bool park)
     {
-        var people=People(b.Id);double education=0;int students=people.Students.Sum();
+        var people=People(b.Id);double education=0;int students=0;
+        for(int i=0;i<people.Students.Count;i++)students=checked(students+people.Students[i]);
         if(students>0)for(int i=0;i<4;i++)education+=Service(b,"education",i)*people.Students[i]/students;
         var finance=_population?.FinanceFactors(b.Id)??(_goods,_tax);
         return new ScoreInputs(people.Eligible>0?(double)people.Employed/people.Eligible:0,
@@ -310,7 +319,11 @@ public partial class HappinessCore
         }
         _cityHappiness=residents>0&&complete?Variant.From(weighted/residents):default;
     }
-    public D Tick(double seconds,long[] supplies)
+    public D Tick(double seconds,long[] supplies)=>TickCore(seconds,supplies,false);
+    // The detached adapter reads outage episodes from the immutable city view.
+    // Its compatibility rows only consume initialized scores, unlike public Tick.
+    public D TickCityRows(double seconds,long[] supplies)=>TickCore(seconds,supplies,true);
+    private D TickCore(double seconds,long[] supplies,bool initializedRowsOnly)
     {
         RequireBackgroundOwner();
         if(_backgroundEnabled&&!IsBackgroundWorker)throw new InvalidOperationException("Use SubmitBackgroundTick/PublishBackgroundTick while background mode is enabled");
@@ -334,7 +347,7 @@ public partial class HappinessCore
             {
                 double before=s.Actual;bool transition=ObserveOutage(b,s);
                 ObserveGrowth(b,s);
-                if(transition||before!=s.Actual)WriteUpdate(updates,b.Id,s,keys);
+                if((transition||before!=s.Actual)&&(!initializedRowsOnly||s.Initialized))WriteUpdate(updates,b.Id,s,keys);
                 if(atDay&&transition&&s.Outage==null)(repairedAtDay??=new()).Add(b.Id);
             }
             else ObserveGrowth(b,s);

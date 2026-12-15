@@ -279,6 +279,13 @@ var road_signature:=0
 var zone_signature:=0
 var building_signature:Array=[]
 var ordered:Array=[]
+var _scanned_simulation
+var _scanned_edit_epoch:=-1
+var _scanned_private_rows:Array=[]
+var _scanned_private_count:=-1
+var _scanned_public_rows:Array=[]
+var _scanned_public_values:Array=[]
+var _scanned_structure_generation:=-1
 
 var road_shapes:Array=[]
 var verges:Array=[]
@@ -322,16 +329,25 @@ func project(points:PackedVector2Array)->PackedVector2Array:
  var result:=PackedVector2Array()
  for p in points:result.append(iso(p))
  return result
+func _society_changed():
+ var publication:Dictionary={}
+ if is_same(city_reference,view.city) and view.city.simulation!=null:
+  publication=view.city.simulation.take_renderer_publication()
+ _synchronize(publication)
 func synchronize():
+ # Explicit refresh and legacy/direct edits never borrow publication authority.
+ _synchronize({})
+func _synchronize(publication:Dictionary):
  if view==null:return
- var changed:bool=city_reference!=view.city
+ var changed:bool=not is_same(city_reference,view.city)
  if changed:
-  if city_reference!=null and city_reference.society_changed.is_connected(synchronize):city_reference.society_changed.disconnect(synchronize)
-  view.city.society_changed.connect(synchronize)
+  if city_reference!=null and city_reference.society_changed.is_connected(_society_changed):city_reference.society_changed.disconnect(_society_changed)
+  view.city.society_changed.connect(_society_changed)
  city_reference=view.city
  view.transit_view.synchronize()
  var rs:=hash([view.city.get_instance_id(),view.city.roads,view.city.width,view.city.height])
- if changed or rs!=road_signature:
+ var roads_changed:=changed or rs!=road_signature
+ if roads_changed:
   road_signature=rs;road_generation+=1;road_shapes.clear();stripes.clear();arrows.clear()
   sync_transit_structures()
   var pavement: Array[PackedVector2Array]=view.city.road_pavement+view.city.junction_pavement
@@ -352,20 +368,134 @@ func synchronize():
   zones.rebuild()
   build_marks();ground.queue_redraw();roads.queue_redraw();marks.queue_redraw()
  var zs:=hash([rs,view.city.zone_designations,view.city.zoning_grid.parcels.size()])
- if changed or zs!=zone_signature:
-  if not changed and zones.cell_slots.size()!=view.city.zoning_grid.count():zones.rebuild()
+ var zoning_changed:=changed or zs!=zone_signature
+ var zoning_rebuilt:=false
+ if zoning_changed:
+  if not changed and zones.cell_slots.size()!=view.city.zoning_grid.count():zones.rebuild();zoning_rebuilt=true
   zone_signature=zs;grid_generation+=1;zones.update_palette()
+ var private_rows:Array=view.city.buildings
+ var public_rows:Array=view.city.public_facilities.lots
+ var public_changed:=changed or not _public_lots_match(public_rows)
+ var structure_changed:=structure_generation!=_scanned_structure_generation
+ var private_array_changed:=not is_same(private_rows,_scanned_private_rows)
+ var sim=view.city.simulation
+ # Skip just the measured lot signature and comparison. The authoritative nonempty
+ # output list (even a possibly nonvisual upsert) always takes the exhaustive path.
+ var scan:=true
+ if not publication.is_empty() and sim!=null and is_same(sim,_scanned_simulation):
+  scan=(publication.tick!=sim.get_published_tick() or not publication.upserts.is_empty()
+   or not publication.removals.is_empty() or sim.render_edit_epoch!=_scanned_edit_epoch
+   or roads_changed or zoning_changed or public_changed or structure_changed
+   or private_array_changed or private_rows.size()!=_scanned_private_count)
+ if scan:
+  # Metadata, container and transit edits require checking the signature,
+  # not recomputing retained depths against newly overlapping decks.
+  _synchronize_lots(rs,changed,zoning_rebuilt)
+  _scanned_simulation=sim;_scanned_edit_epoch=-1 if sim==null else sim.render_edit_epoch
+  _scanned_private_rows=private_rows;_scanned_private_count=private_rows.size()
+  _scanned_structure_generation=structure_generation
+  if public_changed:
+   _scanned_public_rows=public_rows.duplicate();_scanned_public_values=public_rows.duplicate(true)
+ sync_station_parts()
+ sync_metro_stations()
+ sync_transit_cars()
+func _public_lots_match(lots:Array)->bool:
+ if lots!=_scanned_public_values:return false
+ for i in range(lots.size()):
+  if not is_same(lots[i],_scanned_public_rows[i]):return false
+ return true
+var _last_batch_draw:=-1
+var _painter_pending:=false
+var _painter_version:=0
+# A move (including an ordinary small edit) changes sibling indices before
+# the canvas consumes them. Hidden layers can skip any number of draws.
+# Do not reconstruct the raw canvas order until a visible draw has finished.
+func _await_painter_draw():
+ _painter_version+=1
+ if _painter_pending:return
+ _painter_pending=true
+ RenderingServer.frame_pre_draw.connect(_painter_pre_draw,CONNECT_ONE_SHOT)
+func _painter_pre_draw():
+ if not is_inside_tree():return
+ RenderingServer.frame_post_draw.connect(_painter_drawn.bind(_painter_version if _painter_visible() else -1),CONNECT_ONE_SHOT)
+func _painter_visible()->bool:
+ var viewport:=get_viewport()
+ if not actors.is_visible_in_tree() or not viewport is Window or not viewport.visible:return false
+ var item:CanvasItem=actors
+ var alpha:=1.0
+ while item!=null:
+  alpha*=item.modulate.a
+  if not (item.visibility_layer & viewport.canvas_cull_mask) or alpha<.007:return false
+  item=item.get_parent() as CanvasItem
+ return true
+func _painter_drawn(version:int):
+ if not is_inside_tree():return
+ if version!=_painter_version or not _painter_visible():
+  RenderingServer.frame_pre_draw.connect(_painter_pre_draw,CONNECT_ONE_SHOT)
+  return
+ _painter_pending=false
+# Moving a child reindexes every crossed sibling in Godot. For a large
+# permutation, reattach only the renderer's plain, unobserved sprite leaves
+# in painter order. Leave vehicles and structures in the tree throughout.
+func _batch_painter_order()->bool:
+ var count:=buildings.size()
+ if count<2048 or ordered.size()!=count or not actors.is_inside_tree():return false
+ var others:=actors.get_child_count()-count
+ if others<0 or actors.get_child_count(true)!=actors.get_child_count():return false
+ if actors.child_entered_tree.has_connections() or actors.child_exiting_tree.has_connections():return false
+ for connection in actors.child_order_changed.get_connections():
+  if connection.callable.get_object()!=actors.get_viewport():return false
+ var tree:=actors.get_tree()
+ if _painter_pending or not actors.is_visible_in_tree() or _last_batch_draw==Engine.get_frames_drawn():return false
+ if tree==null or tree.tree_changed.has_connections() or tree.node_added.has_connections() or tree.node_removed.has_connections():return false
+ var target:Array[Building]=[]
+ var seen:Dictionary={}
+ var displacement:=0
+ for row:Dictionary in ordered:
+  if row.get("public_asset_id","")=="train-station-01":return false
+  var node:Building=buildings.get(row.id)
+  if node==null or seen.has(node) or node.get_parent()!=actors or node.get_index()>=count:return false
+  if node.top_level or node.is_queued_for_deletion() or node.owner!=null or node.get_child_count(true)!=0 or node.get_script()!=Building:return false
+  if node.tree_exiting.has_connections() or node.tree_exited.has_connections() or node.tree_entered.has_connections() or node.visibility_changed.has_connections():return false
+  seen[node]=true
+  displacement+=absi(node.get_index()-target.size())
+  target.append(node)
+ # Small edits and already ordered lots use normal in-tree placement.
+ # Restoring the suffix costs others * count crossed indices. Only batch
+ # when even half the displacement (a lower bound on inversions) dwarfs that.
+ if displacement<count*maxi(512,others*8):return false
+ var before:=actors.get_children()
+ for i in count:actors.remove_child(before[i])
+ # Godot 4.6 collects nested y-sort ties before sorting the inner layer by
+ # draw index. move_child therefore keeps the previous tie order for one draw.
+ # Rebuild that canvas order synchronously; the viewport still publishes the
+ # new sibling indices normally. Never detach the suffix from the scene.
+ for node in target:
+  actors.add_child(node)
+  RenderingServer.canvas_item_set_parent(node.get_canvas_item(),RID())
+ var parent_rid:=actors.get_canvas_item()
+ for item in before:
+  if item is CanvasItem and not item.top_level:
+   RenderingServer.canvas_item_set_parent(item.get_canvas_item(),parent_rid)
+ for i in range(count,before.size()):actors.move_child(before[i],-1)
+ _last_batch_draw=Engine.get_frames_drawn()
+ _await_painter_draw()
+ return true
+func _synchronize_lots(rs:int,rebuild:bool,zoning_rebuilt:bool):
  var records:Array=view.city.buildings.duplicate();records.append_array(view.city.public_facilities.lots)
  var signature:Array=[view.city.get_instance_id(),rs]
  for record in records:signature.append([record.id,record.get("asset_id",""),record.get("public_asset_id",""),record.get("level",0),view.city.footprint(record),view.city.front_direction(record)])
- var access_key:Array=[rs,signature,records.map(func(record):return [record.get("front_road_id",-1),record.get("entrance_spans_m",[])])]
- if access_key!=access_signature:
+ # Snapshot only explicit spans, so edits to the same Array cannot mutate this key.
+ var access_key:Array=[rs,signature,records.map(func(record):return [record.get("front_road_id",-1),record.entrance_spans_m.duplicate() if record.has("entrance_spans_m") else []])]
+ if zoning_rebuilt or access_key!=access_signature:
   access_signature=access_key;access_generation+=1;accessways.clear()
   for polygon in preload("res://core/entrance_accessways.gd").build(view.city):accessways.append(project(polygon))
   ground.queue_redraw()
- if changed or signature!=building_signature:
+ if rebuild or signature!=building_signature:
   building_signature=signature;ordered=view.building_draw_order();building_sorts+=1
   var keep:Dictionary={};var previous_depth:float=-INF;var rank:=0
+  var batched:=_batch_painter_order()
+  var moved:=false
   for record in ordered:
    if record.get("public_asset_id","")=="train-station-01":continue
    keep[record.id]=true
@@ -373,7 +503,11 @@ func synchronize():
    if node==null:node=Building.new();node.renderer=self;node.centered=false;actors.add_child(node);buildings[record.id]=node
    # Engine Y-sort resolves approximately equal anchors by sibling order.
    # Keep that stable tie-break in painter order, not construction order.
-   actors.move_child(node,rank);rank+=1
+   if not batched:
+    if not moved and node.get_index()!=rank:
+     moved=true
+     _await_painter_draw()
+    actors.move_child(node,rank);rank+=1
    node.record=record
    var center:=Vector2.ZERO
    for p in view.city.footprint(record):center+=p
@@ -388,9 +522,6 @@ func synchronize():
    bind_building(node)
   for id in buildings.keys():
    if not keep.has(id):release_building(buildings[id]);buildings.erase(id)
- sync_station_parts()
- sync_metro_stations()
- sync_transit_cars()
 func sync_metro_stations():
  var keep:Dictionary={}
  for lot:Dictionary in view.city.public_facilities.lots:
@@ -539,6 +670,7 @@ func _process(_delta:float):
  if view.traffic!=null and view.traffic.running and view.traffic.simulation!=null:
   var ppm:float=view.tile.x/4*sqrt(2.0)
   var lanes:Array=view.traffic.simulation.network.lanes
+  var directories:Dictionary
   for vehicle in view.traffic.simulation.vehicles:
    if not display_eligible(vehicle):continue
    var point:Vector2=view.traffic.simulation.position(vehicle)/4
@@ -551,18 +683,25 @@ func _process(_delta:float):
    var rect:Rect2=car_frames[vehicle.asset_id]
    var visible_box:=Rect2(view.origin+(p+rect.position-Vector2(0,height*view.tile.x/4*sqrt(1.5)))*view.map_zoom,rect.size*view.map_zoom)
    if not screen_bounds.intersects(visible_box):continue
+   if active.is_empty():directories=view.traffic.sprite_directories()
    active[vehicle.id]=true
    var sprite:Sprite2D=cars.get(vehicle.id)
    if sprite==null:sprite=Sprite2D.new();sprite.centered=false;actors.add_child(sprite);cars[vehicle.id]=sprite
    var direction:Vector2=view.traffic.simulation.heading(vehicle)
-   sprite.visible=true;sprite.position=p;sprite.texture=view.traffic.texture_for(vehicle.asset_id,direction)
+   sprite.visible=true;sprite.position=p;sprite.texture=view.traffic.texture_for(vehicle.asset_id,direction,directories)
    sprite.set_meta("road_height_m",height)
    sprite.scale=rect.size/Vector2(sprite.texture.get_size());sprite.offset=rect.position/sprite.scale
    if height>0:
     var along:Vector2=direction*float(vehicle.length)/8
     var across:Vector2=direction.orthogonal()*float(car_widths[vehicle.asset_id])/8
     elevated.lift_vehicle(sprite,road,point,PackedVector2Array([point-along-across,point+along-across,point+along+across,point-along+across]),height)
-   underground.place_vehicle(sprite,road,point)
+   underground.place_vehicle(sprite,road,point,height)
  for id in cars:
   if not active.has(id):cars[id].visible=false
+ # The loop just restored ground anchors and positioned deck/trench cars.
+ # Keep the full pass for transit, including cargo offsets and lifted trains.
+ if catenary_nodes.is_empty() and view.city.transit_state.get("visible",[]).is_empty():
+  catenary_depth_signature=null
+  catenary_vehicle_depths.clear()
+  return
  sync_catenary_depth()
