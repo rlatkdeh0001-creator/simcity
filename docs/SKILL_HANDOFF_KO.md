@@ -1,5 +1,9 @@
 # CITIES_DO 스킬 인계장
 
+## F1 정식 지도 (cities-gpt)
+
+기존 `test-driven-development`, `systematic-debugging`, `godot-windows-validation`, `requesting-code-review` 사용. `tools/run_dotnet.py`로 실제 시작 장면의 화면·입력과 저장 왕복을 검증한다. 큰 월드의 가는 도색은 첫 꼭짓점 기준으로 옮겨 삼각분할하고, 해금 경계는 UV 대신 투영 전 칸 거리로 판정한다. [설정·시험·화면](design/F1_MAP_RESULT_KO.md). 외부 설치·라이선스 변경 없음.
+
 ## R1 열린 트렌치와 도로 입력 (cities-gpt)
 
 기존 로컬 `software-development/test-driven-development`, `systematic-debugging`, `godot-windows-validation`, `requesting-code-review` 절차를 적용한다. 새 외부 설치·업스트림 고정 SHA·라이선스/NOTICE 변경 없음. 도로 입력 높이와 화면 투영을 구분하고, `tools/run_dotnet.py`를 거쳐 격리한 실제 창에서 `test_r1_trench_ui.gd`로 눌러서 놓기와 지하 전환을 확인한다. [수정 파일·관련 시험·캡처 및 범위](design/R1_ROAD_TOOLS_RESULT_KO.md). 사용자 지시로 작업과 병합 모두 관련 시험만 실행하며 전수·성능 측정은 하지 않는다.

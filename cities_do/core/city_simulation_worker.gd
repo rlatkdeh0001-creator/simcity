@@ -106,6 +106,9 @@ func _validate(delta:Dictionary)->String:
  if int(delta.get("base_tick",-1))!=logical_tick:return "stale logical tick"
  if int(delta.get("base_revision",-1))!=edit_revision:return "stale edit revision"
  if int(delta.get("revision",edit_revision))<edit_revision:return "revision went backwards"
+ if delta.has("unlock_radius_m"):
+  var radius:Variant=delta.unlock_radius_m
+  if city.map_id!=1 or not radius is float or not is_finite(radius) or radius<0:return "invalid map unlock radius"
  var seen:Dictionary={}
  var existing:Dictionary={}
  if not delta.get("building_ops",[]).is_empty():
@@ -193,6 +196,7 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
   if str(delta.zones[key]).is_empty():city.zone_designations.erase(key)
   else:city.zone_designations[key]=delta.zones[key]
  for key:Variant in delta.get("meta",{}):city.set(key,delta.meta[key])
+ if delta.has("unlock_radius_m"):city.unlock_radius_m=maxf(city.unlock_radius_m,delta.unlock_radius_m)
  if delta.has("growth_config"):_restore_object(city.config,delta.growth_config)
  if delta.has("population_config"):city.population.config=delta.population_config.duplicate(true)
  var world:Dictionary=delta.get("world",{})

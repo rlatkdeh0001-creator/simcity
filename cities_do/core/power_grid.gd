@@ -42,11 +42,21 @@ func _init(size_m: Vector2 = Vector2(400,400)):
    "y_max": p=Vector2(bounds.x/2,bounds.y)
   ports.append({"id":town.id,"edge":town.edge,"position":p,"development":town.development,"name":town.development_name})
 
+# The city constructor rebinds both metre grids. Do not checkpoint the owner
+# or require a city for a standalone grid.
+func bind_city(city) -> void:
+ set_meta(&"placement_city",weakref(city))
+
+func _placement_city():
+ return get_meta(&"placement_city").get_ref() if has_meta(&"placement_city") else null
+
 func valid(p: Vector2) -> bool:
  return p.is_finite() and p.x>=0 and p.y>=0 and p.x<=bounds.x and p.y<=bounds.y
 
 func add_plant(p: Vector2, output_kw: float = 300.0) -> int:
  if not valid(p) or not is_finite(output_kw) or output_kw<0: return -1
+ var city = _placement_city()
+ if city != null and city.map_id != 0 and not city.map_error(city.power_plant_footprint({"position":p})).is_empty(): return -1
  for plant in plants:
   if plant.position.distance_to(p)<8: return -1
  var id := next_id
@@ -98,6 +108,12 @@ func add_wire(points: PackedVector2Array, commit: bool = true) -> Dictionary:
  if clean.size()<2: return {"ok":false,"reason":"전력선이 너무 짧습니다"}
  var end := snap(clean[-1])
  if not end.is_empty(): clean[-1]=end.position
+ var city = _placement_city()
+ if city != null and city.map_id != 0:
+  var cells := PackedVector2Array()
+  for point in clean: cells.append(point / 4.0)
+  var error: String = city.map_error(cells,true)
+  if not error.is_empty(): return {"ok":false,"reason":error}
  var length := path_length(clean)
  if length<1.0: return {"ok":false,"reason":"전력선이 너무 짧습니다"}
  var samples := []

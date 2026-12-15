@@ -209,6 +209,9 @@ func sync_catenary_depth():
 var view
 var city_reference
 var ground
+const Terrain = preload("res://core/map_terrain.gd")
+var locked_land: Polygon2D
+var drawn_radius := -1.0
 var zones
 var grid
 var roads
@@ -322,6 +325,7 @@ func setup(owner_view):
  elevated=preload("res://core/elevated_road_renderer.gd").new(self)
  underground=preload("res://core/underground_road_renderer.gd").new(self)
  view.transit_view.attach(self)
+ locked_land=Terrain.make_mask(self)
  view.building_views.changed.connect(refresh_building_images)
  synchronize();_process(0)
 func iso(p:Vector2)->Vector2:return Vector2((p.x-p.y)*view.tile.x,(p.x+p.y)*view.tile.y)
@@ -341,6 +345,7 @@ func _synchronize(publication:Dictionary):
  if view==null:return
  var changed:bool=not is_same(city_reference,view.city)
  if changed:
+  drawn_radius=-1.0
   if city_reference!=null and city_reference.society_changed.is_connected(_society_changed):city_reference.society_changed.disconnect(_society_changed)
   view.city.society_changed.connect(_society_changed)
  city_reference=view.city
@@ -586,20 +591,28 @@ func build_marks():
  if not vertices.is_empty():
   var data:Array=[];data.resize(Mesh.ARRAY_MAX);data[Mesh.ARRAY_VERTEX]=vertices;data[Mesh.ARRAY_COLOR]=colors;data[Mesh.ARRAY_TEX_UV]=uv
   line_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+func paint_mark(canvas:CanvasItem,polygon:PackedVector2Array):
+ # Narrow paint at far interchanges loses winding precision at ~20k px.
+ # Triangulate relative to its first corner, then restore the world transform.
+ var anchor:=polygon[0]
+ canvas.draw_set_transform(anchor)
+ canvas.draw_colored_polygon(Transform2D(0.0,-anchor)*polygon,Color("e8e7dc"))
+ canvas.draw_set_transform(Vector2.ZERO)
 func paint(canvas:CanvasItem,kind:String):
  match kind:
   "ground":
    canvas.draw_colored_polygon(project(PackedVector2Array([Vector2.ZERO,Vector2(view.city.width,0),Vector2(view.city.width,view.city.height),Vector2(0,view.city.height)])),terrain_color())
    # Verges and entrance paving belong to ground roads and lots: the underground view leaves them out.
+   if view.city.map_id!=0:Terrain.draw_ground(canvas,self,terrain_faded)
    if terrain_faded:return
    for polygon in verges:canvas.draw_colored_polygon(polygon,preload("res://core/roadside_verges.gd").COLOR)
    for polygon in accessways:canvas.draw_colored_polygon(polygon,preload("res://core/entrance_accessways.gd").COLOR)
 
   "roads":
    for shape in road_shapes:canvas.draw_colored_polygon(shape[0],shape[1])
-   for polygon in stripes:canvas.draw_colored_polygon(polygon,Color("e8e7dc"))
-   for polygon in street_props.ground_marks:canvas.draw_colored_polygon(polygon,Color("e8e7dc"))
-   for polygon in direction_arrows:canvas.draw_colored_polygon(polygon,Color("e8e7dc"))
+   for polygon in stripes:paint_mark(canvas,polygon)
+   for polygon in street_props.ground_marks:paint_mark(canvas,polygon)
+   for polygon in direction_arrows:paint_mark(canvas,polygon)
    for polygon in arrows:canvas.draw_colored_polygon(polygon,Boundary.PAINT)
   "marks":
    if line_mesh!=null and line_mesh.get_surface_count()>0:canvas.draw_mesh(line_mesh,null)
@@ -656,6 +669,10 @@ func _process(_delta:float):
  if underground!=null:underground.reset_vehicle_work()
  if view==null:return
  if city_reference!=view.city:synchronize()
+ if drawn_radius!=view.city.unlock_radius_m:
+  drawn_radius=view.city.unlock_radius_m
+  Terrain.set_mask(locked_land,self)
+  view.queue_redraw()
  view.transit_view.sync_visibility()
  sync_catenary_visibility()
  if position!=view.origin:position=view.origin

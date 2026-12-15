@@ -168,6 +168,43 @@ static func is_external(points:PackedVector2Array,width:int,height:int)->bool:
  return not Region.endpoint_edge(points[0],points[1],width,height).is_empty() or not Region.endpoint_edge(points[-1],points[-2],width,height).is_empty()
 
 static func failure(code:String,reason:String)->Dictionary:return {"ok":false,"code":code,"reason":reason}
+## Use the same mitered corners and butt ends for map admission and rendering.
+static func normal_at(points:PackedVector2Array,i:int)->Vector2:
+ var before:Vector2=(points[i]-points[i-1]).normalized() if i>0 else (points[1]-points[0]).normalized()
+ var after:Vector2=(points[i+1]-points[i]).normalized() if i<points.size()-1 else before
+ if points.size()>2 and points[0].distance_to(points[-1])<EPS and i in [0,points.size()-1]:
+  before=(points[0]-points[-2]).normalized();after=(points[1]-points[0]).normalized()
+ var normal:=Vector2(-(before+after).y,(before+after).x).normalized()
+ return normal/maxf(.5,normal.dot(Vector2(-after.y,after.x)))
+
+static func joined_ribbons(route:Dictionary)->Array:
+ var result:Array=[]
+ var points:PackedVector2Array=route.points
+ for i in range(1,points.size()):
+  var a:=normal_at(points,i-1)*float(route.width)/2
+  var b:=normal_at(points,i)*float(route.width)/2
+  result.append(PackedVector2Array([points[i-1]-a,points[i]-b,points[i]+b,points[i-1]+a]))
+ return result
+
+## Test actual strips, not a polygon that closes an open curve or fills a loop.
+static func _map_error(city,route:Dictionary)->String:
+ if city.map_id==0:return ""
+ if route.kind=="metro":
+  for strip in joined_ribbons(route):
+   var error:String=city.map_error(strip,true)
+   if not error.is_empty():return error
+  return ""
+ var waters:Array=city.CityMap.water_polygons(Vector2(city.width,city.height))
+ var body:=structure(route)
+ var strips:=joined_ribbons(body)
+ var ballast:=joined_ribbons(route) if off_ground(route) else strips
+ for i in range(strips.size()):
+  var part:=Height.segment(body,i+1)
+  var footprint:PackedVector2Array=strips[i] if Height.off_ground(part) else ballast[i]
+  var error:String=city.CityMap.span_error(city,part,footprint,waters)
+  if not error.is_empty():return error
+ return ""
+
 static func plan(city,points:PackedVector2Array,kind:String,ignore_id:int=-1,heights_m:PackedFloat64Array=PackedFloat64Array())->Dictionary:
  var route:=profile(kind)
  if route.is_empty():return failure("invalid_kind","철도 또는 지하철 경로가 필요합니다")
@@ -195,6 +232,8 @@ static func plan(city,points:PackedVector2Array,kind:String,ignore_id:int=-1,hei
     if port.get("kind","")=="rail":ports.append(Vector2(port.point))
    if elevated_port(route,ports):return failure("elevated_station","고가 구간에는 역을 둘 수 없습니다")
    if sunken_port(route,ports):return failure("underground_station","지하 구간에는 역을 둘 수 없습니다")
+ error=_map_error(city,route)
+ if not error.is_empty():return failure("geometry",error)
  var occupied:Array=[]
  for building:Dictionary in city.buildings:occupied.append(city.footprint(building))
  for lot:Dictionary in city.public_facilities.lots:

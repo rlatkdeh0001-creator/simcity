@@ -60,12 +60,14 @@ static func _closed_branch_surface(points:PackedVector2Array,edges:Vector2)->Arr
 			result.append(PackedVector2Array([points[i],points[i+1],incoming[(i+1)%count],outgoing[i]]))
 	return result
 static func pavement_ribbons(road:Dictionary)->Array[PackedVector2Array]:
+	if road.has("ramp_pavement"):return road.ramp_pavement
 	var half:=float(road.width)/2
 	var center:=center_ribbons(road,Vector2(-half,half))
 	if not center.is_empty():return center
 	if not _closed_branch(road):return ribbons(road.points,road.width,road.flat_start,road.flat_end)
 	return _closed_branch_surface(road.points,Vector2(-half,half))
 static func asphalt_ribbons(road: Dictionary) -> Array[PackedVector2Array]:
+	if road.has("ramp_asphalt"):return road.ramp_asphalt
 	var edges:=Profile.asphalt_edges(road)
 	var center:=center_ribbons(road,edges)
 	if not center.is_empty():return center
@@ -411,7 +413,31 @@ static func continuous_roads(roads: Array, topology: Dictionary={}, blocked:Dict
 		visual.flat_end=last_node.arms.size()==1 or flat_points.any(func(p):return p.distance_to(smooth[-1])<.0005)
 		if joins!=null and Height.raised(visual) and not join_keys.is_empty():joins[result.size()]=join_keys
 		result.append(visual)
+	for visual in result:
+		if Profile.is_one_way_highway(visual):_trim_ramp(visual,result)
 	return result
+
+## The through lane owns the shared part of a divergence/merge. Subtract its
+## pavement and asphalt separately so that the curved throat opens through
+## the curb. Never cut the elevated crossing or change authored lane paths.
+static func _trim_ramp(ramp:Dictionary,visuals:Array)->void:
+	var pavement:=pavement_ribbons(ramp)
+	var asphalt:=asphalt_ribbons(ramp)
+	var bounds:=Height.path_bounds(ramp.points).grow(ramp.width/2)
+	for host in visuals:
+		# At a fork the two 4m ribbons can share a narrow strip before
+		# separating from adjacent 3.5m lane centres. Keep the first owner.
+		if Height.off_ground(host) or (Profile.is_one_way_highway(host) and not host.has("ramp_pavement")):continue
+		if not bounds.intersects(Height.path_bounds(host.points).grow(host.width/2)):continue
+		var base:=pavement_ribbons(host)
+		if not Profile.is_one_way_highway(host) and not base.any(func(shape):return Geometry2D.is_point_in_polygon(ramp.points[0],shape) or Geometry2D.is_point_in_polygon(ramp.points[-1],shape)):continue
+		if not Profile.shoulder_offsets(host).is_empty():
+			if not host.has("ramp_openings"):host.ramp_openings=[]
+			host.ramp_openings.append_array(ribbons(ramp.points,ramp.width,true,true))
+		pavement=outside_regions(pavement,base)
+		asphalt=outside_regions(asphalt,asphalt_ribbons(host))
+	ramp.ramp_pavement=pavement
+	ramp.ramp_asphalt=asphalt
 
 ## Adjoining pieces share cross-sections. At an outside corner the curb is
 ## rounded, so clipping a miter would cut away the stripe instead of turning it.
@@ -857,4 +883,8 @@ static func lane_marks(road: Dictionary,phase:float=0.0) -> Array[PackedVector2A
 static func shoulder_marks(road: Dictionary) -> Array[PackedVector2Array]:
 	var result: Array[PackedVector2Array]=[]
 	for offset in Profile.shoulder_offsets(road):result.append(Profile.offset_path(road.points,offset))
+	for opening in road.get("ramp_openings",[]):
+		var trimmed:Array[PackedVector2Array]=[]
+		for line in result:trimmed.append_array(Geometry2D.clip_polyline_with_polygon(line,opening))
+		result=trimmed
 	return result

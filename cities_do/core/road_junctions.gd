@@ -132,11 +132,16 @@ static func analyze(roads: Array) -> Dictionary:
      if roads[road_id].has("road_variant"):arm["road_variant"]=roads[road_id]["road_variant"]
      node.arms.append(arm)
  var split_data:=_center_splits(roads,nodes,sections)
+ if roads.any(Profile.is_one_way_highway):
+  _side_splits(roads,nodes,sections,split_data)
  var junctions := []
  var joins := []
  for node in nodes.values():
   node.join=-1
   if node.arms.size()<2:continue
+  if _highway_weave(node):
+   node.highway_weave=true
+   continue
   var transition: bool=node.arms.size()==2
   if transition and node.get("center_split",false):continue
   # A single closed stroke already has continuous offset lanes at its seam.
@@ -164,6 +169,48 @@ static func analyze(roads: Array) -> Dictionary:
   if transition:joins.append(junction)
   else:junctions.append(junction)
  return {"nodes":nodes,"sections":sections,"junctions":junctions,"joins":joins,"errors":errors,"splits":split_data.values()}
+
+## A branch meeting the middle of a one-way collector almost tangentially
+## shares the lane, not a junction box. Arm headings point away from the node.
+static func _highway_weave(node:Dictionary)->bool:
+ if node.arms.size()!=3 or node.road_ids.size()!=2:return false
+ var previous:Dictionary=node.arms[-1]
+ for arm in node.arms:
+  if not Profile.is_one_way_highway(arm):return false
+  if arm.direction.dot(previous.direction)*Profile.travel_direction(arm)*Profile.travel_direction(previous)<.99:return false
+  previous=arm
+ return true
+
+## As at a flyover portal, split only the matching physical lane. Look up
+## surviving section ends by position after every edit, never by saved index.
+static func _side_splits(roads:Array,nodes:Dictionary,sections:Array,splits:Dictionary)->void:
+ var terminals:Dictionary={}
+ for section in sections:
+  var road:Dictionary=roads[section.road]
+  if not Profile.is_one_way_highway(road):continue
+  for start:bool in [true,false]:
+   var node:Dictionary=nodes[section.start_node if start else section.end_node]
+   if node.arms.size()!=1:continue # Diamond street ends use normal junctions.
+   terminals[node.key]={"section":section.id,"start":start,"node":node}
+ for trunk in sections:
+  var road:Dictionary=roads[trunk.road]
+  if road.kind not in ["local","highway"] or Profile.travel_direction(road)!=0:continue
+  for first:bool in [true,false]:
+   var anchor:Dictionary=nodes[trunk.start_node if first else trunk.end_node]
+   if absf(anchor.height_m)>EPS or anchor.arms.size()>2:continue
+   var inward:Vector2=(trunk.points[1 if first else -2]-anchor.position).normalized()
+   for arrives:bool in [true,false]:
+    var direction:=1 if arrives==first else -1
+    var outer:=Profile.direction_count(road,direction)-1
+    var heading:=inward if arrives else -inward
+    var point:Vector2=anchor.position+Vector2(-heading.y,heading.x)*Profile.lane_center_metres(road,direction,outer)/4.0
+    var terminal:Dictionary=terminals.get(merged_key(point,nodes),{})
+    if terminal.is_empty() or terminal.start==arrives or terminal.node.arms[0].direction.dot(inward)>-.999:continue
+    anchor.center_anchor=true
+    terminal.node.center_anchor=true
+    splits[terminal.node.key]={"key":terminal.node.key,"position":anchor.position,"links":[{
+     "member_section":terminal.section,"member_direction":1,"member_index":0,"from_member":arrives,
+     "trunk_section":trunk.id,"trunk_direction":direction,"trunk_index":outer}]}
 
 static func _center_splits(roads:Array,nodes:Dictionary,sections:Array)->Dictionary:
  var splits:Dictionary={}

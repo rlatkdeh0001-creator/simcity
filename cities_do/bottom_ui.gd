@@ -81,7 +81,12 @@ func _ready():
  build_bottom_hud()
  get_viewport().size_changed.connect(layout_bottom_hud)
  layout_bottom_hud()
- if not restoring: fit_preview()
+ if not restoring:
+  if city.map_id == 0: fit_preview()
+  else:
+   var focus := CityMap.start(Vector2(city.width,city.height))
+   map_zoom = CityMap.data.camera.zoom
+   origin = Vector2(get_viewport_rect().size.x,dock.global_position.y)/2 - world_renderer.iso(focus)*map_zoom
  drawer.hide()
  for argument in OS.get_cmdline_user_args():
   if argument.begins_with("--capture-bottom-ui="): capture_path=argument.trim_prefix("--capture-bottom-ui=")
@@ -185,6 +190,20 @@ func small_button(kind: String, tooltip: String, action: Callable) -> Button:
  button.tooltip_text=tooltip
  button.pressed.connect(action)
  return button
+
+var overview
+var map_button: Button
+
+func toggle_overview():
+ if city.map_id == 0:
+  fit_preview()
+  return
+ keyboard_camera.clear()
+ panning=false
+ cancel_zoning_drag()
+ overview.visible=not overview.visible
+ map_button.set_pressed_no_signal(overview.visible)
+ if overview.visible:overview.layout()
 
 func build_bottom_hud():
  var layer := CanvasLayer.new()
@@ -343,6 +362,9 @@ func build_bottom_hud():
   road_kind_tabs.add_child(tab)
  road_kind_tabs.hide()
  build_road_modes(root)
+ if city.map_id != 0:
+  overview=preload("res://core/map_overview.gd").new(self)
+  root.add_child(overview)
  drawer.visibility_changed.connect(sync_utility_visibility)
  budget_window=preload("res://core/budget_window.gd").new()
  root.add_child(budget_window)
@@ -356,6 +378,12 @@ func open_budget():
  budget_window.open(city)
 
 func _input(event):
+ if overview!=null and overview.visible:
+  if event is InputEventMouse and map_button.get_global_rect().has_point(event.position):return
+  if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+   toggle_overview()
+  get_viewport().set_input_as_handled()
+  return
  # The route edit warning (main.gd guard_route_edit) is modal: its own _input takes Enter/Esc first.
  if route_warning_open():
   keyboard_camera.clear();return
@@ -582,7 +610,15 @@ func build_status_row(box: VBoxContainer) -> Control:
  right_margin.add_child(actions)
  economy_button=small_button("banknote","예산",open_budget);economy_button.name="EconomyButton";economy_button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
  actions.add_child(economy_button)
- actions.add_child(small_button("map","도시 전체 보기",fit_preview))
+ map_button=small_button("map","도시 전체 보기",toggle_overview)
+ map_button.name="MapButton"
+ if city.map_id != 0:
+  map_button.custom_minimum_size=Vector2(42,40)
+  map_button.toggle_mode=true
+  var pressed:=style(Color("36b7ff"))
+  pressed.set_content_margin_all(6)
+  for state in ["pressed","hover_pressed"]:map_button.add_theme_stylebox_override(state,pressed)
+ actions.add_child(map_button)
  actions.add_child(small_button("menu","도구 모음 접기 / 펼치기",func():drawer.visible=not drawer.visible))
  return status_line
 
@@ -965,6 +1001,9 @@ func toggle_demolition():
 
 func fit_preview():
  if dock==null: return
+ if city.map_id!=0:
+  if not overview.visible:toggle_overview()
+  return
  var viewport_size := get_viewport_rect().size
  var available := Rect2(60,40,maxf(280,viewport_size.x-120),maxf(200,viewport_size.y-384))
  var bounds := Rect2()
@@ -1032,6 +1071,8 @@ func capture():
  get_tree().quit(0 if error==OK else 1)
 
 func _unhandled_input(event):
+ if overview!=null and overview.visible:
+  get_viewport().set_input_as_handled();return
  if route_warning_open() or (budget_window!=null and budget_window.visible):
   get_viewport().set_input_as_handled();return
  if route_overlay.visible and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
@@ -1322,10 +1363,8 @@ func activate_tool(tool: String):
   return
  match tool:
   "reset":
-   stop_traffic()
-   city=Model.new(int(map_settings.width_cells),int(map_settings.height_cells),int(map_settings.seed))
-   selected=-1
-   message=""
+   reset_city()
+   return
   "upgrade":
    var result: Dictionary=city.upgrade_chain(selected)
    message="" if result.ok else result.reason

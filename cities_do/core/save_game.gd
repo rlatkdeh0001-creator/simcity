@@ -5,16 +5,17 @@ const ContainerFile = preload("res://core/save_file.gd")
 const DEFAULT_VIEW = {"origin":Vector2.ZERO,"map_zoom":0.65,"simulation_speed":1.0}
 static var calls := 0
 
-static func _valid_view(view: Dictionary) -> bool:
+static func _valid_view(view: Dictionary, map_id: Variant) -> bool:
 	if not view.get("origin") is Vector2 or not view.origin.is_finite(): return false
 	if not (view.get("map_zoom") is float or view.get("map_zoom") is int): return false
+	if map_id is int and map_id == 1 and (view.map_zoom < 0.15 or view.map_zoom > 3.0): return false
 	return view.map_zoom > 0 and is_finite(view.map_zoom) and view.get("simulation_speed") in [1.0,3.0]
 
 static func capture_sections(city, view: Dictionary = {}) -> Dictionary:
 	var camera := DEFAULT_VIEW.duplicate()
 	for key in camera:
 		if view.has(key): camera[key] = view[key]
-	if not _valid_view(camera): return {}
+	if not _valid_view(camera,city.map_id): return {}
 	return State.capture(city,camera)
 
 static func save(city, path: String, view: Dictionary = {}) -> Dictionary:
@@ -33,7 +34,7 @@ static func save(city, path: String, view: Dictionary = {}) -> Dictionary:
 	return ContainerFile.write(path,header,body,_install_candidate)
 
 static func _install_candidate(data: Dictionary, restart_worker: bool) -> Dictionary:
-	if not _valid_view(data.sections.view):
+	if not _valid_view(data.sections.view,data.sections.model.get("map_id",0)):
 		return {"ok":false,"code":"invalid_view","error":"도시 화면 정보가 올바르지 않습니다."}
 	var result := State.restore(data.sections,restart_worker)
 	if result.ok:
