@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / 'cities_do'
 IMPORT_REQUIRED = {'test_facilities', 'test_vehicles', 'test_thumbnail_hud'}
 HELPERS = {'test_neighbor_commuting_contract': 'test_neighbor_commuting'}
+# Headless #109: repayment also publishes the pending utility journal.
+LOAN_WORKER_EXPECTED_CHECKS = 99
 NATIVE_ONLY = {'test_terminal_turnback_native', 'test_transit_commuting_view',
                'test_transit_facilities_view'}
 # Also run real input tests under a window: the dummy display cannot verify
@@ -213,6 +215,11 @@ def run_one(name, source, mode, out, project=PROJECT, require_counted=False):
     text = data.decode('utf-8', errors='replace')
     counts = assertions(text)
     errors = [line for line in text.splitlines() if ERROR.match(line)]
+    if mode == 'headless' and name == 'test_loan_worker':
+        footer = f'LOAN_WORKER checks={LOAN_WORKER_EXPECTED_CHECKS} failed=0'
+        lines = text.rstrip().splitlines()
+        if not lines or lines[-1] != footer or lines.count(footer) != 1:
+            errors.append(f'expected a single terminal {footer}')
     if not data.strip():
         errors.append('empty Godot log')
     if require_counted and counts is None:
