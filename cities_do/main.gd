@@ -1,4 +1,5 @@
 extends Node2D
+const DevSave = preload("res://core/dev_save.gd")
 const RoadGeometry = preload("res://core/road_geometry.gd")
 const BoundaryLinks = preload("res://core/boundary_links.gd")
 const Traffic = preload("res://core/traffic_controller.gd")
@@ -88,6 +89,8 @@ func _ready():
 		city = session.city
 		map_zoom = session.map_zoom
 		origin = session.origin
+		if session.has("simulation_speed"):
+			ready.connect(DevSave.restore_playback.bind(self, session.simulation_speed, session.get("recovered",false)), CONNECT_ONE_SHOT)
 		get_tree().remove_meta("construction_session")
 	if not city._tax_production:city.enable_taxation()
 	city.enable_simulation_worker()
@@ -648,6 +651,9 @@ func _unhandled_input(event):
 			finish_road()
 
 func _input(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F5, KEY_F9] and event.get_modifiers_mask() == 0:
+		DevSave.handle(self, event.keycode)
+		return
 	if not demolition_press.is_empty():
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:cancel_demolition_drag()
 		elif event is InputEventMouseMotion:
