@@ -65,6 +65,9 @@ var zoning_brush := "residential"
 var zoning_anchor: Dictionary={}
 const ZONE_COLORS := {"residential":Color("65b77a"),"commercial":Color("629dce"),"industrial":Color("dfb552")}
 var pointer := Vector2.ZERO
+var _window_pointer := Vector2.INF
+var _window_repeat := Vector2.INF
+var _stationary_road_motion: InputEventMouseMotion
 var message := ""
 var hud: Label
 var labor_panel: PanelContainer
@@ -111,6 +114,7 @@ func _ready():
 	public_controller.view=self
 	add_child(public_controller)
 	road_drawer=preload("res://core/road_drawing.gd").new(self)
+	get_window().window_input.connect(_track_window_pointer)
 	transit_view=preload("res://core/transit_view.gd").new()
 	add_child(transit_view);transit_view.setup(self)
 	transit_line_tool=preload("res://core/transit_line_tool.gd").new(self)
@@ -563,8 +567,20 @@ func apply_demolition(kind:String,id:int)->void:
 		demolition_hover.clear()
 	refresh()
 
+func _track_window_pointer(event: InputEvent) -> void:
+	# A window can resend its stationary cursor after a newer viewport aim.
+	# Compare only samples from that window, not absolute viewport motions.
+	_window_repeat = Vector2.INF
+	if event is InputEventMouse:
+		if event is InputEventMouseMotion and event.position == _window_pointer and event.relative == Vector2.ZERO and event.screen_relative == Vector2.ZERO:
+			_window_repeat = event.position
+		_window_pointer = event.position
+
 func _unhandled_input(event):
 	if transit_view!=null and transit_view.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event == _stationary_road_motion and mode == "road" and not panning and not road_drawer.anchors.is_empty():
 		get_viewport().set_input_as_handled()
 		return
 	if road_drawer!=null and road_drawer.handle_input(event):
@@ -651,6 +667,10 @@ func _unhandled_input(event):
 			finish_road()
 
 func _input(event):
+	# The viewport localizes the window event into a new object. Bind the
+	# repeat to this delivery before GUI dispatch, but never swallow HUD input.
+	_stationary_road_motion = event if event is InputEventMouseMotion and event.position == _window_repeat else null
+	_window_repeat = Vector2.INF
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F5, KEY_F9] and event.get_modifiers_mask() == 0:
 		DevSave.handle(self, event.keycode)
 		return

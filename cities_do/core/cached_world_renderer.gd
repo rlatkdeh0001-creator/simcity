@@ -604,7 +604,7 @@ func paint(canvas:CanvasItem,kind:String):
   "marks":
    if line_mesh!=null and line_mesh.get_surface_count()>0:canvas.draw_mesh(line_mesh,null)
 ## Underground view (user rule 2026-11-19, ASSET_REQUEST_ELEVATED_TUNNEL_KO.md 8항): only underground
-## roads, rails and metro show, with trenches and portals (both views). Every entry path sets
+## roads, rails and metro show, with tunnel entrances (both views) but not surface cuts. Every entry path sets
 ## transit_view.underground and calls transit_view.sync_visibility(), which comes here. Ground layers
 ## (zoning, roads, marks, WorldActors, power and water) are hidden as whole parents, so objects built
 ## while the view is open stay hidden too. The terrain stays, desaturated and a little lighter, never
@@ -621,6 +621,7 @@ func sync_view_layers():
   if overlay is CanvasItem:overlay.visible=shown
  if terrain_faded==shown:
   terrain_faded=not shown;ground.queue_redraw()
+  if underground!=null:underground.sync_visibility()
   for sprite:Sprite2D in transit_cars.values():underground.sync_train_visibility(sprite)
 func fallback(canvas:CanvasItem,b:Dictionary,anchor:Vector2):
  if b.has("public_asset_id"):return

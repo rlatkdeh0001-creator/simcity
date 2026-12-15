@@ -316,3 +316,4 @@
 대출,loan.warning_days,warning_days,3,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.bankruptcy_days,bankruptcy_days,6,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.slider_step,slider_step,1000,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
+도로,road.trench.flat_depth_factor,열린 트렌치 평탄부 비용 계수,2.00,배,R1 계수 적용,일반 양방향 도로 −5m,cities_do/core/road_height.gd,혼합 구간은 길이 가중·실제 과금 단계는 별도 (docs/design/TRENCH_ROAD_MINUS5_KO.md)

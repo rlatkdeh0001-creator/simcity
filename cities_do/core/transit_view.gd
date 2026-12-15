@@ -324,7 +324,7 @@ func cancel():
 ## and rails alike, each part where it is drawn. Layers of one road or rail record:
 ## - "surface": ground parts (flat) and raised parts (ramps, decks) at their height. Ground view only.
 ## - "open": trenches and portals at their opening on the ground (their content is clipped to it).
-##   Both views.
+##   Both views for tunnel entrances; standalone road cuts only on the surface.
 ## - "covered": parts at or below the portal, and metro, at their depth. Underground view only.
 static func drawn_pieces(record:Dictionary,layer:String,rail:bool)->Array:
  var width:float=float(record.width)
@@ -347,7 +347,7 @@ static func drawn_pieces(record:Dictionary,layer:String,rail:bool)->Array:
   "covered":bands=[[-INF,portal,structure,false]]
  var result:Array=[]
  for band:Array in bands:
-  for piece:Dictionary in Height.pieces_between(record,band[0],band[1]):
+  for piece:Dictionary in Height.pieces_between(record,band[0],band[1],layer=="open" and not rail):
    var heights:PackedFloat64Array=piece.heights_m
    if band[3]:heights=PackedFloat64Array();heights.resize(piece.points.size());heights.fill(0.0)
    result.append({"points":piece.points,"heights":heights,"width":band[2]})
@@ -396,11 +396,14 @@ func pick_drawn(position:Vector2,layers:Array,preferred_kind:String="")->Diction
  var road_priority:int=2 if rail_hit and preferred_kind=="road" else (1 if covered else 0)
  for i in range(city.roads.size()):
   var road:Dictionary=city.roads[i]
-  for layer:String in layers:
-   for piece:Dictionary in drawn_pieces(road,layer,false):
-    var hit:=hit_piece(piece,q,lift)
-    var key:Array=[hit.get("height",0.0),road_priority,-i]
-    if not hit.is_empty() and (best.is_empty() or ahead(key,best_key)):best={"road":road,"index":i,"point":hit.point};best_key=key
+  const Layout=preload("res://core/trench_layout.gd")
+  for section:Dictionary in (Layout.sections(road) if underground else [road]):
+   if underground and Layout.surface_only(section):continue
+   for layer:String in layers:
+    for piece:Dictionary in drawn_pieces(section,layer,false):
+     var hit:=hit_piece(piece,q,lift)
+     var key:Array=[hit.get("height",0.0),road_priority,-i]
+     if not hit.is_empty() and (best.is_empty() or ahead(key,best_key)):best={"road":road,"index":i,"point":hit.point};best_key=key
  if best.has("road"):
   var id:int=best.road.get("parcel_id",best.index)
   return {"kind":"road","id":id,"selection":city.road_demolition_selection(id,best.point),"world_point":best.point}

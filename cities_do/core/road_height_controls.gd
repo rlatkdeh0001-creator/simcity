@@ -44,13 +44,12 @@ func add_adjust_button(row:HBoxContainer,button:Button):
 func select(value:int):
  if mode_buttons[value].disabled:return
  target().set_height(value);synchronize()
-func shallowest_underground_height()->float:
- return -5.0 if rail else Height.SHALLOWEST_ROAD_TUNNEL_M
 func change(delta:int):
  if not rail and (target().center_tool or target().travel_dir!=0):return
  var height:float=target().target_height_m+delta
- # -/+ stay inside the selected layer, unlike Page Up/Down.
- target().set_height(minf(shallowest_underground_height(),height) if target().target_height_m<0 else maxf(5,height));synchronize()
+ # Preserve rail and elevated limits. Road steps can cross the open trench.
+ if rail or target().target_height_m>0:height=minf(-5,height) if target().target_height_m<0 else maxf(5,height)
+ target().set_height(height);synchronize()
 func synchronize():
  var height:float=target().target_height_m
  var ground_only:bool=not rail and target().travel_dir!=0
@@ -58,9 +57,11 @@ func synchronize():
  value_label.text="0 m" if height==0 else ("+%d m"%height if height>0 else "−%d m"%absf(height))
  var adjustable:=not ground_only and not center
  minus.visible=adjustable;plus.visible=adjustable
- minus.disabled=not adjustable or height==0;plus.disabled=not adjustable or height==0 or (not rail and height==Height.SHALLOWEST_ROAD_TUNNEL_M)
+ minus.disabled=not adjustable or (rail and height==0)
+ plus.disabled=not adjustable or height==0
+ var below:=height<0 if rail else Height.covered_at(height)
  for key in mode_buttons:
-  var active:bool=(key==0 and height==0) or (key==10 and height>0) or (key<0 and height<0)
+  var active:bool=(key==0 and height<=0 and not below) or (key==10 and height>0) or (key<0 and below)
   var button:Button=mode_buttons[key];button.disabled=ground_only and key!=0;button.set_pressed_no_signal(active)
   var box:=StyleBoxFlat.new();box.bg_color=Color("36b7ff") if active else Color("142b37");box.set_corner_radius_all(4)
   box.border_width_bottom=3 if active else 0;box.border_color=Color("edf4f5")

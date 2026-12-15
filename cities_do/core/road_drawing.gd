@@ -33,17 +33,16 @@ func set_height(value:float):
   if value not in [-10.0,0.0,10.0]:return
   target_height_m=value
  else:target_height_m=0.0 if travel_dir!=0 else roundf(value/5)*5
- if target_height_m<0:target_height_m=minf(target_height_m,Height.SHALLOWEST_ROAD_TUNNEL_M)
  _preview_signature=null
  var controls=view.find_child("RoadHeightControls",true,false)
  if controls!=null:controls.synchronize()
  sync_underground_view()
  view.queue_redraw()
-## A target below ground shows the underground view (covered roads, metro).
+## Only a covered road target switches to the underground view.
 func sync_underground_view():
  var transit=view.get("transit_view")
  if transit==null or view.get("mode")!="road":return
- var below:=target_height_m< -Height.EPS
+ var below:=Height.covered_at(target_height_m)
  if transit.underground!=below:transit.underground=below;transit.sync_visibility()
 var owner_reference: WeakRef
 var view:
@@ -108,7 +107,8 @@ func cursor_preview() -> Dictionary:
  return {"center":center,"radius":width/2,"ok":valid,"snapped":not AngleSnap.connection(center,layer_roads()).is_empty()}
 func cursor_ring(center: Vector2,radius: float) -> PackedVector2Array:
  var points:=PackedVector2Array()
- for i in range(65):points.append(view.screen(center+Vector2.from_angle(TAU*i/64.0)*radius))
+ var lift:=Vector2(0,target_height_m*view.tile.x/4*sqrt(1.5)*view.map_zoom)
+ for i in range(65):points.append(view.screen(center+Vector2.from_angle(TAU*i/64.0)*radius)-lift)
  return points
 func draw_cursor(state: Dictionary):
  if state.is_empty():return
@@ -133,42 +133,73 @@ func tangent_at(point: Vector2,height:float=NAN) -> Vector2:
   for i in range(road.points.size()-1):
    if point.distance_to(Geometry2D.get_closest_point_to_segment(point,road.points[i],road.points[i+1]))<.0002:return (road.points[i+1]-road.points[i]).normalized()
  return Vector2.ZERO
-func raw_path() -> PackedVector2Array:
+# The pointer is on the selected height plane. Reproject it onto the visible
+# destination; never change the selected tool or camera for a hover.
+func _automatic_contact() -> Dictionary:
+ if center_tool or travel_dir!=0 or anchors.is_empty() or start_height_m!=target_height_m:return {}
+ if kind=="curve" and anchors.size()<2:return {}
+ if start_height_m not in [0.0,Height.TRENCH_M,Height.SHALLOWEST_ROAD_TUNNEL_M] or not view.pointer.is_finite():return {}
+ if view.transit_view==null or view.transit_view.underground!=Height.covered_at(start_height_m):return {}
+ var here:=layer_roads()
+ var snapped:Vector2=view.city.RoadJunctions.snap_point(view.pointer,here)
+ if not AngleSnap.connection(snapped,here).is_empty():return {}
+ var height:=Height.TRENCH_M if start_height_m==0 else 0.0
+ var offset:float=(height-start_height_m)*view.tile.x/4*sqrt(1.5)*view.map_zoom
+ var projected:Vector2=view.world(view.screen(view.pointer)+Vector2(0,offset))
+ # Underground, the surface road is hidden. Also accept the centreline on
+ # the active drawing plane; prefer the nearest contact of the two projections.
+ var probes:Array[Vector2]=[projected]
+ if view.transit_view.underground:probes.append(view.pointer)
+ var best:Dictionary={};var gap:=INF
+ for probe in probes:
+  var point:Vector2=view.city.RoadJunctions.snap_point(probe,layer_roads_at(probe,height))
+  if probe.distance_to(point)>=gap:continue
+  var hosts:=layer_roads_at(point,height)
+  if height==Height.TRENCH_M:hosts=hosts.filter(func(road):return Height.flat_trench_at(road,point))
+  if AngleSnap.connection(point,hosts).is_empty():continue
+  gap=probe.distance_to(point);best={"height":height,"point":point}
+ return best
+func raw_path(contact:Dictionary={}) -> PackedVector2Array:
  if anchors.is_empty():return PackedVector2Array()
- var first:=anchors[0];var last:=destination(view.pointer,first)
- var mixed_height:=absf(start_height_m-target_height_m)>Height.EPS
- if grid_on():
+ var first:=anchors[0]
+ var last:Vector2=destination(view.pointer,first) if contact.is_empty() else contact.point
+ var roads:=layer_roads() if contact.is_empty() else layer_roads_at(last,contact.height)
+ var mixed_height:=not contact.is_empty() or absf(start_height_m-target_height_m)>Height.EPS
+ if grid_on() and contact.is_empty():
   if kind=="curve" and anchors.size()<2:last=view.pointer
   else:
-   var assisted:=AngleSnap.apply(PackedVector2Array([first,last]),layer_roads(),true) if kind=="straight" or (kind=="free" and start_tangent==Vector2.ZERO) else PackedVector2Array([first,last])
+   var assisted:=AngleSnap.apply(PackedVector2Array([first,last]),roads,true) if kind=="straight" or (kind=="free" and start_tangent==Vector2.ZERO) else PackedVector2Array([first,last])
    var ends:=Grid.ends(layer_city(last,target_height_m),first if mixed_height else assisted[0],assisted[-1],width(),grid_reference(first),mixed_height)
    first=ends[0];last=ends[-1]
- if kind=="curve" and anchors.size()<2:return PackedVector2Array([first,AngleSnap.constrain_point(first,last,layer_roads())])
+ if kind=="curve" and anchors.size()<2:return PackedVector2Array([first,AngleSnap.constrain_point(first,last,roads)])
  if kind=="straight" or (kind=="free" and start_tangent==Vector2.ZERO):
   var ends:=PackedVector2Array([first,last])
-  if grid_on() or (mixed_height and not AngleSnap.connection(last,layer_roads()).is_empty()):return ends
-  ends=AngleSnap.apply(ends,layer_roads(),true)
+  if grid_on() or (mixed_height and not AngleSnap.connection(last,roads).is_empty()):return ends
+  ends=AngleSnap.apply(ends,roads,true)
   if mixed_height:ends[0]=first
   return ends
  var control: Vector2=anchors[1] if kind=="curve" else first+start_tangent*first.distance_to(last)/2
  if kind=="free":
-  var assisted:=AngleSnap.axis(last-first,AngleSnap.connection(first,layer_roads()))
+  var assisted:=AngleSnap.axis(last-first,AngleSnap.connection(first,roads))
   if assisted!=Vector2.ZERO and absf(assisted.dot(start_tangent))<.5:control=first+assisted*first.distance_to(last)/2
  var steps:=clampi(ceili((first.distance_to(control)+control.distance_to(last))*2),8,128)
  var points:=PackedVector2Array()
  for i in range(steps+1):
   var t:=float(i)/steps;var u:=1-t
   points.append(first*u*u+control*2*u*t+last*t*t)
- if not grid_on() and not mixed_height:points=view.city.RoadJunctions.snap_path(points,layer_roads())
+ if not grid_on() and not mixed_height:points=view.city.RoadJunctions.snap_path(points,roads)
  points[-1]=last
- points=AngleSnap.apply(points,layer_roads())
- if grid_on():
+ points=AngleSnap.apply(points,roads)
+ if grid_on() or not contact.is_empty():
   points[0]=first;points[-1]=last
-  points[1]=AngleSnap.constrain_point(first,points[1],layer_roads())
-  points[-2]=AngleSnap.constrain_point(last,points[-2],layer_roads())
+  points[1]=AngleSnap.constrain_point(first,points[1],roads)
+  points[-2]=AngleSnap.constrain_point(last,points[-2],roads)
  return points
-func resolved_path() -> Dictionary:
- var points:=raw_path()
+func resolved_path(contact:Dictionary={}) -> Dictionary:
+ var points:=raw_path(contact)
+ if not contact.is_empty():
+  var hosts:=layer_roads_at(contact.point,contact.height)
+  return Grid.fit(points,hosts) if grid_on() else LengthUnits.fit(points,hosts,LengthUnits.CONNECT,true)
  if grid_on():
   if kind=="curve" and anchors.size()<2:return {"ok":points.size()>=2,"points":points,"reason":""}
   return Grid.fit(points,layer_roads())
@@ -183,7 +214,7 @@ func resolved_path() -> Dictionary:
  var overdraw:=Construction.fit_overlay(points,roads,selected_profile())
  if not overdraw.is_empty():return overdraw
  return LengthUnits.fit(points,roads)
-func path() -> PackedVector2Array:return resolved_path().points
+func path() -> PackedVector2Array:return resolved_path(_automatic_contact()).points
 func joins_routable(network,points: PackedVector2Array,road_id: int=-1) -> bool:
  # Surface the existing traffic graph's no-U-turn rule, rather than showing a
  # green road whose snapped endpoint cannot enter any new outgoing lane.
@@ -208,7 +239,8 @@ func _preview_plan() -> Dictionary:
  for building in view.city.buildings:obstacles.append(view.city.footprint(building))
  for lot in view.city.public_facilities.lots:obstacles.append(lot.polygon)
  var transit_generation:int=view.transit_view.generation if view.transit_view!=null else 0
- var signature:=hash([target_height_m,start_height_m,kind,anchors,start_tangent,view.pointer,view.road_lanes,view.road_major_side,travel_dir,center_tool,grid_on(),grid_frame,view.city.get_instance_id(),view.city.width,view.city.height,view.city.roads,transit_generation,view.city.config.road_width,obstacles,view.city.power.plants,view.city.water.facilities])
+ var below:bool=view.transit_view!=null and view.transit_view.underground
+ var signature:=hash([below,target_height_m,start_height_m,kind,anchors,start_tangent,view.pointer,view.road_lanes,view.road_major_side,travel_dir,center_tool,grid_on(),grid_frame,view.city.get_instance_id(),view.city.width,view.city.height,view.city.roads,transit_generation,view.city.config.road_width,obstacles,view.city.power.plants,view.city.water.facilities])
  if signature!=_preview_signature:
   _preview_signature=signature;preview_computations+=1;_preview_cache=_compute_preview()
  return _preview_cache
@@ -223,8 +255,9 @@ func legacy_preview(points:PackedVector2Array)->bool:
   _legacy_valid=view.city.add_road(points,"local",false,view.road_lanes).ok
  return _legacy_valid
 func _compute_preview() -> Dictionary:
- var resolved:=resolved_path()
- var profile:=height_profile(resolved.points)
+ var contact:=_automatic_contact()
+ var resolved:=resolved_path(contact)
+ var profile:=height_profile(resolved.points,contact.get("height",target_height_m))
  var points: PackedVector2Array=profile.points
  var frame:=grid_reference(points[0]).duplicate(true) if grid_on() and points.size()>0 else {}
  var candidate:=selected_profile()
@@ -248,16 +281,16 @@ func _compute_preview() -> Dictionary:
    result.ribbon_polygons=preview_polygons(points,result.width)
    result.arrow_polygons=preview_arrow_polygons(result)
  return result
-func height_profile(points:PackedVector2Array)->Dictionary:
+func height_profile(points:PackedVector2Array,end_height:float=target_height_m)->Dictionary:
  var result:=points.duplicate();var heights:=PackedFloat64Array()
  if points.size()<2:return {"points":result,"heights_m":heights}
  if center_tool:
   # This API receives level intent, not the legacy road's baked ramp samples.
   # The model inserts the split, the ramp, and then the deck on this resolved spine.
-  heights.resize(points.size());heights.fill(start_height_m);heights[-1]=target_height_m
+  heights.resize(points.size());heights.fill(start_height_m);heights[-1]=end_height
   return {"points":result,"heights_m":heights}
  var length:=Height.length_cells(points)
- var ramp:=Height.minimum_ramp_m(target_height_m-start_height_m,"local")/4
+ var ramp:=Height.minimum_ramp_m(end_height-start_height_m,"local")/4
  if ramp>0 and ramp<length:
   result=LengthUnits.Paths.slice(points,0,ramp)
   var rest:=LengthUnits.Paths.slice(points,ramp,length)
@@ -265,7 +298,7 @@ func height_profile(points:PackedVector2Array)->Dictionary:
  var distance:=0.0
  for i in range(result.size()):
   if i>0:distance+=result[i-1].distance_to(result[i])
-  heights.append(target_height_m if ramp==0 else lerpf(start_height_m,target_height_m,clampf(distance/maxf(Height.EPS,minf(ramp,length)),0,1)))
+  heights.append(end_height if ramp==0 else lerpf(start_height_m,end_height,clampf(distance/maxf(Height.EPS,minf(ramp,length)),0,1)))
  return {"points":result,"heights_m":heights}
 func pointer_world(screen_position:Vector2)->Vector2:
  return view.world(screen_position+Vector2(0,target_height_m*view.tile.x/4*sqrt(1.5)*view.map_zoom))
@@ -287,7 +320,7 @@ func click(point: Vector2):
   pending=last_result.duplicate(true)
   warning_panel=preload("res://core/road_demolition_warning.gd").new()
   view.drawer.get_parent().add_child(warning_panel)
-  var endpoint:Vector2=view.screen(last_result.points[-1])-Vector2(0,target_height_m*view.tile.x/4*sqrt(1.5)*view.map_zoom)
+  var endpoint:Vector2=view.screen(last_result.points[-1])-Vector2(0,last_result.heights_m[-1]*view.tile.x/4*sqrt(1.5)*view.map_zoom)
   warning_panel.setup(self,endpoint,pending.demolish_ids.size())
   for id in pending.demolish_ids:
    var sprite=view.world_renderer.buildings.get(id)
@@ -305,6 +338,7 @@ func commit_path(plan:Dictionary,confirmed:bool):
   cancel()
   arm_cursor()
   start_height_m=heights[-1]
+  if start_height_m!=target_height_m:set_height(start_height_m)
   if kind=="straight":anchors.append(points[-1]);start_tangent=tangent_at(points[-1],start_height_m)
   if kind=="straight" and grid_on():
    var endpoint_layer:=layer_city(points[-1],start_height_m)
@@ -324,9 +358,7 @@ func handle_input(event: InputEvent) -> bool:
    var layer_step:=10.0 if event.keycode==KEY_PAGEUP else -10.0
    set_height(clampf(target_height_m+layer_step,-10.0,10.0));return true
   var step:=5 if event.keycode==KEY_PAGEUP else -5
-  var height:=target_height_m+step
-  if height<0 and height>Height.SHALLOWEST_ROAD_TUNNEL_M:height+=step
-  set_height(height);return true
+  set_height(target_height_m+step);return true
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:cancel();return true
  if not pending.is_empty():
   if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:cancel()
@@ -440,7 +472,7 @@ func draw_preview():
  if not compound:members=[{"road":result,"ribbon_polygons":result.ribbon_polygons,"arrow_polygons":result.arrow_polygons}]
  for member:Dictionary in members:
   var road:Dictionary=member.road
-  var shadow:=Height.off_ground(road) if compound else not is_zero_approx(target_height_m) or not is_zero_approx(start_height_m)
+  var shadow:=Height.off_ground(road)
   for shape in member.ribbon_polygons:
    var projected:=PackedVector2Array()
    var ground:=PackedVector2Array()

@@ -68,14 +68,14 @@ func test_flat_trench_construction():
   for commit in [false,true]:
    var id:int=city.next_road_id
    var flat:Dictionary=city.add_elevated_road(path([Vector2(20,40),Vector2(50,40)]),heights([-5,-5]),kind,commit)
-   check(not flat.ok and flat.reason=="열린 트렌치에는 평탄한 도로를 만들 수 없습니다","flat -5m %s rejected (commit=%s): %s"%[kind,commit,flat.reason])
-   check(city.roads.is_empty() and city.next_road_id==id,"rejected flat -5m request does not add a road or allocate an ID")
+   check(flat.ok and flat.new_roads[0].heights_m==heights([-5,-5]),"flat -5m %s accepted (commit=%s): %s"%[kind,commit,flat.reason])
+   check(city.roads.size()==int(commit) and city.next_road_id==id+int(commit),"only a committed flat -5m request adds a road and allocates an ID")
  var city=City.new(120,100)
  var p:=path([Vector2(20,40),Vector2(36,40),Vector2(44,40),Vector2(60,40)])
  var levels:=heights([0,-5,-5,-10])
  for commit in [false,true]:
   var plateau:Dictionary=city.add_elevated_road(p,levels,"local",commit)
-  check(not plateau.ok and plateau.reason=="열린 트렌치에는 평탄한 도로를 만들 수 없습니다" and city.roads.is_empty(),"a -5m plateau embedded in a ramp is rejected (commit=%s): %s"%[commit,plateau.reason])
+  check(plateau.ok and plateau.new_roads[0].heights_m==levels and city.roads.size()==int(commit),"a -5m plateau embedded in a ramp is retained (commit=%s): %s"%[commit,plateau.reason])
  var restored=City.new(120,100)
  var legacy:={"parcel_id":0,"points":path([Vector2(20,40),Vector2(50,40)]),"heights_m":heights([-5,-5]),"kind":"local","lanes":2,"width":3.0,"major_side":1}
  restored.roads.append(legacy.duplicate(true));restored.next_road_id=1
