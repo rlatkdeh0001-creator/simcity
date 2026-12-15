@@ -8,7 +8,7 @@
   "width_m": 32.0,
   "length_m": 32.0,
   "triangles": 33628,
-  "model": "res://assets/services/waste-incinerator.glb",
+  "model": "res://assets/services/waste-incinerator-v2.glb",
   "preview": "res://assets/services/waste-incinerator.png",
   "spec": "res://assets/services/specs/waste-incinerator.json",
   "source": "assets/waste-study/incinerator/building.blend",

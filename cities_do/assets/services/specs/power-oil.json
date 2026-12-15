@@ -8,7 +8,7 @@
   "width_m": 32.0,
   "length_m": 32.0,
   "triangles": 24944,
-  "model": "res://assets/services/power-oil.glb",
+  "model": "res://assets/services/power-oil-v2.glb",
   "preview": "res://assets/services/power-oil.png",
   "spec": "res://assets/services/specs/power-oil.json",
   "source": "assets/power-study/oil/building.blend",

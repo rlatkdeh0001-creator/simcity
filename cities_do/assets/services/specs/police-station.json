@@ -10,7 +10,7 @@
   ],
   "height_m": 10.27,
   "storeys": 3,
-  "model": "res://assets/services/police-station.glb",
+  "model": "res://assets/services/police-station-v2.glb",
   "preview": "res://assets/services/police-station.png",
   "source": "assets/police-study/police-station/building.blend",
   "front_axis": [

@@ -10,7 +10,7 @@
   ],
   "height_m": 22.120003,
   "storeys": 4,
-  "model": "res://assets/services/regional-fire-station.glb",
+  "model": "res://assets/services/regional-fire-station-v2.glb",
   "preview": "res://assets/services/regional-fire-station.png",
   "source": "assets/fire-study/regional-fire-station/building.blend",
   "front_axis": [

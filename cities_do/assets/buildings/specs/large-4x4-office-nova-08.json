@@ -8,7 +8,7 @@
   "width_m": 16.0,
   "length_m": 16.0,
   "triangles": 49932,
-  "model": "res://assets/buildings/models/large-4x4-office-nova-08.glb",
+  "model": "res://assets/buildings/models/large-4x4-office-nova-08-v2.glb",
   "preview": "res://assets/buildings/large-4x4-office-nova-08.png",
   "spec": "res://assets/buildings/specs/large-4x4-office-nova-08.json",
   "source": "assets/commercial-study/large-4x4-office-nova-08/building.blend",

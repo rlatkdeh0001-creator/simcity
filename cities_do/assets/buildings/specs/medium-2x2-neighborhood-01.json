@@ -25,7 +25,7 @@
     1027.9704
   ],
   "lot_width_px": 660.2013999999999,
-  "model": "res://assets/buildings/models/medium-2x2-neighborhood-01.glb",
+  "model": "res://assets/buildings/models/medium-2x2-neighborhood-01-v2.glb",
   "spec": "res://assets/buildings/specs/medium-2x2-neighborhood-01.json",
   "height_m": 13.389999389648438,
   "width_m": 8.0,

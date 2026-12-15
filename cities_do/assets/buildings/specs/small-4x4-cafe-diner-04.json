@@ -8,7 +8,7 @@
   "width_m": 16.0,
   "length_m": 16.0,
   "triangles": 26524,
-  "model": "res://assets/buildings/models/small-4x4-cafe-diner-04.glb",
+  "model": "res://assets/buildings/models/small-4x4-cafe-diner-04-v2.glb",
   "preview": "res://assets/buildings/small-4x4-cafe-diner-04.png",
   "spec": "res://assets/buildings/specs/small-4x4-cafe-diner-04.json",
   "source": "assets/commercial-study/small-4x4-cafe-diner-04/building.blend",

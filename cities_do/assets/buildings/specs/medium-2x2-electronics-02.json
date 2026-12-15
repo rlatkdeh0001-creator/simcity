@@ -25,7 +25,7 @@
     1026.0513
   ],
   "lot_width_px": 764.6581,
-  "model": "res://assets/buildings/models/medium-2x2-electronics-02.glb",
+  "model": "res://assets/buildings/models/medium-2x2-electronics-02-v2.glb",
   "spec": "res://assets/buildings/specs/medium-2x2-electronics-02.json",
   "height_m": 10.630000114440918,
   "width_m": 8.0,
