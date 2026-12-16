@@ -11,11 +11,13 @@ func check(ok:bool,label:String):
 func settle():
  for i in range(6):await process_frame
 func click(position:Vector2):
- var motion:=InputEventMouseMotion.new();motion.position=position;root.push_input(motion,true)
- await process_frame
+ # Keep the gesture together so window startup motion cannot retarget the release.
+ var motion:=InputEventMouseMotion.new();motion.position=position;motion.global_position=position;root.push_input(motion,true)
  for pressed in [true,false]:
-  var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.position=position;event.pressed=pressed;root.push_input(event,true)
-  await process_frame
+  var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.position=position;event.global_position=position;event.pressed=pressed
+  event.button_mask=MOUSE_BUTTON_MASK_LEFT if pressed else 0
+  root.push_input(event,true)
+ await process_frame
 func run():
  Engine.max_fps=30
  root.size=Vector2i(1920,1080)
@@ -25,9 +27,10 @@ func run():
  await settle()
  game.select_category("road");await settle()
  var control=game.find_child("RoadHeightControls",true,false)
- check(control!=null,"approved C height controls exist in native road drawer")
+ check(control!=null and control.is_visible_in_tree(),"approved C height controls exist in native road drawer")
  if control!=null:
   var elevated=control.find_child("Elevated",true,false)
+  check(not elevated.disabled and root.size==Vector2i(1920,1080),"native elevated button ready")
   await click(elevated.get_global_rect().get_center());await settle()
   check(game.road_drawer.target_height_m==10,"actual elevated button selects +10m")
   var up:=InputEventKey.new();up.keycode=KEY_PAGEUP;up.pressed=true;root.push_input(up,true);await settle()
@@ -191,6 +194,15 @@ func test_production_ramp_car():
  game.city=load("res://core/city_model.gd").new(100,100)
  check(game.city.add_elevated_road(PackedVector2Array([Vector2(20,40),Vector2(52,40),Vector2(80,40)]),PackedFloat64Array([0,10,10])).ok,"production ramp car road fixture")
  game.map_zoom=.8;game.origin=Vector2(800,-100);game.refresh();await settle()
+ var ends:=0
+ for piece in game.world_renderer.elevated.decks:
+  if piece.footprint[0].x!=20:continue
+  for command in piece.commands:
+   if not command.has("uv"):continue
+   ends+=1
+   var toe:Vector2=piece.footprint[0 if piece.front_face else 3]
+   check(command.polygon.size()==3 and command.polygon[0]==game.world_renderer.iso(toe),"local ramp side ends flush with the road")
+ check(ends==2,"both sides taper on the first local ramp piece")
  check(game.traffic.rebuild(game.city.roads),"production traffic builds ramp lanes")
  var asset:Dictionary=game.traffic.catalog.filter(func(a):return a.id=="car-sedan-03")[0]
  var vehicle:Dictionary=game.traffic.simulation.spawn(asset,[0],64)
@@ -224,7 +236,9 @@ func test_production_ramp_car():
 func test_park_depth():
  game.road_drawer.cancel()
  if game.city.simulation!=null:game.city.simulation.shutdown()
- game.city=load("res://core/city_model.gd").new(100,100);game.city.funds=1000000
+ game.city=load("res://core/city_model.gd").new(100,100)
+ game.city.evaluate_milestones(5000) # Unlock the 4x4 plaza for the depth fixture.
+ game.city.funds=1000000
  game.city.add_road(PackedVector2Array([Vector2(33.5,10),Vector2(33.5,90)]))
  var park:Dictionary=game.city.public_facilities.place("park-plaza-4x4",Vector2(30,30),0)
  check(park.ok,"production park render fixture placement")

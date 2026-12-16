@@ -63,13 +63,29 @@ func make_piece(name_value:String,road:Dictionary,footprint:PackedVector2Array,d
  return node
 func polygon(node:Piece,shape:PackedVector2Array,color:Color):
  if shape.size()>=3 and not Geometry2D.triangulate_polygon(shape).is_empty():node.commands.append({"polygon":shape,"color":color})
+
+static func barrier_scale(h:float)->float:
+ return 0.0 if h<=Height.EPS else minf(h/Height.ABUTMENT_M,1.0)
+
+# A taper ends in one vertex, not a quad with a duplicate corner. Keep UVs aligned.
+static func valid_strip(node:Piece,points:PackedVector2Array,uv:=PackedVector2Array())->bool:
+ for index in [3,2]:
+  if points[index]==points[3-index]:
+   points.remove_at(index)
+   if not uv.is_empty():uv.remove_at(index)
+ if points.size()<3:return false
+ # Narrow caps lose precision at map coordinates. Test in the same space as Piece._draw.
+ var local:=points.duplicate()
+ for i in local.size():local[i]-=node.position
+ return not Geometry2D.triangulate_polygon(local).is_empty()
+
 func side(node:Piece,a:Vector2,b:Vector2,ha:float,hb:float,ba:float,bb:float,u:float,path:String,strip_height:float,shade:float):
  var image:=texture(path)
  if image==null:return
  var points:=PackedVector2Array([project(a,ha),project(b,hb),project(b,bb),project(a,ba)])
- if Geometry2D.triangulate_polygon(points).is_empty():return
  var length:=a.distance_to(b)
  var uv:=PackedVector2Array([Vector2(u,0),Vector2(u+length,0),Vector2(u+length,(hb-bb)/strip_height),Vector2(u,(ha-ba)/strip_height)])
+ if not valid_strip(node,points,uv):return
  node.commands.append({"polygon":points,"color":Color(shade,shade,shade),"uv":uv,"texture":image})
 func rebuild():
  for node in nodes:node.hide();node.queue_free()
@@ -173,7 +189,7 @@ func build_road(road:Dictionary):
  var heights:PackedFloat64Array=sections.heights
  var left:PackedVector2Array=sections.left;var right:PackedVector2Array=sections.right
  var asphalt_left:=Profile.offset_path(points,(.0 if rail else Profile.asphalt_width(road))/2);var asphalt_right:=Profile.offset_path(points,-(.0 if rail else Profile.asphalt_width(road))/2)
- var inner_left:=Profile.offset_path(points,float(road.width)/2-.1);var inner_right:=Profile.offset_path(points,-float(road.width)/2+.1)
+
  var markings:Array=[] if rail else Geometry.lane_marks(road)
  if not rail:markings.append_array(Geometry.shoulder_marks(road))
  var median:=PackedVector2Array() if rail else Profile.offset_path(road.points,Profile.median_offset(road))
@@ -196,8 +212,7 @@ func build_road(road:Dictionary):
   for clipped in ([] if rail else Geometry2D.intersect_polyline_with_polygon(median,footprint)):
    for visible in Geometry.visible_lines(clipped,bounds,mark_regions):rear.commands.append({"line":projected(visible,road),"color":Color("e8be57"),"width":.8})
   var ha:=heights[i-1];var hb:=heights[i];var retaining:=Height.retaining_section(ha,hb)
-  for pair in [[left,inner_left,1.0],[right,inner_right,-1.0]]:
-   var edge:PackedVector2Array=pair[0];var inner:PackedVector2Array=pair[1]
+  for edge:PackedVector2Array in [left,right]:
    var a:Vector2=edge[i-1];var b:Vector2=edge[i]
    var normal:Vector2=(a-points[i-1]).normalized()
    var near:=normal.x+normal.y>=0
@@ -207,11 +222,20 @@ func build_road(road:Dictionary):
    for visible in Geometry.visible_lines(PackedVector2Array([a,b]),bounds,regions):
     var va:Vector2=visible[0];var vb:Vector2=visible[-1]
     var ah:=Height.height_at(road,va);var bh:=Height.height_at(road,vb)
-    if near:side(node,va,vb,ah+1.1,bh+1.1,0 if retaining else ah-2,0 if retaining else bh-2,distances[i-1],"retaining-wall-01/wall.png" if retaining else "viaduct-side-01/deck_side.png",9 if retaining else 3.1,shade)
-    else:side(node,va-normal*.1,vb-normal*.1,ah+1.1,bh+1.1,ah,bh,distances[i-1],"viaduct-side-01/barrier_inner.png",1.1,shade)
-    polygon(node,projected(PackedVector2Array([va,vb,vb-normal*.1,va-normal*.1]),road,1.1),Color("ced0c7"))
-  if retaining and absf(hb-5)<.0001:side(front,left[i],right[i],hb,hb,0,0,0,"retaining-wall-01/wall.png",9,.85)
-  if retaining and absf(ha-5)<.0001:side(front,left[i-1],right[i-1],ha,ha,0,0,0,"retaining-wall-01/wall.png",9,.85)
+    # A junction may clip the strip partway through a section. Use the visible ends.
+    var sa:=1.0 if rail else barrier_scale(ah)
+    var sb:=1.0 if rail else barrier_scale(bh)
+    if sa==0 and sb==0:continue
+    if sa==0:ah=0.0
+    if sb==0:bh=0.0
+    var top_a:=ah+1.1*sa;var top_b:=bh+1.1*sb
+    var inner_a:=va-normal*(.1*sa);var inner_b:=vb-normal*(.1*sb)
+    if near:side(node,va,vb,top_a,top_b,0 if retaining else ah-2,0 if retaining else bh-2,distances[i-1],"retaining-wall-01/wall.png" if retaining else "viaduct-side-01/deck_side.png",9 if retaining else 3.1,shade)
+    else:side(node,inner_a,inner_b,top_a,top_b,ah,bh,distances[i-1],"viaduct-side-01/barrier_inner.png",1.1,shade)
+    var cap:=PackedVector2Array([project(va,top_a),project(vb,top_b),project(inner_b,top_b),project(inner_a,top_a)])
+    if valid_strip(node,cap):node.commands.append({"polygon":cap,"color":Color("ced0c7")})
+  if retaining and absf(hb-Height.ABUTMENT_M)<Height.EPS:side(front,left[i],right[i],hb,hb,0,0,0,"retaining-wall-01/wall.png",9,.85)
+  if retaining and absf(ha-Height.ABUTMENT_M)<Height.EPS:side(front,left[i-1],right[i-1],ha,ha,0,0,0,"retaining-wall-01/wall.png",9,.85)
  var support_plan:Dictionary=Height.supports(renderer.view.city,road) if not road.has("piers") else {"piers":road.piers}
  for station:Dictionary in support_plan.piers:
   for point:Vector2 in station.positions:build_pier(road,point,station.height_m)

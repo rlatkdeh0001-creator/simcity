@@ -2,6 +2,7 @@ extends RefCounted
 const Profile=preload("res://core/road_profile.gd")
 ## E1/E2 height geometry. Units: horizontal city cells (4m), vertical metres.
 const EPS := .0001
+const ABUTMENT_M := 5.0
 const TRENCH_M := -5.0
 const SHALLOWEST_ROAD_TUNNEL_M := -10.0
 ## E2 portal: road surface = -(4.5m clearance + 1.0m cover slab + 0.5m portal beam).
@@ -169,7 +170,8 @@ static func elevated_sections(road:Dictionary)->Dictionary:
  for i in range(1,road.points.size()):
   var span:float=road.points[i-1].distance_to(road.points[i])
   var first:=height_at(road,road.points[i-1]);var last:=height_at(road,road.points[i])
-  if (first<5 and last>5) or (first>5 and last<5):cuts.append(travelled+span*(5-first)/(last-first))
+  if minf(first,last)<ABUTMENT_M and maxf(first,last)>ABUTMENT_M:
+   cuts.append(travelled+span*(ABUTMENT_M-first)/(last-first))
   travelled+=span;cuts.append(travelled)
  cuts.sort()
  var distances:Array[float]=[];var points:=PackedVector2Array();var heights:=PackedFloat64Array()
@@ -185,7 +187,7 @@ static func elevated_section_footprint(sections:Dictionary,i:int)->PackedVector2
  return PackedVector2Array([left[i-1],left[i],right[i],right[i-1]])
 
 static func retaining_section(first:float,last:float)->bool:
- return minf(first,last)<5.0-EPS
+ return minf(first,last)<ABUTMENT_M-EPS
 
 ## E3a: rail ramps use the approved 3.5% limit (10m -> 288m, 5m -> 144m).
 static func grade_for(kind:String)->float:return 0.05 if kind=="highway" else (0.035 if kind=="rail" else 0.08)

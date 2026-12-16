@@ -112,7 +112,9 @@ func test_short_support_candidate_cluster():
 func test_park_over_shallow_dip():
  for dip in [true,false]:
   for park_first in [true,false]:
-   var city=City.new(100,100);city.funds=1000000
+   var city=City.new(100,100)
+   city.evaluate_milestones(5000) # Unlock the 4x4 plaza before testing ramp clearance.
+   city.funds=1000000
    check(city.add_road(PackedVector2Array([Vector2(33.5,10),Vector2(33.5,90)])).ok,"shallow dip park frontage")
    var path:=PackedVector2Array([Vector2(30,10),Vector2(30,28),Vector2(30,30),Vector2(30,32),Vector2(30,90)])
    var heights:=PackedFloat64Array([5,5,4.9 if dip else 5.0,5,5])
@@ -163,6 +165,7 @@ func test_solid_ramp_parks():
  for deck in [false,true]:
   for park_first in [false,true]:
    var city=City.new(100,100)
+   city.evaluate_milestones(5000)
    city.funds=1000000
    check(city.add_road(PackedVector2Array([Vector2(33.5,10),Vector2(33.5,90)])).ok,"park frontage fixture")
    var points:=PackedVector2Array([Vector2(30,10),Vector2(30,90)])
