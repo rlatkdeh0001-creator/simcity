@@ -77,6 +77,7 @@ func check_policy_tab(budget):
   root.size=size
   for i in 5:await process_frame
   var columns:Dictionary={}
+  var largest:=102.0
   var rects:Array[Rect2]=[]
   for button:Button in cards+slots:
    var rect:=button.get_global_rect()
@@ -88,6 +89,10 @@ func check_policy_tab(budget):
      if label.text.contains("\uFFFC"):
       check(label.name=="Upkeep" and label.has_method("icon_ready") and label.icon_ready(),"currency tokens only in money controls, never population: %s"%button.name)
    if button not in cards:continue
+   largest=maxf(largest,button.get_child(0).get_combined_minimum_size().y+14)
+   check(rect.size==cards[0].size,"same policy card dimensions: %s %s %s"%[button.name,size,rect.size])
+   for label:Label in button.find_children("*","Label",true,false):
+    check(label.get_theme_font_size("font_size")>=18,"policy font >=18")
    columns[rect.position.x]=columns.get(rect.position.x,0)+1
    var id:=String(button.name).trim_prefix("Policy_")
    check(budget.policy.get_global_rect().encloses(rect),"card requires no scroll: %s %s"%[id,size])
@@ -95,20 +100,27 @@ func check_policy_tab(budget):
    var pending:Array=button.find_children("*","Label",true,false).filter(func(l):return l.text.contains("대기"))
    check(pending.size()==catalog[id].pending.size(),"pending effects marked: "+id)
   check(columns.size()==4 and columns.values().all(func(n):return n==3),"four columns with three cards each")
+  check(cards[0].size.y==largest and not budget.policy.get_v_scroll_bar().visible and not budget.policy.get_h_scroll_bar().visible,"all fit largest content without scroll %s height=%s"%[size,largest])
+  print("CARDS ",size," size=",cards[0].size," largest=",largest," viewport=",budget.policy.size)
  var enterprise:Button=budget.find_child("Policy_enterprise",true,false)
- var patrol:Button=budget.find_child("Policy_patrol",true,false)
+ var education:Button=budget.find_child("Policy_education",true,false)
  var effects:Array=enterprise.find_children("*","Label",true,false).map(func(l):return l.text)
  check("상업·공업 성장 +20%" in effects and "상업·공업 세수 −15%" in effects,"connected effects show signed changes")
  city.evaluate_milestones(2500)
  check(not slots[0].disabled and slots[1].disabled and slots[2].disabled,"stage three unlocks first slot only")
  check(not enterprise.disabled and budget.find_child("Policy_local",true,false).disabled and budget.find_child("Policy_transit",true,false).disabled,"pending and no-service cards stay disabled")
+ for id in ["patrol","recycling"]:
+  var blocked:Button=budget.find_child("Policy_"+id,true,false)
+  await click(blocked.get_global_rect().get_center())
+  blocked.pressed.emit()
+  check(blocked.disabled and not city.progress.slots[0].active and city.policy_modifiers().upkeep==0,"blocked even on forced press: "+id)
  await click(enterprise.get_global_rect().get_center())
- await click(patrol.get_global_rect().get_center())
- check(city.progress.slots[0].id=="patrol" and city.policy_modifiers().upkeep==catalog.patrol.upkeep and enterprise.disabled,"swapping updates upkeep and locks replacement")
+ await click(education.get_global_rect().get_center())
+ check(city.progress.slots[0].id=="education" and city.policy_modifiers().upkeep==catalog.education.upkeep and enterprise.disabled,"swapping updates upkeep and locks replacement")
  city.clock.game_seconds=86400;city._assess_loan_boundary()
  check(slots[0].find_child("Remaining",true,false).text=="2달","slot shows remaining months")
- await click(patrol.get_global_rect().get_center())
- check(not city.progress.slots[0].active and enterprise.disabled and not patrol.disabled,"off permitted without bypassing lock")
+ await click(education.get_global_rect().get_center())
+ check(not city.progress.slots[0].active and enterprise.disabled and not education.disabled,"off permitted without bypassing lock")
  city.evaluate_milestones(25000)
  check(not slots[1].disabled and slots[2].disabled,"second slot unlocks independently")
  await click(slots[1].get_global_rect().get_center())

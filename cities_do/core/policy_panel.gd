@@ -25,6 +25,8 @@ const INK = Color("edf4f5")
 const BASE = Color("142b37")
 var slot_bar := HBoxContainer.new()
 var cards := {}
+var _contents:Array[VBoxContainer] = []
+var _resize_pending := false
 var selected := 0
 var active_id := ""
 var _state := {}
@@ -137,6 +139,19 @@ func _build(catalog:Dictionary):
 		title.add_theme_stylebox_override("normal",style)
 		for id:String in GROUPS[group]: _add_card(column,id,catalog[id])
 
+func _queue_card_fit():
+	if _resize_pending: return
+	_resize_pending = true
+	_fit_cards.call_deferred()
+
+func _fit_cards():
+	_resize_pending = false
+	# Measure after wrapping at the new column width, not from old button heights.
+	var height := 102.0
+	for content in _contents:
+		height = maxf(height,content.get_combined_minimum_size().y+14)
+	for button:Button in cards.values(): button.custom_minimum_size.y = height
+
 func _add_card(column:VBoxContainer,id:String,card:Dictionary):
 	var button := Button.new()
 	button.name = "Policy_"+id
@@ -152,7 +167,9 @@ func _add_card(column:VBoxContainer,id:String,card:Dictionary):
 	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	content.offset_left = 21
 	content.offset_right = -10
-	content.minimum_size_changed.connect(func():button.custom_minimum_size.y=maxf(102,content.get_combined_minimum_size().y+14))
+	_contents.append(content)
+	content.minimum_size_changed.connect(_queue_card_fit)
+	_queue_card_fit()
 	var header := HBoxContainer.new()
 	header.mouse_filter = MOUSE_FILTER_IGNORE
 	content.add_child(header)
@@ -170,7 +187,7 @@ func _add_card(column:VBoxContainer,id:String,card:Dictionary):
 		var value:float = card.effects[key]
 		var points := key in ["health","happiness","growth_threshold"]
 		var delta := roundi(value if points else (value-1.0)*100)
-		var good := (delta>0) != (key in ["power","growth_threshold","import_price","pollution"])
+		var good := Progress.is_benefit(key,value)
 		var amount := ("+" if delta>0 else "−")+str(absi(delta))+("" if points else "%")
 		_detail(content,good,"%s %s" % [EFFECTS[key],amount])
 	for key:String in card.pending:
