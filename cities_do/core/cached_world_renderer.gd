@@ -228,9 +228,12 @@ var building_visibility_member_visits:int:
 var cars:Dictionary={}
 var transit_cars:Dictionary={}
 var transit_snapshot_signature:Variant=null
+const Dispatch=preload("res://core/service_dispatch.gd")
 func sync_transit_cars():
  if view.traffic==null:return
  var snapshot:Array=view.city.transit_state.get("visible",[])
+ if not view.city.service_events.state.fleet.is_empty():
+  snapshot=snapshot+Dispatch.poses(view.city.service_events.state.fleet)
  var key:int=hash([view.city.get_instance_id(),snapshot])
  if key==transit_snapshot_signature:return
  transit_snapshot_signature=key

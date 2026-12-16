@@ -119,7 +119,7 @@ func policies():
 	var education = budget.find_child("Policy_education",true,false)
 	var transit = budget.find_child("Policy_transit",true,false)
 	check(budget.visible and education!=null and education.is_visible_in_tree() and transit.disabled,"policies open, transit not available")
-	check(budget.policy.cards.patrol.disabled and budget.policy.cards.recycling.disabled,"penalty-only cards blocked before replacement")
+	check(not budget.policy.cards.patrol.disabled and budget.policy.cards.recycling.disabled,"patrol connected, recycling still blocked")
 	if failures: return
 	var reason = transit.find_child("NoService", true, false)
 	check(reason != null and reason.is_visible_in_tree() and reason.text == "여객 노선 필요", "transit requirement visible without hover")

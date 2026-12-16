@@ -51,7 +51,12 @@ func run():
  check(not c.population.complete_education(child.id,1),"age prerequisites prevent instant infant graduation")
  child.age_years=22
  check(not c.population.complete_education(child.id,3),"education cannot skip completed levels")
- for stage in range(1,5):check(c.population.complete_education(child.id,stage),"completed education advances one level "+str(stage))
+ for stage in [1,2,4]:check(c.population.complete_education(child.id,stage),"school to university path "+str(stage))
+ check(child.education==4 and not c.population.complete_education(child.id,3),"university is an alternative to technical college")
+ var peer:Dictionary=c.population.birth(c.population.households[0].id)
+ peer.age_years=22
+ for stage in [1,2,3]:check(c.population.complete_education(peer.id,stage),"school to technical college path "+str(stage))
+ check(peer.education==3 and not c.population.complete_education(peer.id,4),"technical college is not a prerequisite for university")
  for education in range(5):
   for stage in range(5):
    var pop=Population.new(5)

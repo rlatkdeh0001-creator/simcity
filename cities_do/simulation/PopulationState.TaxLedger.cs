@@ -9,6 +9,14 @@ using D=Godot.Collections.Dictionary;
 public partial class PopulationState
 {
     private long _taxDay;
+    private readonly HashSet<long> _damagedStores=new();
+    private decimal _remainingSales=1m;
+    public void ApplyCrimeDamage(long[] stores,double remainingSales)
+    {
+        _damagedStores.Clear();_damagedStores.UnionWith(stores);
+        _remainingSales=(decimal)Math.Clamp(remainingSales,0,1);
+    }
+    private decimal SalesFactor(long id)=>_damagedStores.Contains(id)?_remainingSales:1m;
     private decimal _taxCarry,_taxAssessedTotal,_taxCollectedTotal;
     private decimal[] _taxLastBasis=new decimal[9],_taxLastAssessed=new decimal[9],_taxLastCollected=new decimal[9];
     private long _taxLastDays,_taxLastPosted;
@@ -27,7 +35,7 @@ public partial class PopulationState
         if(!_works.ContainsKey(workplace))return 0;
         decimal basis=_people.Where(p=>p.Work==workplace&&p.Age>=_workingAge).Sum(ResidentWage);
         for(int stage=0;stage<5;stage++)basis+=InboundReserved(workplace,stage)*_taxWages[stage];
-        return (double)basis;
+        return (double)(basis*SalesFactor(workplace));
     }
     private decimal[] TaxBases(List<Building> source)
     {
@@ -41,12 +49,12 @@ public partial class PopulationState
             if(!local&&!LaborExternal(p))continue;
             decimal wage=ResidentWage(p);
             if(homes.TryGetValue(p.Household,out var home)&&buildings.TryGetValue(home,out var h)&&h.Zone=="residential")basis[TaxBand(h.Level)]+=wage;
-            if(local){var w=buildings[p.Work];basis[TaxZone(w.Zone)*3+TaxBand(w.Level)]+=wage;}
+            if(local){var w=buildings[p.Work];basis[TaxZone(w.Zone)*3+TaxBand(w.Level)]+=wage*SalesFactor(w.Id);}
         }
         if(_laborEnabled)foreach(var pair in _laborInbound)
         {
             if(!buildings.TryGetValue(pair.Key,out var w)||w.Zone=="residential"||!_works.TryGetValue(pair.Key,out var work))continue;
-            for(int stage=0;stage<5;stage++)basis[TaxZone(w.Zone)*3+TaxBand(w.Level)]+=Math.Min(pair.Value[stage],Math.Max(0,work.Slots[stage]-work.Filled[stage]))*_taxWages[stage];
+            for(int stage=0;stage<5;stage++)basis[TaxZone(w.Zone)*3+TaxBand(w.Level)]+=Math.Min(pair.Value[stage],Math.Max(0,work.Slots[stage]-work.Filled[stage]))*_taxWages[stage]*SalesFactor(w.Id);
         }
         return basis;
     }

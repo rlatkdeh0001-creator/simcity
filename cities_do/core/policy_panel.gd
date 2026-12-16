@@ -17,7 +17,7 @@ const EFFECTS = {
 	"growth_threshold":"성장 행복도 기준", "immigration":"저학력 유입",
 	"local_first":"지역 생산 우선", "material_price":"물자 가격 상승", "dependency_threshold":"종속 기준 변경",
 	"waste":"쓰레기 감소", "recycled_material":"재활용 자재 증가", "industrial_production":"공업 생산 감소",
-	"commercial_sales":"상업 매출 감소", "illness":"질병 감소", "crime":"범죄", "traffic":"교통량 감소"
+	"commercial_sales":"상업 매출 감소", "illness":"질병", "crime":"범죄", "traffic":"교통량 감소"
 }
 const BLUE = Color("36b7ff")
 const BORDER = Color("38515e")

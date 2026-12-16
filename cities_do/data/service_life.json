@@ -1,0 +1,7 @@
+{
+  "retirement_age_years": 55,
+  "death_age_years": 60,
+  "study_years": [6, 3, 2, 4],
+  "max_wait_years": 2,
+  "university_probability": 0.5
+}

@@ -140,8 +140,12 @@ public partial class PopulationState
             foreach(var p in family){if(_happinessGroups!=null)ApplyHappiness(p.Happiness,-1);_laborOutbound.Remove(p.Id);}
             _people.RemoveAll(p=>ids.Contains(p.Id));_departedPeople+=family.Count;
         }
-        _households.Remove(h);_finances.Remove(h.Id);_poverty.Remove(h.Id);_happinessHomes.Remove(h.Id);_laborHouseholdHomes.Remove(h.Id);_departedHouseholds++;
+        _households.Remove(h);ForgetHousehold(h);_departedHouseholds++;
         _cohortEnd=-1;
+    }
+    private void ForgetHousehold(Household h)
+    {
+        _finances.Remove(h.Id);_poverty.Remove(h.Id);_happinessHomes.Remove(h.Id);_laborHouseholdHomes.Remove(h.Id);
     }
     private D ExportMoving()
     {

@@ -136,12 +136,12 @@ func _benefit_gate():
 	c.evaluate_milestones(2500)
 	var catalog:Dictionary=c.policy_catalog()
 	for id in catalog:
-		var held:bool=id in ["local","transit","patrol","recycling"]
+		var held:bool=id in ["local","transit","recycling"]
 		check(catalog[id].blocked.is_empty()!=held,"benefit availability "+id)
 		if not held: continue
 		var original:Array=c.progress.slots.duplicate(true)
 		check(not c.set_policy_card(0,id).ok and c.progress.slots==original and c.policy_modifiers().upkeep==0,"blocked without fee or slot edit "+id)
-	for id in ["patrol","recycling"]:
+	for id in ["recycling"]:
 		var old=City.new()
 		old.evaluate_milestones(2500)
 		var sections:=Save.capture_sections(old)

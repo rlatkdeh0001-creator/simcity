@@ -5,6 +5,8 @@ signal funds_changed
 signal milestone_reached(stage:int,title:String,grant:int)
 const Progress = preload("res://core/city_progress.gd")
 var progress := Progress.initial()
+const ServiceEvents = preload("res://core/service_events.gd")
+var service_events = ServiceEvents.new()
 
 func facility_stage(id:String) -> int:
 	return Progress.facility_stage(id)
@@ -471,6 +473,7 @@ func _init(w: int = 40, h: int = 40, seed_value: int = 42):
 	population=Population.new(seed_value)
 	population.bind_labor_city(self,JSON.parse_string(FileAccess.get_file_as_string("res://core/labor_policy.json")))
 	rng.seed = seed_value
+	service_events.rng.seed = seed_value ^ 0x5f3
 	appearance_rng.seed = seed_value ^ 0x5f3759df
 	power = PowerGrid.new(Vector2(w,h)*4.0)
 	water = WaterGrid.new(Vector2(w,h)*4.0)
@@ -705,6 +708,8 @@ func advance_development(seconds: float) -> Array[Dictionary]:
 				var zone_type: String=zone_designations[id]
 				if population_enabled and population.demand(buildings)[zone_type]<=0:continue
 				if not zoned_lot_matches(parcel.frame,parcel.u,parcel.v,size,zone_type):continue
+				var cleanup:Array=service_events.state.rebuild
+				if not cleanup.is_empty() and ServiceEvents.Fire.reserved(cleanup,Parcels.polygon(parcel.frame,parcel.u,parcel.v,size)):continue
 				if parcel_placement_error(parcel.frame,parcel.u,parcel.v,size)!="":continue
 				var result:=add_building_at(parcel.center,zone_type,0.0,size)
 				if not result.ok:continue
@@ -743,12 +748,14 @@ func advance_society(seconds: float) -> void:
 		if population_enabled:
 			population.begin_tick()
 			population.advance(config.development_interval_seconds*Clock.SCALE,buildings)
+			if not background: service_events.advance(self,config.development_interval_seconds)
 			var residents:int = population.stats().population
 			evaluate_milestones(residents)
 			if map_id != 0: update_unlock_radius(residents)
 		advance_development(config.development_interval_seconds)
 		if population_enabled:commuting.advance(self)
 		_assess_tax_boundary()
+		if population_enabled and not background: service_events.after_tax(self)
 		_assess_loan_boundary()
 
 		advance_happiness(config.development_interval_seconds*Clock.SCALE)
@@ -1388,10 +1395,12 @@ func adjacent(a: Dictionary, b: Dictionary) -> bool:
 	return ((r.end.x == s.position.x or s.end.x == r.position.x) and min(r.end.y, s.end.y) > max(r.position.y, s.position.y)) or ((r.end.y == s.position.y or s.end.y == r.position.y) and min(r.end.x, s.end.x) > max(r.position.x, s.position.x))
 
 func _upgrade(b: Dictionary) -> bool:
+	if service_events.burning(b.id):return false
 	if int(b.level)>=5:return false
 	# Legacy 8x8 lots stay intact; newly reached stages1-4 cannot choose 8x8.
 	var preferred:=maxi(int(b.size),8 if int(b.level)+1>=5 else 4)
 	if b.has("frame"):return _upgrade_parcel_building(b,preferred)
+	var cleanup: Array = service_events.state.rebuild
 	for size in [8, 4, 2]:
 		if size > preferred or size<int(b.size):
 			continue
@@ -1403,6 +1412,7 @@ func _upgrade(b: Dictionary) -> bool:
 				candidates.append(Vector2i(x, y))
 		candidates.sort_custom(func(a, c): return Vector2(a).distance_squared_to(Vector2(b.x, b.y)) < Vector2(c).distance_squared_to(Vector2(b.x, b.y)))
 		for pos in candidates:
+			if not cleanup.is_empty() and ServiceEvents.Fire.reserved(cleanup, footprint({"x":pos.x, "y":pos.y, "size":size})):continue
 			if placement_error(pos.x, pos.y, size, b.id) == "":
 				b.x = pos.x
 				b.y = pos.y
@@ -1595,6 +1605,7 @@ func place_catalog_building(asset_id: String, x: int, y: int) -> Dictionary:
 
 func _upgrade_parcel_building(b: Dictionary,preferred: int) -> bool:
 	var center:=Vector2(b.u+b.size/2.0,b.v+b.size/2.0)
+	var cleanup: Array = service_events.state.rebuild
 	for size in [8,4,2]:
 		if size>preferred or size<int(b.size):continue
 		var candidates: Array[Vector2i]=[]
@@ -1604,6 +1615,7 @@ func _upgrade_parcel_building(b: Dictionary,preferred: int) -> bool:
 		for candidate in candidates:
 			if parcel_placement_error(b.frame,candidate.x,candidate.y,size,b.id)!="":continue
 			if b.get("automatically_developed",false) and not zoned_lot_matches(b.frame,candidate.x,candidate.y,size,b.zone):continue
+			if not cleanup.is_empty() and ServiceEvents.Fire.reserved(cleanup, Parcels.polygon(b.frame,candidate.x,candidate.y,size)):continue
 			b.u=candidate.x;b.v=candidate.y;b.size=size;b.level+=1
 			var origin: Vector2=Parcels.polygon(b.frame,b.u,b.v)[0]
 			b.x=origin.x;b.y=origin.y

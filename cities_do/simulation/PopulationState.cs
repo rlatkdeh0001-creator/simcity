@@ -8,7 +8,15 @@ using D = Godot.Collections.Dictionary;
 /// <summary>Managed authoritative state; Godot collections are used only at the bridge boundary.</summary>
 public partial class PopulationState : RefCounted
 {
-    private sealed class Person { public long Id, Household, Work=-1; public int Education, Stage=-1; public double Age; public string Origin=""; public HappinessMembership Happiness=new(-1,-1,false,0); }
+    private sealed class Person
+    {
+        public long Id, Household, Work=-1;
+        public int Education, Stage=-1, EducationTarget, EducationDays, EducationWaitDays;
+        public bool EducationEnded;
+        public double Age;
+        public string Origin="";
+        public HappinessMembership Happiness=new(-1,-1,false,0);
+    }
     private sealed class Household { public long Id, Home; }
     private sealed class Work { public long Id; public string Zone=""; public bool HasZone=true; public int[] Slots=new int[5], Filled=new int[5]; }
     private readonly record struct Building(long Id,string Zone,int Size,int Level);
@@ -126,7 +134,9 @@ public partial class PopulationState : RefCounted
     public bool CompleteEducation(long id,int stage)
     {
         if(stage<1||stage>4)return false;
-        foreach(var p in _people)if(p.Id==id&&p.Education==stage-1&&p.Age>=_educationMinAges[stage]) {p.Education=stage;InvalidateManagedSnapshots();return true;}
+        foreach(var p in _people)
+            if(p.Id==id&&!p.EducationEnded&&p.EducationTarget==0&&p.Education==Math.Min(stage-1,2)&&p.Age>=_educationMinAges[stage])
+            {Graduate(p,stage);RefreshLifeState();return true;}
         return false;
     }
     private int HomeCount(long id)=>_homeCounts.GetValueOrDefault(id);
@@ -188,7 +198,7 @@ public partial class PopulationState : RefCounted
         foreach(var p in _people)
         {
             if(p.Work!=id)continue;int stage=p.Stage;
-            if(work!=null&&stage>=0&&stage<5&&p.Age>=_workingAge&&Math.Abs(p.Education-stage)<=1&&work.Filled[stage]<work.Slots[stage])work.Filled[stage]++;
+            if(work!=null&&stage>=0&&stage<5&&CanWork(p)&&Math.Abs(p.Education-stage)<=1&&work.Filled[stage]<work.Slots[stage])work.Filled[stage]++;
             else {p.Work=-1;p.Stage=-1;UpdateHappiness(p);}
         }
     }
@@ -267,7 +277,7 @@ public partial class PopulationState : RefCounted
     private void FillWaiting(int first,int last)
     {
         if(_laborEnabled){FillRoadWaiting(first,last);return;}
-        var waiting=new List<Person>();for(int i=first;i<last;i++)if(_people[i].Work==-1&&_people[i].Age>=_workingAge)waiting.Add(_people[i]);
+        var waiting=new List<Person>();for(int i=first;i<last;i++)if(_people[i].Work==-1&&CanWork(_people[i]))waiting.Add(_people[i]);
         for(int distance=0;distance<=1;distance++)foreach(var p in waiting)
         {
             if(p.Work!=-1)continue;int lower=p.Education-distance,upper=p.Education+distance;long id=Candidate(lower);int stage=lower;
@@ -285,7 +295,7 @@ public partial class PopulationState : RefCounted
         foreach(var p in _people)
         {
             _works.TryGetValue(p.Work,out var work);int stage=p.Stage;
-            if(p.Age>=_workingAge&&stage>=0&&stage<5&&Math.Abs(p.Education-stage)<=1&&work!=null&&work.Filled[stage]<work.Slots[stage])work.Filled[stage]++;
+            if(CanWork(p)&&stage>=0&&stage<5&&Math.Abs(p.Education-stage)<=1&&work!=null&&work.Filled[stage]<work.Slots[stage])work.Filled[stage]++;
             else {bool employed=p.Work!=-1;p.Work=-1;p.Stage=-1;if(employed)UpdateHappiness(p);}
         }
         PrepareLaborCommutersForMatching();IndexVacancies();int boundary=_cohortEnd>=0?Math.Min(_cohortEnd,_people.Count):_people.Count;
@@ -301,7 +311,7 @@ public partial class PopulationState : RefCounted
     private void AdvanceAges(double seconds)
     {
         InvalidateManagedSnapshots();
-        _elapsedDays+=seconds/86400.0;foreach(var p in _people) {double old=p.Age;p.Age+=seconds/(86400.0*12);AdvanceHappinessAge(p,old);}
+        _elapsedDays+=seconds/86400.0;foreach(var p in _people) {double old=p.Age;p.Age+=seconds/(86400.0*DaysPerYear);AdvanceHappinessAge(p,old);}
     }
     private bool _skyTowerActive;
     private int _immigrationFifths;
@@ -371,10 +381,21 @@ public partial class PopulationState : RefCounted
     }
     public D Stats()
     {
-        int eligible=0,employed=0;foreach(var p in _people) {if(p.Age>=_workingAge)eligible++;if(p.Work!=-1||LaborExternal(p))employed++;}
+        int eligible=0,employed=0;foreach(var p in _people)if(CanWork(p)){eligible++;if(p.Work!=-1||LaborExternal(p))employed++;}
         return new D {["population"]=_people.Count,["households"]=_households.Count,["employed"]=employed,["unemployed"]=eligible-employed};
     }
-    private static D PersonState(Person p)=>new() {["id"]=p.Id,["household_id"]=p.Household,["education"]=p.Education,["age_years"]=p.Age,["origin"]=p.Origin,["workplace_id"]=p.Work,["job_stage"]=p.Stage};
+    private static D PersonState(Person p)
+    {
+        var row=new D {["id"]=p.Id,["household_id"]=p.Household,["education"]=p.Education,["age_years"]=p.Age,["origin"]=p.Origin,["workplace_id"]=p.Work,["job_stage"]=p.Stage};
+        if(p.EducationTarget!=0||p.EducationEnded)
+        {
+            row["education_target"]=p.EducationTarget;
+            row["education_days"]=p.EducationDays;
+            row["education_wait_days"]=p.EducationWaitDays;
+            row["education_ended"]=p.EducationEnded;
+        }
+        return row;
+    }
     private static A ToArray(int[] values) {var result=new A();foreach(int n in values)result.Add(n);return result;}
     public D ExportState()
     {
@@ -390,6 +411,13 @@ public partial class PopulationState : RefCounted
         foreach(var value in people)
         {
             var d=value.AsGodotDictionary();var p=new Person {Id=Id(d,"id"),Household=Id(d,"household_id"),Education=Int(d,"education"),Age=Num(d,"age_years"),Origin=Str(d,"origin"),Work=Id(d,"workplace_id"),Stage=Int(d,"job_stage")};
+            if(d.ContainsKey("education_target"))
+            {
+                p.EducationTarget=Int(d,"education_target");
+                p.EducationDays=Int(d,"education_days");
+                p.EducationWaitDays=Int(d,"education_wait_days");
+                p.EducationEnded=d["education_ended"].AsBool();
+            }
             _people.Add(p);if(!_families.TryGetValue(p.Household,out var family))_families[p.Household]=family=new();family.Add(p);
         }
         foreach(var value in households) {var d=value.AsGodotDictionary();_households.Add(new Household {Id=Id(d,"id"),Home=Id(d,"home_id")});}

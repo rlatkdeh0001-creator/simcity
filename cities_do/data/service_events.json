@@ -1,0 +1,19 @@
+{
+  "roll_seconds": 60,
+  "fire": {
+    "per_roll": {"residential":0.00003, "commercial":0.00005, "industrial":0.00009},
+    "per_level":0.1, "coverage_reduction":0.85, "spread_seconds":40, "spread_chance":0.55,
+    "gap_m":4.1, "burn_seconds":120, "rebuild_seconds":30
+  },
+  "crime": {
+    "per_roll":0.00006, "unemployed_extra":0.5, "discontent_extra":1.0, "coverage_reduction":0.8,
+    "timeout_seconds":120, "repeat_multiplier":2, "repeat_days":3, "sentence_days":6,
+    "happiness_loss":10, "initial_happiness":50, "remaining_sales":0.65, "damage_days":1
+  },
+  "illness": {
+    "per_roll":0.00002, "per_age":0.02, "per_pollution_point":0.05, "coverage_reduction":0.8,
+    "timeout_seconds":240, "ambulances":2
+  },
+  "corpse":{"happiness_loss":35, "hearses":2},
+  "notice_history":64
+}

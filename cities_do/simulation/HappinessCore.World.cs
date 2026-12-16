@@ -238,7 +238,38 @@ public partial class HappinessCore
         var finance=_population?.FinanceFactors(b.Id)??(_goods,_tax);
         return new ScoreInputs(people.Eligible>0?(double)people.Employed/people.Eligible:0,
             Service(b,"health"),Service(b,"police"),Service(b,"fire"),education,
-            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,finance.Item1,finance.Item2);
+            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,finance.Item1,finance.Item2,_incidentLoss.GetValueOrDefault(b.Id));
+    }
+    // Derived from the incident ledger. Restoring a save must not repeat the initial shock.
+    private readonly Dictionary<long,double> _incidentLoss=new();
+    public long[] ApplyIncidentLoss(D losses,bool restoring)
+    {
+        RequireBackgroundOwner();
+        var changed=new List<long>();
+        var affected=new HashSet<long>(_incidentLoss.Keys);
+        foreach(var key in losses.Keys)affected.Add(key.AsInt64());
+        foreach(long id in affected)
+        {
+            double prior=_incidentLoss.GetValueOrDefault(id);
+            double next=losses.TryGetValue(id,out var loss)?loss.AsDouble():0;
+            if(next==prior)continue;
+            if(next==0)_incidentLoss.Remove(id);else _incidentLoss[id]=next;
+            if(restoring||!_states.TryGetValue(id,out var s)||!s.Initialized)continue;
+            double shock=Math.Min(0,next-prior);
+            s.Actual=Math.Max(0,s.Actual+shock);
+            if(s.Outage is { } outage)s.Outage=new(outage.Started,Math.Max(0,outage.SavedActual+shock));
+            Target(_buildings[id],s);
+            ObserveGrowth(_buildings[id],s);
+            changed.Add(id);
+        }
+        if(changed.Count>0)UpdateCityHappiness();
+        return changed.ToArray();
+    }
+    public D ServiceFactors(long id)
+    {
+        RequireBackgroundOwner();
+        // A newly restored city can roll before the first happiness world sync.
+        return _buildings.TryGetValue(id,out var building)?Calculate(building).Factors.Duplicate(true):new D();
     }
     private BuildingScore Calculate(Building b)=>new(CachedScore(b,InputsFor(b,CachedPollution(b),CachedPark(b))),b.Power&&b.Water);
     public D Preview(long id)

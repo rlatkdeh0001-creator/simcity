@@ -88,6 +88,7 @@ static func _valid_model(m: Dictionary) -> bool:
 	if map_id == 1 and (radius < Model.CityMap.radius(0) or radius > Model.CityMap.radius(int(Model.CityMap.data.unlock.population))): return false
 	if not Model.validate_transit_lines(m.get("transit_lines",[])).is_empty(): return false
 	if m.has("progress") and not Model.Progress.valid(m.progress,m.get("transit_lines",[]),true): return false
+	if m.has("service_events") and not Model.ServiceEvents.valid(m.service_events):return false
 	if not Model.TransitRoutes.snapshot_error(m.get("transit_routes",[]),m.width,m.height).is_empty(): return false
 	var transit: Dictionary = m.get("transit_state",{})
 	if not transit.get("seconds") is float or not is_finite(transit.seconds): return false
@@ -154,6 +155,18 @@ static func _valid_cores(checkpoint: Dictionary) -> bool:
 		if not p.labor_policy is Dictionary or not p.labor_policy.get("inbound") is Array or not p.labor_policy.get("outbound") is Array: return false
 	for person in p.people:
 		if not person is Dictionary or not person.has_all(["id","household_id","age_years","education","origin","workplace_id","job_stage"]): return false
+		if not person.has("education_target"):
+			if person.has("education_days") or person.has("education_wait_days") or person.has("education_ended"):return false
+			continue # Pre-F3 saves and residents with no course history.
+		for key in ["education_target","education_days","education_wait_days"]:
+			if not person.get(key) is int or person[key]<0:return false
+		var life:Dictionary=Model.ServiceEvents.Life.data
+		if not person.get("education_ended") is bool or person.education_target>life.study_years.size():return false
+		if person.education_target==0:
+			if not person.education_ended or person.education_days!=0 or person.education_wait_days!=0:return false
+		elif person.education_ended or person.education!=mini(2,person.education_target-1):return false
+		elif person.education_days>=life.study_years[person.education_target-1]*Model.Clock.DAYS_PER_YEAR:return false
+		elif person.education_wait_days>=life.max_wait_years*Model.Clock.DAYS_PER_YEAR:return false
 	for household in p.households:
 		if not household is Dictionary or not household.has_all(["id","home_id"]): return false
 	return Guard.new().CanImport(p,checkpoint.population_config,h)

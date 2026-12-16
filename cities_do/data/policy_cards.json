@@ -8,10 +8,10 @@
     "green":{"name":"친환경 산업","upkeep":800,"effects":{"pollution":0.6},"pending":{"industrial_production":0.85}},
     "power":{"name":"절전 캠페인","upkeep":300,"effects":{"power":0.8},"pending":{"commercial_sales":0.95}},
     "education":{"name":"무상 교육","upkeep":2500,"effects":{"school_capacity":1.25},"pending":{}},
-    "health":{"name":"공공 의료 확대","upkeep":2500,"effects":{"health":2},"pending":{"illness":0.75}},
-    "patrol":{"name":"순찰 강화","upkeep":1200,"effects":{"happiness":-1},"pending":{"crime":0.7}},
+    "health":{"name":"공공 의료 확대","upkeep":2500,"effects":{"health":2,"illness":0.75},"pending":{}},
+    "patrol":{"name":"순찰 강화","upkeep":1200,"effects":{"happiness":-1,"crime":0.7},"pending":{}},
     "highrise":{"name":"고층 장려","upkeep":600,"effects":{"growth_threshold":-5,"pollution":1.2},"pending":{}},
     "transit":{"name":"대중교통 할인","upkeep":1000,"passenger_service":true,"effects":{},"pending":{"traffic":0.85}},
-    "immigration":{"name":"이민 장려","upkeep":500,"effects":{"immigration":1.3},"pending":{"crime":1.1}}
+    "immigration":{"name":"이민 장려","upkeep":500,"effects":{"immigration":1.3,"crime":1.1},"pending":{}}
   }
 }

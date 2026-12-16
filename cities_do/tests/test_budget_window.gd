@@ -109,7 +109,8 @@ func check_policy_tab(budget):
  city.evaluate_milestones(2500)
  check(not slots[0].disabled and slots[1].disabled and slots[2].disabled,"stage three unlocks first slot only")
  check(not enterprise.disabled and budget.find_child("Policy_local",true,false).disabled and budget.find_child("Policy_transit",true,false).disabled,"pending and no-service cards stay disabled")
- for id in ["patrol","recycling"]:
+ check(not budget.find_child("Policy_patrol",true,false).disabled,"patrol now available")
+ for id in ["recycling"]:
   var blocked:Button=budget.find_child("Policy_"+id,true,false)
   await click(blocked.get_global_rect().get_center())
   blocked.pressed.emit()

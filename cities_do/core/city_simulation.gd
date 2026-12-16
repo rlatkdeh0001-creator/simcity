@@ -329,6 +329,7 @@ func _publish()->bool:
  city._commuting_summary=result.get("commuting_summary",{}).duplicate(true)
  if result.has("commuting_checkpoint"):_adapter_script._restore_object(city.commuting,result.commuting_checkpoint)
  city.transit_state=result.transit_state.duplicate(true)
+ _adapter_script._restore_object(city.service_events,result.service_events)
  city.happiness.attach_read_view(result.happiness_view)
  city.next_id=maxi(city.next_id,int(result.next_id))
  city.rng.seed=result.rng_seed;city.rng.state=result.rng_state

@@ -16,18 +16,19 @@ public partial class PopulationState
     private void ReleaseLaborHomeJobs(Household household)
     {
         if(!_laborEnabled)return;
-        if(_families.TryGetValue(household.Id,out var family))foreach(var p in family)
-        {
-            if(_works.TryGetValue(p.Work,out var work)&&p.Stage>=0&&p.Stage<5&&work.Filled[p.Stage]>0)work.Filled[p.Stage]--;
-            p.Work=-1;p.Stage=-1;_laborOutbound.Remove(p.Id);
-            if(_pendingLaborPlan!=null)
-            {
-                var outbound=_pendingLaborPlan["outbound"].AsGodotArray();
-                for(int i=outbound.Count-1;i>=0;i--)if(Id(outbound[i].AsGodotDictionary(),"person_id")==p.Id)outbound.RemoveAt(i);
-            }
-            UpdateHappiness(p);
-        }
+        if(_families.TryGetValue(household.Id,out var family))foreach(var p in family)ReleaseJob(p);
         _laborCursors.Clear();InvalidateManagedSnapshots();
+    }
+    private void ReleaseJob(Person p)
+    {
+        if(_works.TryGetValue(p.Work,out var work)&&p.Stage>=0&&p.Stage<5&&work.Filled[p.Stage]>0)work.Filled[p.Stage]--;
+        p.Work=-1;p.Stage=-1;_laborOutbound.Remove(p.Id);
+        if(_pendingLaborPlan!=null)
+        {
+            var outbound=_pendingLaborPlan["outbound"].AsGodotArray();
+            for(int i=outbound.Count-1;i>=0;i--)if(Id(outbound[i].AsGodotDictionary(),"person_id")==p.Id)outbound.RemoveAt(i);
+        }
+        UpdateHappiness(p);
     }
     private bool LaborExternal(Person p)=>_laborEnabled&&_laborOutbound.ContainsKey(p.Id);
     private int InboundReserved(long work,int stage)=>_laborEnabled&&_laborInbound.TryGetValue(work,out var slots)?slots[stage]:0;
@@ -42,7 +43,7 @@ public partial class PopulationState
         var unemployed=new A();var workplaces=new A();var external=new A();
         foreach(var p in _people.OrderBy(p=>p.Id))
         {
-            if(p.Age<_workingAge||p.Work!=-1)continue;
+            if(!CanWork(p)||p.Work!=-1)continue;
             var person=new D{["person_id"]=p.Id,["home_id"]=_laborHouseholdHomes.GetValueOrDefault(p.Household,-1),["education"]=p.Education};
             if(_laborOutbound.TryGetValue(p.Id,out var job)){person["neighbor_id"]=job.Neighbor;person["stage"]=job.Stage;external.Add(person);}
             else unemployed.Add(person);
@@ -81,7 +82,7 @@ public partial class PopulationState
         var acceptedOutbound=new Dictionary<long,ExternalJob>();var acceptedInbound=new Dictionary<long,int[]>();
         foreach(var pair in requestedOutbound.OrderBy(p=>p.Key))
         {
-            if(people.TryGetValue(pair.Key,out var p)&&p.Work==-1&&p.Age>=_workingAge&&Math.Abs(p.Education-pair.Value.Stage)<=1&&_laborHouseholdHomes.GetValueOrDefault(p.Household,-1)>=0)acceptedOutbound.Add(pair.Key,pair.Value);
+            if(people.TryGetValue(pair.Key,out var p)&&p.Work==-1&&CanWork(p)&&Math.Abs(p.Education-pair.Value.Stage)<=1&&_laborHouseholdHomes.GetValueOrDefault(p.Household,-1)>=0)acceptedOutbound.Add(pair.Key,pair.Value);
             else rejectedOutbound++;
         }
         foreach(var pair in requestedInbound.OrderBy(p=>p.Key))
@@ -106,7 +107,7 @@ public partial class PopulationState
         foreach(long id in _laborOutbound.Keys.ToArray())
         {
             var job=_laborOutbound[id];
-            if(!people!.TryGetValue(id,out var p)||p.Work!=-1||p.Age<_workingAge||Math.Abs(p.Education-job.Stage)>1||_laborHouseholdHomes.GetValueOrDefault(p.Household,-1)<0)
+            if(!people!.TryGetValue(id,out var p)||p.Work!=-1||!CanWork(p)||Math.Abs(p.Education-job.Stage)>1||_laborHouseholdHomes.GetValueOrDefault(p.Household,-1)<0)
             {_laborOutbound.Remove(id);if(p!=null)UpdateHappiness(p);}
         }
         foreach(long id in _laborInbound.Keys.ToArray())

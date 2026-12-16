@@ -37,7 +37,7 @@ public partial class PopulationState
             bool housed=homes.TryGetValue(h.Home,out var home);
             var f=Finance(h.Id);int band=housed?TaxBand(home.Level):-1;
             _families.TryGetValue(h.Id,out var family);
-            f.Income=family?.Where(p=>p.Age>=_workingAge&&((p.Work>=0&&_works.ContainsKey(p.Work))||LaborExternal(p))).Sum(ResidentWage)??0;
+            f.Income=family?.Where(p=>CanWork(p)&&((p.Work>=0&&_works.ContainsKey(p.Work))||LaborExternal(p))).Sum(ResidentWage)??0;
             f.Assessed=housed?f.Income*_taxRates[band]/100m:0;f.GoodsCost=(family?.Count??0)*_necessitiesPerPerson;
             // Sequential days matter when savings run out. Ordinary worker steps settle one day.
             for(long i=0;i<days;i++)

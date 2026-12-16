@@ -45,13 +45,16 @@ public partial class PopulationState
     private readonly Dictionary<long,long> _happinessHomes=new();
     private void InvalidateHappiness()
     {_happinessGroups=null;_happinessHomes.Clear();_dirtyHappinessGroups.Clear();_happinessSnapshot=ImmutableDictionary<long,HappinessPeople>.Empty;}
-    private int HappinessStudents(double age)
+    private int HappinessStudents(Person p)
     {
+        // A local pupil uses only the actual course, never both tertiary bands.
+        if(p.Origin=="local")return p.EducationDays>0&&p.EducationWaitDays==0?1<<(p.EducationTarget-1):0;
+        double age=p.Age;
         int mask=age>=6&&age<_educationMinAges[1]?1:0;
         for(int stage=1;stage<4;stage++)if(age>=_educationMinAges[stage]&&age<_educationMinAges[stage+1])mask|=1<<stage;
         return mask;
     }
-    private HappinessMembership Membership(Person p)=>new(_happinessHomes.GetValueOrDefault(p.Household,-1),p.Work,p.Age>=_workingAge,HappinessStudents(p.Age),LaborExternal(p));
+    private HappinessMembership Membership(Person p)=>new(_happinessHomes.GetValueOrDefault(p.Household,-1),p.Work,CanWork(p),HappinessStudents(p),LaborExternal(p));
     private void ApplyHappiness(HappinessMembership member,int delta)
     {
         void Apply(long id)
@@ -83,7 +86,7 @@ public partial class PopulationState
         // AdvancePacked already traverses people. Only threshold crossings change
         // membership; happiness's much faster cadence performs no person scan.
         bool Crossed(double threshold)=>oldAge<threshold&&p.Age>=threshold;
-        if(Crossed(_workingAge)||Crossed(6)||Crossed(_educationMinAges[1])||Crossed(_educationMinAges[2])||Crossed(_educationMinAges[3])||Crossed(_educationMinAges[4]))UpdateHappiness(p);
+        if(Crossed(_workingAge)||Crossed(_retirementAge)||Crossed(6)||Crossed(_educationMinAges[1])||Crossed(_educationMinAges[2])||Crossed(_educationMinAges[3])||Crossed(_educationMinAges[4]))UpdateHappiness(p);
     }
     // Internal managed-to-managed aggregation. No per-person Godot dictionary export.
     internal Dictionary<long,HappinessPeople> HappinessGroups()
