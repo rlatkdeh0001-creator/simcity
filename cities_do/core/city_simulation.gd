@@ -49,6 +49,10 @@ func _reserve_loan_repayment(city)->float:
 func note_loan_amount(target:float):
  _loan_commands.append(target);_changed()
 var _tax_commands:Array=[]
+var _policy_slots_dirty:=false
+func note_policy_slots():
+ _loan_flush_requested=true
+ _policy_slots_dirty=true;_changed()
 func note_tax_policy(options:Dictionary):
  _tax_commands.append(options.duplicate(true));_changed()
 var _edits:Array[Callable]=[]
@@ -230,6 +234,7 @@ func _make_delta(city)->Dictionary:
  delta.utility_day=floori(city.utilities.elapsed/86400.0)
  delta.treasury_recovered=city._treasury_recovered
  if not _tax_commands.is_empty():delta.tax_commands=_tax_commands.duplicate(true)
+ if _policy_slots_dirty:delta.policy_slots=city.progress.slots.duplicate(true)
  if _population_config_dirty:delta.population_config=city.population.config.duplicate(true)
  if _growth_config_dirty:delta.growth_config=_adapter_script._capture_object(city.config)
  return delta
@@ -244,6 +249,7 @@ func _submit(city,seconds:float=-1)->bool:
  city._treasury_recovered=false
  _building_changes={};_supplies={};_zones={};_world_dirty={};_meta={}
  _population_config_dirty=false;_growth_config_dirty=false;_tax_commands=[];_loan_commands=[]
+ _policy_slots_dirty=false
  if _zones_dirty:_known_zones=city.zone_designations.duplicate(true);_zones_dirty=false
  return true
 func advance(seconds:float)->void:advance_society(seconds)
@@ -331,15 +337,19 @@ func _publish()->bool:
  city.society_elapsed=result.society_elapsed
  city._tax_day_economy=result.get("tax_day_economy",{}).duplicate(true)
  city._loan_view=result.loan_status
+ var previous_stage:int=city.progress.stage
+ city.progress=result.progress.duplicate(true)
  _adapter_script._restore_object(city.loans,result.loan_checkpoint)
  loan_reservation=0.0
  city.funds+=int(result.funds)-_submitted_funds
  _published_tick=int(result.logical_tick)
+ if _edits.is_empty() and _revision==_submitted_revision:_loan_flush_requested=false
  is_publishing_clock=true
  city.clock.game_seconds=result.clock_seconds # Parent suppresses duplicate upkeep, not UI events.
  is_publishing_clock=false
  if not result.building_upserts.is_empty() or not removed.is_empty():city.utilities.mark_dirty()
  _publishing=false
+ if previous_stage!=city.progress.stage:city.announce_milestones(previous_stage)
  # Only an accepted, reconciled native result can authorize the renderer's skip.
  # Pass the already immutable output lists, not the input journal or a clock event.
  _renderer_publication={"tick":_published_tick,"upserts":result.building_upserts,"removals":result.building_removals}

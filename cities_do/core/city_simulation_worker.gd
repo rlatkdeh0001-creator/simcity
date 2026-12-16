@@ -70,6 +70,7 @@ static func _copy(value:Variant)->Variant:
 func boot(checkpoint:Dictionary)->Dictionary:
  var problem:=Model.validate_transit_lines(checkpoint.model.values.get("transit_lines",[]))
  if not problem.is_empty():return _error(problem)
+ if checkpoint.model.values.has("progress") and not Model.Progress.valid(checkpoint.model.values.progress,checkpoint.model.values.get("transit_lines",[])):return _error("invalid progress")
  city=Model.new()
  _restore_object(city,checkpoint.model)
  # Pre-E6 checkpoints stored one physical vehicle and no editable hourly schedule.
@@ -89,6 +90,7 @@ func boot(checkpoint:Dictionary)->Dictionary:
  city.happiness.background_enabled=false
  city.happiness.core.ImportCityCheckpoint(checkpoint.happiness)
  city.happiness.bound=city.population.core
+ if not city.progress.slots.is_empty():city.refresh_policy_cards(true)
  city.happiness.records.clear()
  for b:Dictionary in city.buildings:city.happiness.records[b.id]=b
  if _owned_geometry:city.happiness.refresh_worker_supplies()
@@ -148,6 +150,10 @@ func _validate(delta:Dictionary)->String:
  if world.has("transit_lines"):
   var problem:String=Model.validate_transit_lines(world.transit_lines)
   if not problem.is_empty():return problem
+ if delta.has("policy_slots") or world.has("transit_lines"):
+  var candidate:Dictionary=city.progress.duplicate()
+  candidate.slots=delta.get("policy_slots",candidate.slots)
+  if not Model.Progress.valid(candidate,world.get("transit_lines",city.transit_lines)):return "invalid policy slots"
  if delta.get("meta",{}).has("next_transit_line_id"):
   var next:Variant=delta.meta.next_transit_line_id
   if not next is int or next<city.next_transit_line_id:return "invalid line ID watermark"
@@ -224,6 +230,9 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
   if world.has("junctions"):city.junctions=world.junctions.duplicate(true)
   if world.has("road_joins"):city.road_joins=world.road_joins.duplicate(true)
  if geometry_changed or not world.is_empty():city.happiness.mark_dirty();city.utilities.mark_dirty()
+ if delta.has("policy_slots"):
+  city.progress.slots=delta.policy_slots.duplicate(true)
+  city.refresh_policy_cards()
  if geometry_changed:
   city._labor_world_dirty=true;city._commuting_generation+=1;city.population.sync(city.buildings)
  for options:Dictionary in delta.get("tax_commands",[]):
@@ -251,7 +260,7 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
  return {"ok":true,"logical_tick":logical_tick,"revision":edit_revision,"building_upserts":changed,"building_removals":removed,
   "clock_seconds":city.clock.game_seconds,"society_elapsed":city.society_elapsed,"development_elapsed":city.development_elapsed,"development_cursor":city.development_cursor,
   "next_id":city.next_id,"rng_seed":city.rng.seed,"rng_state":city.rng.state,"appearance_seed":city.appearance_rng.seed,"appearance_state":city.appearance_rng.state,
-  "transit_state":city.transit_state.duplicate(true),"loan_status":city.loan_status(),"loan_checkpoint":_capture_object(city.loans),
+  "transit_state":city.transit_state.duplicate(true),"loan_status":city.loan_status(),"loan_checkpoint":_capture_object(city.loans),"progress":city.progress.duplicate(true),
   "funds":city.funds,"tax_day_economy":city._tax_day_economy.duplicate(true),"commuting_summary":city.commuting.status(),"commuting_checkpoint":_capture_object(city.commuting),"population_view":city.population.core.CaptureCityReadView(),"happiness_view":city.happiness.core.CaptureCityReadView()}
 func export_validation()->Dictionary:
  return {"checkpoint":capture(city),"transit_lines":city.transit_lines.duplicate(true),"transit_state":city.transit_state.duplicate(true),"next_transit_line_id":city.next_transit_line_id,"buildings":city.buildings.duplicate(true),"transit_routes":city.transit_routes.duplicate(true),"next_transit_route_id":city.next_transit_route_id,"external_infrastructure":city.external_infrastructure.duplicate(true),"population":city.population.core.ExportCityCheckpoint(),"happiness":city.happiness.core.ExportCityCheckpoint(),

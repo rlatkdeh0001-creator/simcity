@@ -75,7 +75,7 @@ func run():
  check(c.loans.negative_days==0,"genuine nonnegative treasury recovers immediately")
  c=Model.new();c.funds=-100
  check(c.add_road(PackedVector2Array([Vector2(2,10),Vector2(20,10)])).ok,"negative cash retains free road construction")
- var asset:String=c.public_facilities.entries.keys()[0]
+ var asset:String="small-fire-station" # Available before any population gates.
  check(c.public_facilities.preview(asset,Vector2(10,10)).code=="insufficient_funds","negative treasury rejects paid actions before mutation")
  var rounding=load("res://core/loan_account.gd").new();rounding.change(1000,0,0)
  var paid:=0

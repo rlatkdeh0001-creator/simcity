@@ -50,6 +50,10 @@ func bind_city(city) -> void:
 func _placement_city():
  return get_meta(&"placement_city").get_ref() if has_meta(&"placement_city") else null
 
+func import_price(base:float)->float:
+ var city=_placement_city()
+ return base if city==null else base*float(city.policy_modifiers().get("import_price",1.0))
+
 func valid(p: Vector2) -> bool:
  return p.is_finite() and p.x>=0 and p.y>=0 and p.x<=bounds.x and p.y<=bounds.y
 
@@ -298,11 +302,12 @@ func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, exp
    var rate: Array=RATES[port.development]
    group.trade_port=port
    if balance<0:
+    var price:=import_price(rate[0])
     var required: float=-balance
     if import_budget<=0.000000001: required=0.0
-    if hours>0 and import_budget<INF: required=minf(required,maxf(0,import_budget)/(rate[0]*hours))
+    if hours>0 and import_budget<INF: required=minf(required,maxf(0,import_budget)/(price*hours))
     group.import_kw=required
-    var charge: float=required*hours*rate[0]
+    var charge: float=required*hours*price
     cost += charge
     import_budget=maxf(0,import_budget-charge)
     if required>0: group.active_sources.append(_find_node(port.position))

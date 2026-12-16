@@ -309,10 +309,27 @@
 대출,loan.limit_per_resident,limit_per_resident,20,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.base_annual_rate,base_annual_rate,0.1,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.preferred_fraction,preferred_fraction,0.3,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
-대출,loan.preferred_population,preferred_population,"[1000, 10000, 100000]",설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
-대출,loan.preferred_annual_rates,preferred_annual_rates,"[0.08, 0.06, 0.04]",설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
+대출,loan.preferred_population,우대 시작 인구,"[1000, 10000, 100000]",명,임시값·F2 적용,도시,cities_do/data/milestones.json,2·5·8단계
+대출,loan.preferred_annual_rates,우대 연이율,"[0.08, 0.06, 0.04]",연 비율,임시값·F2 적용,도시,cities_do/data/milestones.json,2·5·8단계
+진행,milestones.residents,단계 인구,"[500,1000,2500,5000,10000,25000,50000,100000]",명,임시값·F2 적용,1~8단계,cities_do/data/milestones.json,최고 단계 유지
+진행,milestones.grant,단계별 보조금,"[5000,10000,20000,30000,50000,80000,120000,200000]",D/단계,임시값·F2 적용,1~8단계,cities_do/data/milestones.json,최초 1회
+진행,milestones.slots,사용 가능 슬롯,"[0,0,1,1,1,2,3,3]",칸,임시값·F2 적용,1~8단계,cities_do/data/milestones.json,누계
+정책,policy.replacement_months,교체 잠금,3,개월,임시값·F2 적용,슬롯별,cities_do/data/policy_cards.json,비활성화해도 유지
+정책,policy.upkeep,카드별 월 유지비,"[500,400,400,1200,800,300,2500,2500,1200,600,1000,500]",D/월,임시값·F2,카드별,cities_do/data/policy_cards.json,POLICY_CARDS_KO 표 순서·활성 카드만 부과
+정책,policy.enterprise,기업 감세,"[1.2,0.85]",배,임시값·F2 적용,상업·공업,cities_do/data/policy_cards.json,신축 수요 및 승급 속도·세액
+정책,policy.trade,무역 개방,0.85,배,임시값·F2 적용,전기·상수 수입 단가,cities_do/data/policy_cards.json,하수 위탁 제외
+정책,policy.recycling,재활용 의무화,-2,점,임시값·F2 적용,행복도,cities_do/data/policy_cards.json,쓰레기 처리량 대기
+정책,policy.green,친환경 산업,0.6,배,임시값·F2 적용,오염·소음,cities_do/data/policy_cards.json,공업 생산량 대기
+정책,policy.power,절전 캠페인,0.8,배,임시값·F2 적용,전력 수요,cities_do/data/policy_cards.json,매출 대기
+정책,policy.education,무상 교육,1.25,배,임시값·F2 적용,학교 정원,cities_do/data/policy_cards.json,교육
+정책,policy.health,공공 의료 확대,2,점,임시값·F2 적용,보건,cities_do/data/policy_cards.json,질병 대기
+정책,policy.patrol,순찰 강화,-1,점,임시값·F2 적용,행복도,cities_do/data/policy_cards.json,범죄 대기
+정책,policy.highrise.threshold,고층 장려,-5,점,임시값·F2 적용,성장 기준,cities_do/data/policy_cards.json,세율 할증과 별개
+정책,policy.highrise.pollution,고층 장려,1.2,배,임시값·F2 적용,오염·소음,cities_do/data/policy_cards.json,친환경 산업과 곱 적용
+정책,policy.immigration,이민 장려,1.3,배,임시값·F2 적용,저학력 유입,cities_do/data/policy_cards.json,범죄 대기
 대출,loan.months_per_year,months_per_year,12,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.excess_repayment_fraction,excess_repayment_fraction,0.1,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.warning_days,warning_days,3,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.bankruptcy_days,bankruptcy_days,6,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.slider_step,slider_step,1000,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
+도로,road.trench.flat_depth_factor,열린 트렌치 평탄부 비용 계수,2.00,배,R1 계수 적용,일반 양방향 도로 −5m,cities_do/core/road_height.gd,혼합 구간은 길이 가중·실제 과금 단계는 별도 (docs/design/TRENCH_ROAD_MINUS5_KO.md)

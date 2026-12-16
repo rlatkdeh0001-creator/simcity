@@ -26,8 +26,11 @@ func _init(owner_city):
   entries[landmark.id]=landmark
 func locked_reason(id:String)->String:
  var entry:Dictionary=entries.get(id,{})
+ if entry.is_empty() or not entry.get("unlock_default",true):return "아직 사용할 수 없습니다"
+ var required:int=city.facility_stage(id)
+ if city.progress.stage<required:return "%d단계부터 건설할 수 있습니다"%required
  if entry.get("engine","")=="landmark":return LandmarkRules.availability(city,entry)
- return "" if not entry.is_empty() and entry.get("unlock_default",true) else "아직 사용할 수 없습니다"
+ return ""
 func price(id: String) -> float:
  if not entries.has(id):return NAN
  return float(entries[id].construction_default) if entries[id].has("construction_default") else balance.number(entries[id].price_key)

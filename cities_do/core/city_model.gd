@@ -2,6 +2,55 @@ extends RefCounted
 const Economy = preload("res://core/economy_config.gd")
 var difficulty := Economy.DEFAULT_DIFFICULTY
 signal funds_changed
+signal milestone_reached(stage:int,title:String,grant:int)
+const Progress = preload("res://core/city_progress.gd")
+var progress := Progress.initial()
+
+func facility_stage(id:String) -> int:
+	return Progress.facility_stage(id)
+
+func policy_catalog() -> Dictionary:
+	return Progress.catalog(transit_lines)
+
+func policy_modifiers() -> Dictionary:
+	if not has_meta(&"city_cards"): set_meta(&"city_cards",Progress.modifiers(progress.slots))
+	return get_meta(&"city_cards")
+
+func refresh_policy_cards(restoring:bool=false):
+	var old_power:float=get_meta(&"city_cards",{}).get("power",1.0)
+	var mods := Progress.modifiers(progress.slots)
+	set_meta(&"city_cards",mods)
+	if not restoring and not _detached_worker and old_power!=mods.get("power",1.0):
+		utilities.refresh_power_demand()
+	if simulation==null:
+		population.core.ApplyCityCards(mods)
+		happiness.core.ApplyCityCards(mods)
+		if not restoring:happiness.mark_dirty()
+
+func set_policy_card(index:int,id:String) -> Dictionary:
+	if happiness.background_enabled: return {"ok":false,"code":"requires_city_worker"}
+	if _defer_simulation_edit(set_policy_card.bind(index,id)):
+		if simulation!=null and not loans.bankrupt: simulation._loan_flush_requested=true
+		return _queued_simulation_edit()
+	var result := Progress.edit(progress.slots,index,id,transit_lines)
+	if result.ok:
+		refresh_policy_cards()
+		if simulation!=null: simulation.note_policy_slots()
+		economic_changed.emit()
+	return result
+
+func evaluate_milestones(residents:int):
+	if simulation!=null or loans.bankrupt: return
+	var previous:int = progress.stage
+	var grant := Progress.advance(progress,residents)
+	if previous == progress.stage: return
+	funds += grant
+	if not _detached_worker: announce_milestones(previous)
+
+func announce_milestones(previous:int):
+	for stage in range(previous+1,progress.stage+1):
+		var row:Dictionary = Progress.Milestones.data[stage]
+		milestone_reached.emit(stage,row.title,int(row.grant))
 signal society_changed
 signal economic_changed
 signal city_name_changed
@@ -177,6 +226,11 @@ func remove_transit_line(id:int)->Dictionary:
 	for i in range(transit_lines.size()):
 		if transit_lines[i].id==id:
 			transit_lines.remove_at(i)
+			if not Progress.has_passengers(transit_lines):
+				for index in progress.slots.size():
+					var slot:Dictionary = progress.slots[index]
+					if slot.active and Progress.eligibility(slot.id,transit_lines)=="requires_transit":
+						set_policy_card(index,"")
 			if simulation!=null:simulation.note_world_dirty("transit_lines")
 			transit_changed.emit()
 			return {"ok":true}
@@ -300,7 +354,7 @@ func _observe_treasury():
 		if simulation!=null:_treasury_recovered=true
 		else:loans.observe_balance(treasury_balance())
 func loan_status()->Dictionary:
-	return _loan_view if simulation!=null and not _loan_view.is_empty() else loans.status(int(population.stats().get("population",0)))
+	return _loan_view if simulation!=null and not _loan_view.is_empty() else loans.status(int(population.stats().get("population",0)),progress.stage)
 func treasury_balance()->float:
 	return float(funds)+power.pending_doth+water.pending_doth+float(tax_status().get("carry",0.0))+loans.carry
 func set_loan_amount(target:Variant)->Dictionary:
@@ -362,10 +416,15 @@ func configure_tax_policy(options:Dictionary)->Dictionary:
 	_tax_production=true
 	return {"ok":true}
 func _assess_loan_boundary():
-	var result:Dictionary=loans.settle_day(clock.day(),int(population.stats().get("population",0)))
+	var result:Dictionary=loans.settle_day(clock.day(),int(population.stats().get("population",0)),progress.stage)
 	if int(result.days)<=0:return
-	funds+=int(result.posted)
+	# Use the same worker-owned watermark for policy charges and lock expiry.
+	var upkeep:int = policy_modifiers().upkeep
+	for slot:Dictionary in progress.slots:
+		slot.remaining = maxi(0,slot.remaining-int(result.days))
+	funds+=int(result.posted)-upkeep*int(result.days)
 	if not _tax_day_economy.is_empty():
+		_tax_day_economy.policy_upkeep=upkeep
 		_tax_day_economy.interest=float(result.interest)/int(result.days)
 		_tax_day_economy.forced_repayment=float(result.forced_repayment)/int(result.days)
 	economic_changed.emit()
@@ -684,7 +743,9 @@ func advance_society(seconds: float) -> void:
 		if population_enabled:
 			population.begin_tick()
 			population.advance(config.development_interval_seconds*Clock.SCALE,buildings)
-			if map_id != 0: update_unlock_radius(int(population.stats().population))
+			var residents:int = population.stats().population
+			evaluate_milestones(residents)
+			if map_id != 0: update_unlock_radius(residents)
 		advance_development(config.development_interval_seconds)
 		if population_enabled:commuting.advance(self)
 		_assess_tax_boundary()
@@ -1172,13 +1233,14 @@ func add_power_plant(point: Vector2, output_kw: float = 300.0) -> Dictionary:
 
 func power_consumers() -> Array:
 	var result := []
+	var demand_scale:float = policy_modifiers().get("power",1.0)
 	for building in buildings:
 		var corners := footprint(building)
 		var center := Vector2.ZERO
 		for corner in corners: center += corner
 		center /= corners.size()
 		var provisional: float = PROTOTYPE_POWER_LOADS[building.zone]*building.size*building.size/4.0*maxi(1,building.level)
-		result.append({"id":building.id,"position":center*4.0,"demand_kw":float(building.get("power_demand_kw",provisional))})
+		result.append({"id":building.id,"position":center*4.0,"demand_kw":float(building.get("power_demand_kw",provisional))*demand_scale})
 	return result
 
 func utility_balance() -> float:

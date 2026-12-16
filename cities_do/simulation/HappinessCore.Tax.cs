@@ -9,6 +9,10 @@ public partial class HappinessCore
     {
         RequireBackgroundOwner();
         if(_backgroundEnabled)throw new InvalidOperationException("Tax edits require the full city worker");
+        RecheckGrowthThreshold();
+    }
+    private void RecheckGrowthThreshold()
+    {
         foreach(var b in _buildings.Values)
         {
             var s=_states[b.Id];ObserveGrowth(b,s);if(!Qualifies(b,s))s.Pending=false;

@@ -133,7 +133,7 @@ func solve(consumers: Array, budget: float = INF, days: float = 0.0, export_mult
    import_node=geometry._find_node(group.water_import_port.position)
    export_node=geometry._find_node(group.water_export_port.position)
    sewage_node=geometry._find_node(group.sewage_export_port.position)
-   import_rate=tariffs[group.water_import_port.development].water_import
+   import_rate=geometry.import_price(tariffs[group.water_import_port.development].water_import)
    export_rate=tariffs[group.water_export_port.development].water_export*export_multiplier
    sewage_rate=tariffs[group.sewage_export_port.development].sewage_disposal
   group.water_export=maxf(0,group.water_capacity-group.demand) if external else 0.0

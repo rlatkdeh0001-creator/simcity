@@ -23,9 +23,11 @@ func run():
   city.add_road(PackedVector2Array([Vector2(2,40),Vector2(110,40)]),"local",true,4)
   var point:=Vector2(70,37.5-float(pub.entries[id].depth)/2)
   var census:=Census.new();var population=city.population;city.population=census
-  var before:int=city.funds
   check(pub.price(id)==COST[i],id+" design price")
-  census.count=POP[i]
+  census.count=POP[i]-1;city.evaluate_milestones(census.count)
+  var before:int=city.funds
+  check(not pub.place(id,point,0,true).ok and city.funds==before and pub.locked_reason(id).contains("단계"),id+" one below first crossing")
+  census.count=POP[i];city.evaluate_milestones(census.count);before=city.funds
   check(not pub.place(id,point,0,true).ok and city.funds==before,id+" additional condition required at population threshold")
   match id:
    "clock-square":
@@ -45,9 +47,9 @@ func run():
     city.buildings.append({"id":220,"level":4,"size":2,"x":62,"y":70,"zone":"commercial"})
     check(not pub.place(id,point,0,true).ok,"nineteen final-stage buildings aren't twenty")
     city.buildings.back().level=5
-  census.count=POP[i]-1;before=city.funds
-  check(not pub.place(id,point,0,true).ok and city.funds==before,id+" population one below threshold")
-  census.count=POP[i];city.funds=COST[i]-1
+  census.count=POP[i]-1;before=city.funds;city.evaluate_milestones(census.count)
+  check(pub.preview(id,point,0,true).ok and city.funds==before,id+" retains earned stage after decline")
+  city.funds=COST[i]-1
   check(pub.place(id,point,0,true).get("code")=="insufficient_funds",id+" cannot place without funds")
   city.funds=COST[i]
   var placed:Dictionary=pub.place(id,point,0,true)

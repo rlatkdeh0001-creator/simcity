@@ -1,0 +1,11 @@
+[
+  {"residents":0,"title":"정착지","grant":0,"slots":0,"facilities":["power-wind","power-solar","water-intake","water-sewage-outfall","water-sewage-treatment","small-fire-station","small-police-station","medical-clinic","elementary-school","park-pocket-2x2","park-garden-2x2"]},
+  {"residents":500,"title":"마을","grant":5000,"slots":0,"facilities":["high-school","power-coal","waste-incinerator","water-water-tower"]},
+  {"residents":1000,"title":"소도시","grant":10000,"slots":0,"annual_rate":0.08,"facilities":["fire-station","police-station","medical-hospital","waste-recycling-center","parking-small-2x4","parking-medium-4x4","parking-large-4x8","parking-tower-4x4-4f"]},
+  {"residents":2500,"title":"읍","grant":20000,"slots":1,"facilities":["technical-college","power-oil","crematorium-4x4"]},
+  {"residents":5000,"title":"시","grant":30000,"slots":1,"facilities":["university","prison-8x8","park-plaza-4x4","park-play-4x4","park-large-8x8","clock-square"],"pending":["interchange_preset"]},
+  {"residents":10000,"title":"도시","grant":50000,"slots":1,"annual_rate":0.06,"facilities":["regional-fire-station","regional-police-station","medical-large-hospital"],"pending":["trade_agreement"]},
+  {"residents":25000,"title":"큰 도시","grant":80000,"slots":2,"facilities":["power-nuclear","central-station"]},
+  {"residents":50000,"title":"광역시","grant":120000,"slots":3,"facilities":["world-expo"]},
+  {"residents":100000,"title":"대도시","grant":200000,"slots":3,"annual_rate":0.04,"facilities":["sky-tower"]}
+]

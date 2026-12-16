@@ -2,6 +2,9 @@ extends Button
 ## One physical PNG-based C-card, inspection-only; original art stays untouched.
 var picture: TextureRect
 var caption: Label
+var required: Label
+var lock_band: Panel
+static var grayscale: ShaderMaterial
 var unaffordable:=false
 var normal_borders: Dictionary={}
 func set_asset(entry: Dictionary,thumbnail_path: String):
@@ -28,7 +31,7 @@ func set_asset(entry: Dictionary,thumbnail_path: String):
  band.offset_top=-30;band.offset_bottom=-2
  band.offset_left=2;band.offset_right=-2
  var shade:=StyleBoxFlat.new()
- shade.bg_color=Color(.025,.065,.09,.85)
+ shade.bg_color=Color("142b37")
  shade.corner_radius_bottom_left=6;shade.corner_radius_bottom_right=6
  band.add_theme_stylebox_override("panel",shade)
  caption=Label.new()
@@ -70,7 +73,44 @@ func set_rejected(active: bool):
   outline.border_color=Color("ff5a5a") if active else normal_borders[state]
   add_theme_stylebox_override(state,outline)
  queue_redraw()
+func set_lock(locked:bool,population:String,icon:Callable):
+ disabled=locked
+ if not locked:
+  if lock_band!=null:lock_band.hide()
+  return
+ if lock_band==null:
+  lock_band=Panel.new();lock_band.name="LockBand"
+  lock_band.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  add_child(lock_band)
+  lock_band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+  lock_band.offset_left=2;lock_band.offset_right=-2;lock_band.offset_top=2;lock_band.offset_bottom=34
+  var shade:=StyleBoxFlat.new();shade.bg_color=Color("142b37")
+  shade.corner_radius_top_left=6;shade.corner_radius_top_right=6
+  lock_band.add_theme_stylebox_override("panel",shade)
+  var row:=HBoxContainer.new();row.alignment=BoxContainer.ALIGNMENT_CENTER
+  row.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  lock_band.add_child(row);row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  for kind in ["lock","people"]:
+   var glyph:=TextureRect.new();glyph.texture=icon.call(kind)
+   glyph.custom_minimum_size=Vector2(20,20);glyph.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+   glyph.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
+   row.add_child(glyph)
+  required=Label.new();required.add_theme_font_size_override("font_size",18)
+  required.add_theme_color_override("font_color",Color("edf4f5"));row.add_child(required)
+ lock_band.show()
+ required.text=population
+ required.visible=not population.is_empty()
+ required.get_parent().get_child(1).visible=required.visible
+
 func _notification(what: int):
- if what==NOTIFICATION_DRAW and is_instance_valid(picture):
-  picture.modulate=Color(.45,.45,.45,.7) if disabled or unaffordable else Color.WHITE
-  caption.modulate=Color(.65,.65,.65,1) if disabled or unaffordable else Color.WHITE
+ if what!=NOTIFICATION_DRAW or not is_instance_valid(picture):return
+ if (disabled or unaffordable) and grayscale==null:
+  grayscale=ShaderMaterial.new()
+  grayscale.shader=Shader.new()
+  grayscale.shader.code="""shader_type canvas_item;
+void fragment() {
+ vec4 pixel = texture(TEXTURE, UV);
+ float gray = dot(pixel.rgb, vec3(0.299, 0.587, 0.114)) * 0.72;
+ COLOR = vec4(vec3(gray), pixel.a);
+}"""
+ picture.material=grayscale if disabled or unaffordable else null

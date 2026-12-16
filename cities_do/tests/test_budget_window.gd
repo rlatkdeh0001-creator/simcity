@@ -61,6 +61,66 @@ func reverted_rate_publication(close_between:bool):
  sim.resume();city.advance_society(2);sim.validation_publish()
  check(budget.pending_rates.is_empty() and budget.rate_labels[0].text=="11%" and budget.sliders[0].value==11,"corresponding publication reconciles authoritative adjustment")
  sim.shutdown();budget.free()
+func check_policy_tab(budget):
+ var original=budget.city
+ var city=preload("res://core/city_model.gd").new()
+ budget.bind_model(city)
+ var catalog:Dictionary=city.policy_catalog()
+ var cards:Array=budget.find_children("Policy_*","Button",true,false)
+ var slots:Array=budget.find_children("Slot_*","Button",true,false)
+ if cards.size()!=12 or slots.size()!=3:
+  check(false,"all policy and slot buttons exist")
+  budget.bind_model(original)
+  return
+ check(cards.all(func(b):return b.disabled) and slots.all(func(b):return b.disabled),"cards visible but locked before stage three")
+ for size in [Vector2i(1920,1080),Vector2i(1280,820)]:
+  root.size=size
+  for i in 5:await process_frame
+  var columns:Dictionary={}
+  var rects:Array[Rect2]=[]
+  for button:Button in cards+slots:
+   var rect:=button.get_global_rect()
+   check(button.is_visible_in_tree() and budget.panel.get_global_rect().encloses(rect) and rect.size.y>=40 and not rects.any(func(other):return rect.intersects(other)),"button fits: %s %s"%[button.name,size])
+   rects.append(rect)
+   for label:Label in button.find_children("*","Label",true,false):
+    if label.is_visible_in_tree():
+     check(rect.encloses(label.get_global_rect()),"text fits: %s %s %s"%[button.name,label.text,size])
+     if label.text.contains("\uFFFC"):
+      check(label.name=="Upkeep" and label.has_method("icon_ready") and label.icon_ready(),"currency tokens only in money controls, never population: %s"%button.name)
+   if button not in cards:continue
+   columns[rect.position.x]=columns.get(rect.position.x,0)+1
+   var id:=String(button.name).trim_prefix("Policy_")
+   check(budget.policy.get_global_rect().encloses(rect),"card requires no scroll: %s %s"%[id,size])
+   check(button.find_child("Upkeep",true,false).text==budget.amount(catalog[id].upkeep),"card uses catalog upkeep: "+id)
+   var pending:Array=button.find_children("*","Label",true,false).filter(func(l):return l.text.contains("대기"))
+   check(pending.size()==catalog[id].pending.size(),"pending effects marked: "+id)
+  check(columns.size()==4 and columns.values().all(func(n):return n==3),"four columns with three cards each")
+ var enterprise:Button=budget.find_child("Policy_enterprise",true,false)
+ var patrol:Button=budget.find_child("Policy_patrol",true,false)
+ var effects:Array=enterprise.find_children("*","Label",true,false).map(func(l):return l.text)
+ check("상업·공업 성장 +20%" in effects and "상업·공업 세수 −15%" in effects,"connected effects show signed changes")
+ city.evaluate_milestones(2500)
+ check(not slots[0].disabled and slots[1].disabled and slots[2].disabled,"stage three unlocks first slot only")
+ check(not enterprise.disabled and budget.find_child("Policy_local",true,false).disabled and budget.find_child("Policy_transit",true,false).disabled,"pending and no-service cards stay disabled")
+ await click(enterprise.get_global_rect().get_center())
+ await click(patrol.get_global_rect().get_center())
+ check(city.progress.slots[0].id=="patrol" and city.policy_modifiers().upkeep==catalog.patrol.upkeep and enterprise.disabled,"swapping updates upkeep and locks replacement")
+ city.clock.game_seconds=86400;city._assess_loan_boundary()
+ check(slots[0].find_child("Remaining",true,false).text=="2달","slot shows remaining months")
+ await click(patrol.get_global_rect().get_center())
+ check(not city.progress.slots[0].active and enterprise.disabled and not patrol.disabled,"off permitted without bypassing lock")
+ city.evaluate_milestones(25000)
+ check(not slots[1].disabled and slots[2].disabled,"second slot unlocks independently")
+ await click(slots[1].get_global_rect().get_center())
+ await click(enterprise.get_global_rect().get_center())
+ check(city.progress.slots[1].id=="enterprise" and city.progress.slots[1].active and not city.progress.slots[0].active,"card targets chosen slot")
+ city.evaluate_milestones(50000)
+ check(not slots[2].disabled,"third slot unlocks at stage seven")
+ budget.tabs[0].grab_focus();await key(KEY_TAB,true)
+ check(root.gui_get_focus_owner() in cards,"reverse tab wraps to enabled policy card")
+ await key(KEY_TAB)
+ check(root.gui_get_focus_owner()==budget.tabs[0],"tab returns to budget without visiting hidden sliders")
+ budget.bind_model(original)
 func _initialize():run.call_deferred()
 func run():
  root.size=Vector2i(1280,820)
@@ -78,7 +138,12 @@ func run():
   var budget=game.budget_window
   check(budget.net.text==game.balance_label.text and budget.net.text=="—","unclosed ledger shares HUD em dash")
   check(budget.loan.editable and budget.values.loan.text==budget.amount(0),"T4 loan gauge starts with actual zero debt")
-  check(budget.tabs.slice(1).all(func(b):return b.disabled),"future tabs disabled")
+  check(budget.tabs[1].disabled and budget.tabs[2].disabled and not budget.tabs[3].disabled,"only trade and materials remain disabled")
+  await click(budget.tabs[3].get_global_rect().get_center())
+  check(not budget.scroll.is_visible_in_tree() and budget.find_children("Policy_*","Button",true,false).size()==12,"policy tab replaces budget with all twelve cards")
+  await check_policy_tab(budget)
+  await click(budget.tabs[0].get_global_rect().get_center())
+  check(budget.scroll.is_visible_in_tree(),"budget tab restores tax controls")
   for slider in budget.sliders:check(slider.min_value==0 and slider.max_value==20 and slider.step==1,"integral zero to twenty range")
   check(budget.amounts.all(func(l):return l.text=="—" and l.icon_ready()),"unavailable amounts use actual currency renderer")
   var refreshes:int=budget.refresh_count

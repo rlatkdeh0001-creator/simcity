@@ -62,7 +62,7 @@ public partial class PopulationState
         if(day<=_taxDay)return TaxReport(new decimal[9],new decimal[9],new decimal[9],0,0);
         long days=day-_taxDay;
         var basis=_taxEnabled?TaxBases(buildings):new decimal[9];var assessed=new decimal[9];var collected=new decimal[9];
-        for(int i=0;i<9;i++)assessed[i]=basis[i]*_taxRates[i]/100m*days;
+        for(int i=0;i<9;i++)assessed[i]=basis[i]*_taxRates[i]/100m*days*(i<3?1m:_businessTax);
         // Businesses retain the wage proxy; households remit only paid residential tax.
         System.Array.Copy(assessed,collected,9);
         if(_taxEnabled)SettleHouseholds(buildings,days,collected);

@@ -29,6 +29,7 @@ func run():
   return
  root.size=Vector2i(1280,820)
  var game=load("res://main.tscn").instantiate();game.paused=true;game.city.population_enabled=false;game.city.happiness_enabled=false
+ game.city.evaluate_milestones(5000) # Includes the large park placement below.
  root.add_child(game);await process_frame
  game.map_zoom=.65;game.origin=Vector2(620,-100)
  game.city.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)

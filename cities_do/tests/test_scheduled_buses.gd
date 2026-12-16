@@ -15,6 +15,7 @@ static func fixture(lanes:int):
  return city
 func test_unrelated_facilities():
  var city=fixture(4)
+ city.evaluate_milestones(5000)
  var stops:Array=city.public_facilities.lots.map(func(lot):return lot.id)
  check(city.create_transit_line("bus",stops,{"dwell_seconds":1.0}).ok,"topology fixture line created")
  var operation=load("res://core/transit_operations.gd").new()

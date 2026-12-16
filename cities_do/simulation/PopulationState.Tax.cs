@@ -42,7 +42,8 @@ public partial class PopulationState
     private decimal TaxMultiplier(string zone)=>_taxEnabled?Math.Clamp(1-_taxDemandSlope*(_taxRates[TaxZone(zone)*3]-9),0,1.5m):1;
     public double TaxDemandMultiplier(string zone)=>(double)TaxMultiplier(zone);
     // Floor AFTER scaling existing new-building counts; never change their unit.
-    public int TaxNewBuildingDemand(string zone,int count)=>checked((int)decimal.Floor(Math.Max(0,count)*TaxMultiplier(zone)));
+    public int TaxNewBuildingDemand(string zone,int count)=>checked((int)decimal.Floor(
+        Math.Max(0,count)*TaxMultiplier(zone)*(zone is "commercial" or "industrial"?_businessGrowth:1m)));
     public double TaxGrowthThreshold(string zone,int targetLevel,double baseline)
     {
         int index=TaxZone(zone)*3+TaxBand(targetLevel);
