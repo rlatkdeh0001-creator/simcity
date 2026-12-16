@@ -87,7 +87,7 @@ static func _valid_model(m: Dictionary) -> bool:
 	if map_id == 0 and radius != 0.0: return false
 	if map_id == 1 and (radius < Model.CityMap.radius(0) or radius > Model.CityMap.radius(int(Model.CityMap.data.unlock.population))): return false
 	if not Model.validate_transit_lines(m.get("transit_lines",[])).is_empty(): return false
-	if m.has("progress") and not Model.Progress.valid(m.progress,m.get("transit_lines",[])): return false
+	if m.has("progress") and not Model.Progress.valid(m.progress,m.get("transit_lines",[]),true): return false
 	if not Model.TransitRoutes.snapshot_error(m.get("transit_routes",[]),m.width,m.height).is_empty(): return false
 	var transit: Dictionary = m.get("transit_state",{})
 	if not transit.get("seconds") is float or not is_finite(transit.seconds): return false
@@ -180,6 +180,14 @@ static func restore(sections: Dictionary, restart_worker: bool) -> Dictionary:
 	if checkpoint.is_empty() or not _valid_model(sections.model) or not _valid_cores(checkpoint):
 		return _failed("도시 저장 내용이 올바르지 않습니다.")
 	var m: Dictionary = sections.model
+	# Early F2 saves could enable a penalty without its benefit. Keep the swap timer.
+	if m.has("progress"):
+		var progress:Dictionary = m.progress.duplicate(true)
+		for slot:Dictionary in progress.slots:
+			if slot.active and Model.Progress.eligibility(slot.id,m.get("transit_lines",[])) == "pending":
+				slot.active = false
+				checkpoint.happiness_vars.values.dirty = true
+		checkpoint.model.values.progress = progress
 	# Rebuild with the original order, including off-ground rail exclusions. Do not
 	# treat the rebuild as a player edit (generation counters and orientation).
 	var layout = Model.new(m.width,m.height,m.rng.seed)

@@ -3,9 +3,11 @@ extends "res://tests/test_underground_road_ui.gd"
 const SIZE := Vector2i(1920, 1080)
 var directory := ""
 var frames: Dictionary = {}
+var policy_only := false
 
 func run():
 	var args := OS.get_cmdline_user_args()
+	policy_only = args.has("--policy-only")
 	if not args.has("--fixture-check"):
 		for arg in args:
 			if arg.begins_with("--capture-dir="): directory = arg.trim_prefix("--capture-dir=")
@@ -38,7 +40,7 @@ func run():
 	if not failures: await exercise(primary, high, college)
 	if not failures: await policies()
 	if not failures and not directory.is_empty():
-		check(frames.size() == 3 and DirAccess.make_dir_recursive_absolute(directory) == OK, "new output directory")
+		check(frames.size() == (2 if policy_only else 3) and DirAccess.make_dir_recursive_absolute(directory) == OK, "new output directory")
 		if not failures:
 			for name: String in frames:
 				var path := directory.path_join(name + ".png")
@@ -114,16 +116,17 @@ func policies():
 	var budget = game.budget_window
 	await click(budget.tabs[3].get_global_rect().get_center()); await settle()
 	var enterprise = budget.find_child("Policy_enterprise",true,false)
-	var patrol = budget.find_child("Policy_patrol",true,false)
+	var education = budget.find_child("Policy_education",true,false)
 	var transit = budget.find_child("Policy_transit",true,false)
-	check(budget.visible and patrol!=null and patrol.is_visible_in_tree() and transit.disabled,"policies open, transit not available")
+	check(budget.visible and education!=null and education.is_visible_in_tree() and transit.disabled,"policies open, transit not available")
+	check(budget.policy.cards.patrol.disabled and budget.policy.cards.recycling.disabled,"penalty-only cards blocked before replacement")
 	if failures: return
 	var reason = transit.find_child("NoService", true, false)
 	check(reason != null and reason.is_visible_in_tree() and reason.text == "여객 노선 필요", "transit requirement visible without hover")
 	await click(enterprise.get_global_rect().get_center()); await settle()
 	check(city.progress.slots[0].id=="enterprise" and city.progress.slots[0].active,"activate via card")
-	await click(patrol.get_global_rect().get_center()); await settle()
-	check(city.progress.slots[0].id=="patrol" and city.progress.slots[0].remaining==3,"replace via card")
+	await click(education.get_global_rect().get_center()); await settle()
+	check(city.progress.slots[0].id=="education" and city.progress.slots[0].remaining==3,"replace via card")
 	city.clock.game_seconds=86400
 	city._assess_tax_boundary(); city._assess_loan_boundary(); city.economic_changed.emit()
 	await settle()
@@ -137,8 +140,11 @@ func policies():
 			var rect:Rect2=card.get_global_rect()
 			check(card.is_visible_in_tree() and Rect2(Vector2.ZERO,Vector2(dims)).encloses(rect) and rect.size.y>=40 and not rects.any(func(other):return other.intersects(rect)),"visible "+str(card.name))
 			rects.append(rect)
-		if dims==SIZE: await frame("03-policy")
-	await click(patrol.get_global_rect().get_center()); await settle()
+		check(rects.all(func(r):return r.size==rects[0].size and budget.policy.get_global_rect().encloses(r)),"uniform grid inside policy viewport")
+		print("CARDS ",dims," size=",rects[0].size)
+		if policy_only: await frame("policy-%d"%dims.x,dims)
+		elif dims==SIZE: await frame("03-policy")
+	await click(education.get_global_rect().get_center()); await settle()
 	check(not city.progress.slots[0].active,"can turn off during replacement cooldown")
 	# Later unlocks include landmarks with additional site requirements.
 	# Their unlock announcement uses the real art, not the disabled drawer state.
@@ -151,10 +157,11 @@ func policies():
 		await click(notice.confirm.get_global_rect().get_center())
 	check(budget.visible and not notice.visible and game.paused,"last confirmation restores underlying budget")
 
-func frame(label: String):
+func frame(label: String,expected:Vector2i=SIZE):
+	if policy_only and not label.begins_with("policy-"): return
 	await RenderingServer.frame_post_draw
-	check(root.size == SIZE, label + " native viewport")
+	check(root.size == expected, label + " native viewport")
 	if failures or directory.is_empty(): return
 	var image := root.get_texture().get_image()
-	check(image != null and image.get_size() == SIZE, label + " framebuffer dimensions")
+	check(image != null and image.get_size() == expected, label + " framebuffer dimensions")
 	frames[label] = image

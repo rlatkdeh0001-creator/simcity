@@ -36,18 +36,31 @@ static func has_passengers(lines:Array) -> bool:
 		if line.kind in ["bus","rail","metro"]: return true
 	return false
 
+static func is_benefit(key:String,value:float) -> bool:
+	match key:
+		"health","happiness": return value>0.0
+		"growth_threshold": return value<0.0
+		"power","import_price","pollution","crime","waste","traffic","illness": return value<1.0
+		"business_growth","business_tax","school_capacity","immigration","recycled_material": return value>1.0
+	return false
+
+static func has_benefit(card:Dictionary) -> bool:
+	for key:String in card.effects:
+		if is_benefit(key,card.effects[key]): return true
+	return false
+
 static func eligibility(id:String,lines:Array) -> String:
 	var card:Dictionary = Policies.data.cards.get(id,{})
 	if card.is_empty(): return "unknown_policy"
 	if card.get("passenger_service",false) and not has_passengers(lines): return "requires_transit"
-	return "pending" if card.effects.is_empty() else ""
+	return "" if has_benefit(card) else "pending"
 
 static func catalog(lines:Array) -> Dictionary:
 	var cards:Dictionary = Policies.data.cards.duplicate(true)
 	for id:String in cards:
 		var card:Dictionary = cards[id]
 		card.blocked = eligibility(id,lines)
-		card.status = "연결" if card.pending.is_empty() else ("대기" if card.effects.is_empty() else "일부 대기")
+		card.status = "대기" if not has_benefit(card) else ("연결" if card.pending.is_empty() else "일부 대기")
 	return cards
 
 static func edit(slots:Array,index:int,id:String,lines:Array) -> Dictionary:
@@ -73,6 +86,7 @@ static func modifiers(slots:Array) -> Dictionary:
 	for slot:Dictionary in slots:
 		if not slot.active: continue
 		var card:Dictionary = Policies.data.cards[slot.id]
+		if not has_benefit(card): continue
 		result.upkeep += int(card.upkeep)
 		for key:String in card.effects:
 			var value:float = card.effects[key]
@@ -83,7 +97,7 @@ static func modifiers(slots:Array) -> Dictionary:
 	result.make_read_only()
 	return result
 
-static func valid(state:Variant,lines:Array) -> bool:
+static func valid(state:Variant,lines:Array,loading:bool=false) -> bool:
 	if not state is Dictionary or state.size()!=3 or not state.get("stage") is int: return false
 	if state.stage<0 or state.stage>=Milestones.data.size(): return false
 	if not state.get("paid") is Array or state.paid.size()!=state.stage: return false
@@ -99,6 +113,7 @@ static func valid(state:Variant,lines:Array) -> bool:
 			if slot.active or slot.remaining!=0: return false
 		elif not Policies.data.cards.has(slot.id): return false
 		if slot.active:
-			if seen.has(slot.id) or not eligibility(slot.id,lines).is_empty(): return false
+			if seen.has(slot.id): return false
+			if not eligibility(slot.id,lines).is_empty() and not (loading and slot.id in ["patrol","recycling"]): return false
 			seen[slot.id] = true
 	return true

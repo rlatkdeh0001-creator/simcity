@@ -20,6 +20,7 @@ func _run():
 		_population_crossing()
 		if check(c.has_method("set_policy_card"),"policy card edits available"):
 			_cards()
+			_benefit_gate()
 			_policy_boundary()
 			_tax_worker()
 		if check(Save.capture_sections(c).model.has("progress"),"S1 classifies progression"): _round_trip()
@@ -129,6 +130,32 @@ func _cards():
 		c.clock.game_seconds=86400*day
 		c._assess_loan_boundary()
 	check(c.set_policy_card(1,"education").ok,"replacement after three months")
+
+func _benefit_gate():
+	var c=City.new()
+	c.evaluate_milestones(2500)
+	var catalog:Dictionary=c.policy_catalog()
+	for id in catalog:
+		var held:bool=id in ["local","transit","patrol","recycling"]
+		check(catalog[id].blocked.is_empty()!=held,"benefit availability "+id)
+		if not held: continue
+		var original:Array=c.progress.slots.duplicate(true)
+		check(not c.set_policy_card(0,id).ok and c.progress.slots==original and c.policy_modifiers().upkeep==0,"blocked without fee or slot edit "+id)
+	for id in ["patrol","recycling"]:
+		var old=City.new()
+		old.evaluate_milestones(2500)
+		var sections:=Save.capture_sections(old)
+		var slot:Dictionary={"id":id,"active":true,"remaining":2}
+		sections.model.progress.slots[0]=slot
+		check(City.Progress.modifiers([slot])=={"upkeep":0},"no orphan penalties or upkeep "+id)
+		var result:=preload("res://core/save_state.gd").restore(sections,false)
+		if not check(result.ok,"old F2 save still loads "+id):continue
+		var loaded=result.city
+		check(slot.active and not loaded.progress.slots[0].active and loaded.progress.slots[0].remaining==2,"disable old slot without changing input or cooldown "+id)
+		var funds:int=loaded.funds
+		loaded.clock.game_seconds=86400
+		loaded._assess_loan_boundary()
+		check(loaded.funds==funds and loaded.policy_modifiers()=={"upkeep":0},"old slot has no charge at month end "+id)
 
 func _policy_boundary():
 	var c=City.new(100,100)
