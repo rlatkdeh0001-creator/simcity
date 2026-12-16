@@ -61,10 +61,10 @@ func test_heights_and_compat():
  check(not metro.ok,"metro data stays unchanged (no rail heights): "+str(metro.get("reason","")))
 func test_grade_and_portal():
  var city=ramp_city()
- for spec in [[-10,100.0,100.0],[-5,50.0,52.0]]:
-  var drop:int=spec[0];var raw:float=spec[1];var minimum:float=spec[2]
-  check(is_equal_approx(Routes.minimum_ramp_m(drop),minimum),"%dm rail descent: 10%% rounded up to %dm in 4m units"%[drop,minimum])
-  var lengths:=[raw-.4,raw,minimum-.4,minimum] if raw<minimum else [raw-.4,raw,raw+.4]
+ for drop:int in [-10,-5]:
+  var raw:=absi(drop)/0.15;var minimum:=68.0 if drop==-10 else 36.0
+  check(is_equal_approx(Routes.minimum_ramp_m(drop),minimum),"%dm rail descent: 15%% rounded up to %dm in 4m units"%[drop,minimum])
+  var lengths:=[raw-.4,raw,minimum-.4,minimum,minimum+.4]
   for length:float in lengths:
    var points:=path([Vector2(10,40),Vector2(10+length/4,40),Vector2(150,40)])
    var plan:Dictionary=city.add_transit_route(points,"rail",false,heights([0,drop,drop]))
@@ -72,8 +72,8 @@ func test_grade_and_portal():
    if length<raw:check(not plan.ok and plan.reason=="경사가 너무 급합니다",label)
    elif length<minimum:check(not plan.ok and plan.reason=="경사로 길이가 부족합니다",label)
    else:check(plan.ok,label)
- var up:Dictionary=city.add_transit_route(path([Vector2(150,40),Vector2(35,40),Vector2(10,40)]),"rail",false,heights([-10,-10,0]))
- check(up.ok,"the 100m ramp climbing out of the tunnel passes")
+ var up:Dictionary=city.add_transit_route(path([Vector2(150,40),Vector2(27,40),Vector2(10,40)]),"rail",false,heights([-10,-10,0]))
+ check(up.ok,"the 68m ramp climbing out of the tunnel passes")
  # Keep the authored gentle descent for the portal and trench geometry checks.
  var exact:Dictionary=city.add_transit_route(tunnel_points(),"rail",false,heights(DOWN))
  check(exact.ok,"0 -> -10m over exactly 288m passes: "+str(exact.get("reason","")))

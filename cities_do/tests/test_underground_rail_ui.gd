@@ -81,13 +81,13 @@ func test_confirmed_points():
  game.transit_view.click(Vector2(120.61,30.42))
  var route:Dictionary=game.city.transit_routes[-1] if not game.city.transit_routes.is_empty() else {}
  check(not route.is_empty() and route.points==preview.points and route.heights_m==preview.heights_m,"the committed rail keeps exactly the confirmed preview points and depths")
- check(not route.is_empty() and route.points.size()==3 and is_equal_approx(route.heights_m[1],-10.0) and is_equal_approx(route.points[0].distance_to(route.points[1])*4,100.0),"the automatic descent reaches -10m at the 100m minimum, then stays level")
+ check(not route.is_empty() and route.points.size()==3 and is_equal_approx(route.heights_m[1],-10.0) and is_equal_approx(route.points[0].distance_to(route.points[1])*4,68.0),"the automatic descent reaches -10m at the 68m minimum, then stays level")
  game.transit_view.cancel();game.transit_view.set_height(0)
 func test_warning_b():
  fresh_city(220,90)
- # From x=20 the 100m descent crosses the -7m portal at x=37.5, before leveling at x=45.
- game.city.buildings.append({"id":501,"x":30,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # open trench
- game.city.buildings.append({"id":502,"x":40,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # covered descent
+ # From x=20 the 68m descent crosses the -7m portal at x=31.9 and levels at x=37.
+ game.city.buildings.append({"id":501,"x":28,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # open trench
+ game.city.buildings.append({"id":502,"x":34,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # covered descent
  game.city.next_id=503;game.refresh();await settle()
  game.select_transport_tab(2);game.activate_tool("rail");game.set_route_drawing_kind("straight");await settle()
  game.transit_view.set_height(-10)

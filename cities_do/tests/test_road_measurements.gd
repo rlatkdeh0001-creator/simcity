@@ -33,5 +33,18 @@ func run():
    verify(is_equal_approx(m.length_m,Paths.length_of(p.points)*4) and m.midpoint.distance_to(Paths.sample(p.points,Paths.length_of(p.points)/2))<.001,kind+" uses the entire sampled arc length and its true half-length point")
    verify(m.angles.size()==1,kind+" preserves its connection annotation")
   drawing.cancel();verify(drawing.measurements().is_empty(),"cancel removes all measurement annotations")
+  # An existing endpoint permits the 4m construction step without a flat tail.
+  game.road_grid_enabled=false
+  for target:int in [10,-5]:
+   var metres:=68 if target==10 else 36
+   var a:=Vector2(30,60 if target==10 else 80)
+   var b:=a+Vector2(metres/4.0,0)
+   var host:Dictionary=game.city.add_elevated_road(PackedVector2Array([b,b+Vector2(12,0)]),PackedFloat64Array([target,target]))
+   verify(host.ok,"destination host at %dm"%target)
+   drawing.cancel();drawing.set_kind("straight");drawing.set_height(0)
+   drawing.click(a);drawing.set_height(target);game.pointer=b
+   var ramp:Dictionary=drawing.preview()
+   m=drawing.measurements(ramp)
+   verify(ramp.ok and ramp.heights_m==PackedFloat64Array([0,target]) and m.length_text=="%d m"%metres,"exact ramp preview and length label for %dm: %s"%[target,m.get("length_text","")])
  game.queue_free();await process_frame
  print("RESULT %d/%d road measurement checks passed"%[checks-failures,checks]);quit(1 if failures else 0)

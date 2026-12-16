@@ -5,7 +5,7 @@ const Height=preload("res://core/road_height.gd")
 const Adapter=preload("res://core/city_simulation_worker.gd")
 const Network=preload("res://core/traffic_network.gd")
 # Anchor the two +5m cuts at x=50 and x=90 so x=70 still falls between piers.
-var spine:=PackedVector2Array([Vector2(33.5,75),Vector2(74,75),Vector2(106.5,75)])
+var spine:=PackedVector2Array([Vector2(37.5,75),Vector2(74,75),Vector2(102.5,75)])
 var levels:=PackedFloat64Array([0,10,0])
 var checks:=0
 var failures:=0
@@ -80,7 +80,7 @@ func test_warnings_and_profiles():
  check(surface.ok and empty.roads.size()==1 and not empty.roads[0].has("center_family"),"surface-only stroke is an ordinary road")
  var multiple:=PackedVector2Array([Vector2(30,75),Vector2(34,75),Vector2(40,75),Vector2(48,75),Vector2(66,75),Vector2(78,75)])
  var fit:Dictionary=City.new(160,160).add_center_flyover(multiple,PackedFloat64Array([0,0,0,0,10,10]))
- check(fit.ok and Height.height_at(fit.new_roads[0],Vector2(59,75))==10,"waypoint samples do not restart cumulative ramp length")
+ check(fit.ok and Height.height_at(fit.new_roads[0],Vector2(51,75))==10,"waypoint samples do not restart cumulative ramp length")
 
 func test_support_continuation():
  for lanes:int in [4,8]:

@@ -190,7 +190,7 @@ static func retaining_section(first:float,last:float)->bool:
  return minf(first,last)<ABUTMENT_M-EPS
 
 ## Roads and rail share the same maximum. Round the complete run, not each segment.
-static func grade_for(_kind:String)->float:return 0.10
+static func grade_for(_kind:String)->float:return 0.15
 static func minimum_ramp_m(rise:float,kind:String)->float:
  return ceilf(absf(rise)/grade_for(kind)/4.0-EPS)*4.0
 ## Reversible placeholder relation only (config rail_height_cost / rail_depth_cost are disabled and unpriced).

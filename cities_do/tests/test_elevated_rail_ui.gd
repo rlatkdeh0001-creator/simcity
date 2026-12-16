@@ -75,7 +75,7 @@ func test_confirmed_points():
  game.transit_view.click(Vector2(120.61,30.42))
  var route:Dictionary=game.city.transit_routes[-1] if not game.city.transit_routes.is_empty() else {}
  check(not route.is_empty() and route.points==preview.points and route.heights_m==preview.heights_m,"the committed rail keeps exactly the confirmed preview points and heights")
- check(not route.is_empty() and route.points.size()==3 and is_equal_approx(route.heights_m[1],10.0) and is_equal_approx(route.points[0].distance_to(route.points[1])*4,100.0),"the automatic ramp reaches +10m at the 100m minimum, then stays level")
+ check(not route.is_empty() and route.points.size()==3 and is_equal_approx(route.heights_m[1],10.0) and is_equal_approx(route.points[0].distance_to(route.points[1])*4,68.0),"the automatic ramp reaches +10m at the 68m minimum, then stays level")
  game.transit_view.cancel();game.transit_view.set_height(0)
 func test_warning_b():
  fresh_city(220,90)

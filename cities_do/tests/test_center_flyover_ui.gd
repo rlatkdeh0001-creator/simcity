@@ -339,9 +339,9 @@ func verify_structure(center: Dictionary, expected_supports: int) -> bool:
 func flyover(lanes: int) -> void:
  if not await new_game(SIZE): return
  # Keep the crossing between piers and both strokes on the 8m construction grid.
- var a := Vector2(34,75)
+ var a := Vector2(38,75)
  var b := Vector2(74,75)
- var c := Vector2(106,75)
+ var c := Vector2(102,75)
  await frame_on(Vector2(70,75),Vector2(960,400),1)
  if not await pick_road("RoadLane_%d" % lanes) or not await grid_off(): return
  if not await stroke(a-Vector2(8,0),a,0,0): return
@@ -368,8 +368,8 @@ func flyover(lanes: int) -> void:
  if not verify_structure(center,1 if lanes == 4 else 2) or not await seed_moving_cars(center,sides_at_cross): return
  await remember("4lane" if lanes == 4 else "8lane")
  if lanes == 4:
-  await frame_on(Vector2(35,75),Vector2(960,360),2.4)
-  if not check(unobstructed(screen_at(a)) and unobstructed(screen_at(Vector2(38,75))) and unobstructed(screen_at(Vector2(50.5,75),5)), "split close-up exposes seam, ramp onset and the +5m structure transition"): return
+  await frame_on(Vector2(39,75),Vector2(960,360),2.4)
+  if not check(unobstructed(screen_at(a)) and unobstructed(screen_at(Vector2(42,75))) and unobstructed(screen_at(Vector2(50.5,75),5)), "split close-up exposes seam, ramp onset and the +5m structure transition"): return
   await remember("split")
   await frame_on(Vector2(70,75),Vector2(960,400),1)
   if not await press(game.bulldozer, "existing bulldozer"): return

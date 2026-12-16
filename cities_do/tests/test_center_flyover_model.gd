@@ -50,7 +50,7 @@ func run():
   for branch:Dictionary in city.roads.slice(1):
    check(branch.width==widths[1]/4.0 and Profile.travel_direction(branch)==1 and not Height.off_ground(branch),"outer road retains ground branch profile")
    check(Height.length_cells(branch.points)==48.0,"outer road spans the full stroke")
-  check(Height.height_at(deck,Vector2(34,75))==0 and Height.height_at(deck,Vector2(46.5,75))==5 and Height.height_at(deck,Vector2(59,75))==10,"16m ground split then 100m to +10m with exact +5m cut")
+  check(Height.height_at(deck,Vector2(34,75))==0 and Height.height_at(deck,Vector2(42.5,75))==5 and Height.height_at(deck,Vector2(51,75))==10,"16m ground split then 68m to +10m with exact +5m cut")
   check(Height.height_at(deck,Vector2(78,75))==10,"remaining deck is flat")
   check(city.junctions.is_empty() and city.road_crosswalks.is_empty(),"family creates no automatic junction or crosswalk")
   for x in range(30,79):
@@ -61,9 +61,9 @@ func run():
    var full:=Profile.width_for("local",count)
    check(absf(near_y-(75-full/2))*4<=.001 and absf(far_y-(75+full/2))*4<=.001,"unchanged outside envelope at %dm"%((x-30)*4))
  var city=City.new(160,160)
- var short:=flyover(city,PackedVector2Array([Vector2(30,75),Vector2(58,75)]),PackedFloat64Array([0,10]))
- check(not short.ok and city.roads.is_empty() and city.road_topology_revision==0,"sub-116m rise cannot leave a partial family")
- check(flyover(city,PackedVector2Array([Vector2(30,75),Vector2(59,75)]),PackedFloat64Array([0,10])).ok,"116m including the split fits exactly")
+ var short:=flyover(city,PackedVector2Array([Vector2(30,75),Vector2(50,75)]),PackedFloat64Array([0,10]))
+ check(not short.ok and city.roads.is_empty() and city.road_topology_revision==0,"sub-84m rise cannot leave a partial family")
+ check(flyover(city,PackedVector2Array([Vector2(30,75),Vector2(51,75)]),PackedFloat64Array([0,10])).ok,"84m including the split fits exactly")
  test_portals()
  test_curved_seams()
  print("E4C_MODEL checks=%d failed=%d"%[checks,failures])
