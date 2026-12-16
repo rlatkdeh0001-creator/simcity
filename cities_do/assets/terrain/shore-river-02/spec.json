@@ -1,0 +1,39 @@
+{
+  "id": "shore-river-02",
+  "files": [
+    "bank_river.png"
+  ],
+  "period_m": 32,
+  "width_m": 12,
+  "pixels_per_metre": 16,
+  "resolution": [
+    512,
+    192
+  ],
+  "shoreline_px": 32,
+  "bands_px": {
+    "bank_river.png": [
+      0,
+      32,
+      64,
+      96,
+      192
+    ]
+  },
+  "projection": "top-down orthographic emission, no shadows; horizontal pixel axis follows the shoreline, top = land side",
+  "colors": {
+    "grass": "7e9275",
+    "shallow": "6fb0b3",
+    "water": "438698",
+    "earth": "98896e",
+    "dry": "d9cfa9",
+    "wet": "b5a988",
+    "foam": "eef3ee"
+  },
+  "shallow_width_m": 6,
+  "min_inner_radius_m": 16,
+  "triangles": 1280,
+  "surface_level_m": 0,
+  "status": "inspection_only",
+  "source": "assets/terrain/shore-river-02/shore-river-02.blend"
+}

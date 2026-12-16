@@ -53,10 +53,18 @@ func _initialize():
 					return lane.road>=0 and mainline(city.roads[lane.road]) and lane.index==index and lane.direction==direction
 				), "uninterrupted edge-to-edge highway %s lane %d" % [direction,index])
 		interchanges(city,net)
+		diamond_blueprint(city)
 		paint(city,net)
 		check(not load(script).install(city,PLAN),"never seed over a live network")
-		var extension:Dictionary=city.add_road([Vector2(1250,1118),Vector2(1250,1138)],"local",true,2,true,true)
-		check(extension.ok and net.build(city.roads) and not net.route(endpoint(net,Vector2(1250,1138),true),endpoint(net,Vector2(0,1050),false,1)).is_empty(),"player can extend the starter street into the city")
+		var extension:Dictionary=city.add_road([Vector2(1250,1072),Vector2(1250,1092)],"local",true,2,true,true)
+		check(extension.ok and net.build(city.roads),"player can extend the starter street into the city")
+		var street:=Vector2(1250,1092)
+		for edge in [Vector2(0,1050),Vector2(2500,1050)]:
+			for exit in [true,false]:
+				var path:Array=net.route(endpoint(net,edge,true,1),endpoint(net,street,false)) if exit else net.route(endpoint(net,street,true),endpoint(net,edge,false,1))
+				var ramps:=path.filter(func(id):return net.lanes[id].road>=0 and Profile.is_one_way_highway(city.roads[net.lanes[id].road]))
+				check(ramps.size()==1 and drive(net,city,path,exit),"two-lane extension uses only the local trumpet facing %s exit=%s" % [edge,exit])
+		paint(city,net)
 	print("F1 highway %d/%d" % [checks-failed,checks])
 	quit(1 if failed else 0)
 
@@ -69,18 +77,57 @@ func endpoint(net, point:Vector2, start:bool, index:int=0)->int:
 func mainline(road:Dictionary)->bool:
 	return road.kind=="highway" and road.lanes==4 and Profile.travel_direction(road)==0
 
-func collector(road:Dictionary)->bool:
-	# Both ends connect to westbound highway portals, unlike a street ramp.
-	return road.points[0].x>1250 and road.points[-1].x<1250 and road.points[0].y==road.points[-1].y
+func connector(road:Dictionary)->bool:
+	return road.kind=="highway" and road.lanes==2 and Profile.travel_direction(road)==0
+
+func trumpet_blueprint(city):
+	var plan:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-trumpet-03/blueprint.json"))
+	var center := Vector2(1250,1050)
+	for item in plan.roads:
+		if item.role=="mainline":continue
+		var expected := PackedVector2Array()
+		for p in item.points_m:
+			if item.has("edge_sign") and absf(p[1])<2:continue
+			if item.role in ["direct_exit","direct_entry"] and p[1]<-52:continue # Lane alignment at the local fan.
+			expected.append(center+Vector2(p[0],-p[1]-8*item.get("edge_sign",0))/4)
+		check(city.roads.any(func(r):
+			if r.kind!=item.kind or r.lanes!=item.lanes or r.width*4!=item.width_m or Profile.travel_direction(r)!=item.travel_dir:return false
+			var first:int=r.points.find(expected[0])
+			return first>=0 and r.points.slice(first,first+expected.size())==expected
+		),"trumpet-03 %s follows authored alignment" % item.role)
+
+func diamond_blueprint(city):
+	var blueprint:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-diamond-02/blueprint.json"))
+	var controls := preload("res://core/street_controls.gd").new()
+	controls.build(city)
+	for center in [Vector2(500,1050),Vector2(2000,1050)]:
+		for junction in blueprint.junctions:
+			var at:Vector2 = center+Vector2(junction.position_m[0],-junction.position_m[1])/4
+			check(city.junctions.any(func(j):
+				return j.position==at and controls.bars.any(func(bar):return bar.junction==j.key)
+			),"signal at %s %s" % [center,junction.id])
+		for item in blueprint.roads:
+			if item.role=="mainline":continue # Split at the slope toes; tested below.
+			var expected := PackedVector2Array()
+			for p in item.points_m:
+				# The taper starts in a live highway lane, not on the pavement edge.
+				if absf(p[0])>blueprint.footprint_m[0]/2-item.get("taper_m",0):continue
+				expected.append(center+Vector2(p[0],-p[1]-8*item.get("edge_sign",0))/4)
+			check(city.roads.any(func(r):
+				if r.kind!=item.kind or r.lanes!=item.lanes or Profile.travel_direction(r)!=item.travel_dir:return false
+				var start:int = r.points.find(expected[0])
+				return start>=0 and r.points.slice(start,start+expected.size())==expected
+			),"diamond-02 %s at %s follows the authored alignment in travel order" % [item.role,center])
 
 func interchanges(city,net):
 	var ramps := 0
-	var collectors := 0
+	var connectors := 0
+	trumpet_blueprint(city)
 	var decks := 0
 	var crossings := [500.0,1250.0,2000.0]
 	for road in city.roads:
 		if not mainline(road):check(not Height.off_ground(road),"streets and one-lane highways stay at grade")
-		if not mainline(road) and absf(road.points[0].x-1250)<=82:
+		if not mainline(road) and absf(road.points[0].x-1250)<=98:
 			var inside := true
 			for p in road.points:
 				if p.distance_to(Vector2(1250,1250))+road.width/2>250:inside=false
@@ -98,9 +145,9 @@ func interchanges(city,net):
 				if other==road:continue
 				if not Height.path_bounds(other.points).grow(other.width/2).intersects(Height.path_bounds(road.points).grow(road.width/2)):continue
 				check(Height.overlap_error(road,other)=="" and not Height.intersects_support(other,road),"full ribbon and pier clearance %d/%d" % [road.parcel_id,other.parcel_id])
+		if connector(road):connectors+=1
 		if Profile.travel_direction(road)==0:continue
-		if collector(road):collectors+=1
-		else:ramps+=1
+		ramps+=1
 		check(road.kind=="highway" and road.lanes==1 and road.width==1 and road.travel_dir==1 and not road.has("road_variant") and Profile.valid_selection(road.kind,road.lanes,1,road.travel_dir),"standard one-lane 4m highway")
 		check(road.points.size()>8 and Geometry.shoulder_marks(road).is_empty() and Geometry.lane_marks(road).is_empty(),"curved one-way ramp without white edges")
 		var smooth := true
@@ -108,38 +155,38 @@ func interchanges(city,net):
 			if (road.points[i]-road.points[i-1]).normalized().dot((road.points[i+1]-road.points[i]).normalized())<.96:smooth=false
 		check(smooth,"flowing curve %d" % road.parcel_id)
 	check(decks==3 and crossings.is_empty(),"each interchange has its own raised mainline")
-	check(ramps==12 and collectors==1,"four ramps per interchange with one common trumpet collector")
-	check(city.junctions.size()==4 and city.junctions.all(func(j):return absf(j.position.y-1050)>35),"only the diamond street junctions are controlled")
+	check(ramps==12 and connectors==1,"four ramps per interchange with one two-way trumpet connector")
+	check(city.junctions.size()==4,"only the diamond street junctions are controlled")
 	for x:int in [500,1250,2000]:
-		var local_ends := [Vector2(x,1118)]
-		if x!=1250:local_ends.append(Vector2(x,982))
+		var local_ends := [Vector2(x,1072)] if x==1250 else [Vector2(x,1066),Vector2(x,1034)]
 		for street in local_ends:
 			for edge in [Vector2(0,1050),Vector2(2500,1050)]:
 				for exit:bool in [true,false]:
-					var path:Array = net.route(endpoint(net,edge,true,1),endpoint(net,street,false)) if exit else net.route(endpoint(net,street,true),endpoint(net,edge,false,1))
+					var via_loop:bool=x==1250 and exit==(edge.x==2500)
+					var index:=1 if x==1250 and not via_loop else 0
+					var path:Array = net.route(endpoint(net,edge,true,1),endpoint(net,street,false,index)) if exit else net.route(endpoint(net,street,true,index),endpoint(net,edge,false,1))
 					var used := 0
 					var shared := 0
 					for id in path:
 						var lane:Dictionary = net.lanes[id]
+						if lane.road>=0 and connector(city.roads[lane.road]):shared+=1
 						if lane.road>=0 and Profile.travel_direction(city.roads[lane.road])!=0:
-							if collector(city.roads[lane.road]):shared+=1
-							else:used+=1
-							check(absf(lane.start.x/4-x)<=82 and absf(lane.end.x/4-x)<=82,"local ramp, not a detour")
-					var via_loop:bool=x==1250 and exit==(edge.x==2500)
-					check(used==1 and shared==(2 if via_loop else 0),"%s facing %s, exit=%s" % [street,edge,exit])
+							used+=1
+							var limit:=98 if x==1250 else 82
+							check(absf(lane.start.x/4-x)<=limit and absf(lane.end.x/4-x)<=limit,"local ramp, not a detour")
+					check(used==1 and shared==int(via_loop),"%s facing %s, exit=%s" % [street,edge,exit])
 					check(not path.is_empty() and drive(net,city,path,exit),"vehicle traverses ramp and reaches receiver")
 		if local_ends.size()==2:
 			for i in [0,1]:
 				check(not net.route(endpoint(net,local_ends[i],true),endpoint(net,local_ends[1-i],false)).is_empty(),"cross street through movement")
 	var links := 0
-	var weave_links := 0
+	var fork_links := 0
+	var direct_links := 0
 	for a in net.lanes:
 		for id in a.next:
 			var b:Dictionary = net.lanes[id]
 			if a.road<0 or b.road<0:continue
-			if Profile.travel_direction(city.roads[a.road])!=0 and Profile.travel_direction(city.roads[b.road])!=0:
-				weave_links+=1
-				check(net.sample(a.id,a.length).distance_to(net.sample(id,0))<.003 and net.tangent(a.id,a.length).dot(net.tangent(id,0))>.99,"continuous one-way collector")
+			check(not (Profile.is_one_way_highway(city.roads[a.road]) and Profile.is_one_way_highway(city.roads[b.road])),"no shared one-way tail")
 			if Profile.travel_direction(city.roads[a.road])==Profile.travel_direction(city.roads[b.road]):continue
 			check(net.sample(a.id,a.length).distance_to(net.sample(id,0))<.003 and net.tangent(a.id,a.length).dot(net.tangent(id,0))>.99,"physical ramp tangent and lane continuity")
 			var trunk:Dictionary = a if Profile.travel_direction(city.roads[a.road])==0 else b
@@ -150,10 +197,13 @@ func interchanges(city,net):
 				var points:PackedVector2Array=ramp.points.duplicate()
 				if trunk==b:points.reverse()
 				var axis:=points[0].direction_to(points[1])
-				var parallel:=Vector2(points[0].x+12*axis.x,1050+2.5*signf(points[0].y-1050))
-				check(points.has(parallel) and points.has(parallel+axis*16),"48m taper onto 64m parallel section at highway edge")
+				var trumpet:=absf(points[0].x-1250)<=98
+				var parallel:=Vector2(points[0].x+(6 if trumpet else 12)*axis.x,1050+2.5*signf(points[0].y-1050))
+				check(points.has(parallel) and points.has(parallel+axis*(2 if trumpet else 16)),"24+8m trumpet or 48+64m diamond taper and parallel")
+			elif connector(city.roads[trunk.road]):fork_links+=1
+			elif city.roads[trunk.road].kind=="local" and trunk.index==1:direct_links+=1
 	check(links==12,"all highway portals work without median crossings")
-	check(weave_links==4,"trumpet shares a lane between a free merge and a free split")
+	check(fork_links==2 and direct_links==2,"two independent fork lanes and two outer street lanes")
 
 func drive(net,city,path:Array,exit:bool)->bool:
 	# Drive across the interchange itself, not kilometres of unrelated highway.
@@ -166,7 +216,8 @@ func drive(net,city,path:Array,exit:bool)->bool:
 	if car.is_empty():return false
 	for second in range(100):
 		sim.update(1.0)
-		if car.lane==route[-1] and car.progress>5:return true
+		# On the 8 m starter stub the terminal stop is 4 m in (body + gap).
+		if car.lane==route[-1] and (car.progress>5 or (car.arrived and car.progress>=3.98)):return true
 	return false
 
 # Godot's point-in-polygon ray misses points just inside the long (2500-cell)
@@ -184,7 +235,7 @@ func contains(poly:PackedVector2Array,point:Vector2)->bool:
 func paint(city,net):
 	var surfaces_for_driving:Array=city.road_asphalt+city.junction_asphalt
 	for lane in net.lanes:
-		if lane.road>=0 and Profile.travel_direction(city.roads[lane.road])==0:continue
+		if lane.road>=0 and Profile.travel_direction(city.roads[lane.road])==0 and not connector(city.roads[lane.road]):continue
 		var supported := true
 		for m in range(ceili(lane.length)):
 			var sample:Vector2=net.sample(lane.id,m)/4

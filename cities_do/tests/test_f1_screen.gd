@@ -110,7 +110,7 @@ func run():
 		check(Rect2(0,0,1920,game.dock.global_position.y).has_point(game.overview.screen(corner)),"corner "+str(corner))
 	var sea := overview.get_pixelv(Vector2i(game.overview.screen(Vector2(1250,2350))))
 	check(sea.b>sea.r,"sea visible")
-	check(near_color(sea,Color("518fa5").lerp(Color("142b37"),0.6)),"overview darkens water once")
+	check(near_color(sea,Color("34718a").lerp(Color("142b37"),0.6)),"overview darkens deep water once")
 	var marker: Rect2 = game.overview.camera_rect()
 	check(marker.has_point(game.overview.screen(game.world(Vector2(960,430)))),"camera marker at current position")
 	check(near_color(overview.get_pixelv(Vector2i(marker.position+Vector2(marker.size.x/2,0))),Color("36b7ff")),"camera outline")

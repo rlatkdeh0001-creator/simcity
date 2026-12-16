@@ -144,6 +144,11 @@ static func analyze(roads: Array) -> Dictionary:
    continue
   var transition: bool=node.arms.size()==2
   if transition and node.get("center_split",false):continue
+  # A two-way highway takes the inner pair while the side ramps continue
+  # in the outer lanes. A generic width-change box would sever those lanes.
+  if transition and node.get("side_ramp",false) and _street_fan(node.arms):
+   node.street_fan=true
+   continue
   # A single closed stroke already has continuous offset lanes at its seam.
   if transition and node.road_ids.size()==1:continue
   # Arm point orders face away from the join; opposite signs agree along the route.
@@ -181,6 +186,11 @@ static func _highway_weave(node:Dictionary)->bool:
   previous=arm
  return true
 
+static func _street_fan(arms:Array)->bool:
+ var street:Dictionary=arms[0] if arms[0].kind=="local" else arms[1]
+ var link:Dictionary=arms[1] if arms[0].kind=="local" else arms[0]
+ return street.kind=="local" and street.lanes==4 and link.kind=="highway" and link.lanes==2 and Profile.travel_direction(street)==0 and Profile.travel_direction(link)==0 and street.direction.dot(link.direction)<-.99999
+
 ## As at a flyover portal, split only the matching physical lane. Look up
 ## surviving section ends by position after every edit, never by saved index.
 static func _side_splits(roads:Array,nodes:Dictionary,sections:Array,splits:Dictionary)->void:
@@ -207,6 +217,7 @@ static func _side_splits(roads:Array,nodes:Dictionary,sections:Array,splits:Dict
     var terminal:Dictionary=terminals.get(merged_key(point,nodes),{})
     if terminal.is_empty() or terminal.start==arrives or terminal.node.arms[0].direction.dot(inward)>-.999:continue
     anchor.center_anchor=true
+    anchor.side_ramp=true
     terminal.node.center_anchor=true
     splits[terminal.node.key]={"key":terminal.node.key,"position":anchor.position,"links":[{
      "member_section":terminal.section,"member_direction":1,"member_index":0,"from_member":arrives,

@@ -209,6 +209,7 @@ func sync_catenary_depth():
 var view
 var city_reference
 var ground
+var map_water
 const Terrain = preload("res://core/map_terrain.gd")
 var locked_land: Polygon2D
 var drawn_radius := -1.0
@@ -309,6 +310,7 @@ const DISPLAY_STRIDE:=100
 func setup(owner_view):
  view=owner_view;z_index=-10
  ground=Layer.new(self,"ground");add_child(ground)
+ map_water=preload("res://core/map_water.gd").new();ground.add_child(map_water)
  zones=preload("res://core/zoning_mesh_renderer.gd").new();zones.z_index=1;add_child(zones);zones.setup(view)
  grid=Node2D.new();grid.z_index=2;add_child(grid) # Existing outline visibility contract; no line drawing.
  roads=Layer.new(self,"roads");roads.z_index=3;add_child(roads)
@@ -381,6 +383,7 @@ func _synchronize(publication:Dictionary):
  var private_rows:Array=view.city.buildings
  var public_rows:Array=view.city.public_facilities.lots
  var public_changed:=changed or not _public_lots_match(public_rows)
+ if public_changed or roads_changed:map_water.sync(self,public_rows)
  var structure_changed:=structure_generation!=_scanned_structure_generation
  var private_array_changed:=not is_same(private_rows,_scanned_private_rows)
  var sim=view.city.simulation
@@ -634,6 +637,7 @@ func sync_view_layers():
   if overlay is CanvasItem:overlay.visible=shown
  if terrain_faded==shown:
   terrain_faded=not shown;ground.queue_redraw()
+  map_water.mode(view.map_zoom,terrain_faded)
   if underground!=null:underground.sync_visibility()
   for sprite:Sprite2D in transit_cars.values():underground.sync_train_visibility(sprite)
 func fallback(canvas:CanvasItem,b:Dictionary,anchor:Vector2):
@@ -681,6 +685,7 @@ func _process(_delta:float):
  if scale!=Vector2.ONE*view.map_zoom:scale=Vector2.ONE*view.map_zoom
  zones.set_grid_visible(view.map_zoom>=.4)
  if line_zoom!=view.map_zoom:
+  map_water.mode(view.map_zoom,terrain_faded)
   line_zoom=view.map_zoom;line_material.set_shader_parameter("zoom",line_zoom)
  var screen_bounds:=Rect2(Vector2.ZERO,view.get_viewport_rect().size)
  building_visibility.update(screen_bounds,view.origin,view.map_zoom,view.tile)

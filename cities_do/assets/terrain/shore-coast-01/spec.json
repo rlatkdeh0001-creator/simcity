@@ -1,0 +1,39 @@
+{
+  "id": "shore-coast-01",
+  "files": [
+    "bank_coast.png"
+  ],
+  "period_m": 64,
+  "width_m": 24,
+  "pixels_per_metre": 16,
+  "resolution": [
+    1024,
+    384
+  ],
+  "projection": "top-down orthographic emission, no shadows; horizontal pixel axis follows the shoreline, top = land side",
+  "shoreline_px": 32,
+  "bands_px": {
+    "bank_coast.png": [
+      0,
+      32,
+      224,
+      288,
+      384
+    ]
+  },
+  "colors": {
+    "grass": "7e9275",
+    "shallow": "6fb0b3",
+    "water": "438698",
+    "earth": "98896e",
+    "dry": "d9cfa9",
+    "wet": "b5a988",
+    "foam": "eef3ee"
+  },
+  "shallow_width_m": 6,
+  "min_inner_radius_m": 32,
+  "triangles": 1280,
+  "surface_level_m": 0,
+  "status": "inspection_only",
+  "source": "assets/terrain/shore-coast-01/shore-coast-01.blend"
+}

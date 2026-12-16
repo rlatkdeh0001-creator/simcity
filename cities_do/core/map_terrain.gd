@@ -1,16 +1,14 @@
 extends RefCounted
-## Temporary flat cartographic colours, with no texture or resource simulation.
+## The overview uses the authored mean colours. The playable map adds retained water.
 const Map = preload("res://core/city_map.gd")
-const WATER := Color("518fa5")
+const SHALLOW := Color("438698")
+const DEEP := Color("34718a")
 const RESOURCE_COLORS := {"forest":Color("446c52"),"mine":Color("a89278"),"oil":Color("555758")}
 
 static func draw_ground(canvas: CanvasItem, renderer, faded := false) -> void:
 	var city = renderer.view.city
 	var size := Vector2(city.width,city.height)
-	if faded:
-		for shore in Map.water_polygons(size):
-			canvas.draw_colored_polygon(renderer.project(shore),Color("7d9298"))
-		return
+	if faded: return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Map.data.seed)
 	for ridge: Array in Map.data.ridges:
@@ -32,14 +30,11 @@ static func draw_ground(canvas: CanvasItem, renderer, faded := false) -> void:
 				var point := center+Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*radius*.8
 				var detail := patch(rng,point,radius*rng.randf_range(.05,.14))
 				canvas.draw_colored_polygon(renderer.project(detail),color.lightened(rng.randf_range(.04,.18)))
+
+static func draw_overview(canvas: CanvasItem, size: Vector2):
 	var shores := Map.water_polygons(size)
-	# Bank under both bodies first so the mouth stays open at the confluence.
-	for shore in shores:
-		for border in Geometry2D.offset_polygon(shore,2.0):
-			var bounds := PackedVector2Array([Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)])
-			for piece in Geometry2D.intersect_polygons(border,bounds):
-				canvas.draw_colored_polygon(renderer.project(piece),Color("c3b998"))
-	for shore in shores: canvas.draw_colored_polygon(renderer.project(shore),WATER)
+	canvas.draw_colored_polygon(canvas.project(shores[0]),SHALLOW)
+	canvas.draw_colored_polygon(canvas.project(shores[1]),DEEP)
 
 static func patch(rng: RandomNumberGenerator,center: Vector2,radius: float) -> PackedVector2Array:
 	var points := PackedVector2Array()
