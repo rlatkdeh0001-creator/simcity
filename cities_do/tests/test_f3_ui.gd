@@ -254,6 +254,8 @@ func fixture(capture: bool):
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
 		check_frame(close)
+		if not close and failures == 0 and DisplayServer.get_name() != "headless":
+			check_dot_edges(root.get_texture().get_image())
 		print("F3 fixture ", key, ": ", root.size, " markers=", view.event_markers.items.size(), " rows=", view.event_notices.get_child_count())
 		if failures:
 			return
@@ -268,6 +270,16 @@ func fixture(capture: bool):
 		for key in frames:
 			var path: String = OUTPUT + key + ".png"
 			check(not FileAccess.file_exists(path) and frames[key].save_png(path) == OK, "save " + path)
+
+func check_dot_edges(image: Image):
+	# Probe the two centerlines of each 16px dot: only the outermost pixel is white.
+	for marker in view.event_markers.items:
+		var center := Vector2i(marker.rect.get_center())
+		for offset in [-8, 7]:
+			for axis in [Vector2i.RIGHT, Vector2i.DOWN]:
+				var edge: Vector2i = center + axis * offset
+				var inner: Vector2i = edge - axis * signi(offset)
+				check(image.get_pixelv(edge).to_html() == "edf4f5ff" and image.get_pixelv(inner).to_html() == marker.color.to_html(), "opaque 1px event dot rim at %s" % edge)
 
 func check_frame(close: bool):
 	var stack = view.event_notices

@@ -66,8 +66,8 @@ func _draw():
 	for item in items:
 		var center: Vector2 = item.rect.get_center()
 		if item.icon == null:
-			draw_circle(center, 8, BG)
-			draw_circle(center, 6, item.color)
+			draw_circle(center, 8, INK)
+			draw_circle(center, 7, item.color)
 		else:
 			draw_circle(center, 24, INK if item.color == RED else BLUE)
 			draw_circle(center, 21, RED if item.color == RED else BG)
