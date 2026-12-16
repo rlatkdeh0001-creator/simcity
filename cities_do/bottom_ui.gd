@@ -39,6 +39,8 @@ var monthly_balance: Variant=null
 var status_cache: Dictionary={}
 var observed_city
 var milestone_notice
+var event_markers
+var event_notices
 var hud_refresh_count:=0
 var utility_popup: PopupPanel
 var utility_content: Control
@@ -131,7 +133,7 @@ func label(text: String, size_value: int = 18) -> Label:
  item.add_theme_color_override("font_color",INK)
  return item
 
-func icon(kind: String) -> Texture2D:
+func icon(kind: String, ink: Color = INK) -> Texture2D:
  var body := ""
  match kind:
   "lock": body='<path d="M5 10V7a7 7 0 0 1 14 0v3h2v13H3V10zm4 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/>'
@@ -149,6 +151,7 @@ func icon(kind: String) -> Texture2D:
   "freight_line": body='<path d="M12 1.5l4.77 2.75L12 7.01 7.23 4.25zM6.63 5.29l4.77 2.76v5.5L6.63 10.8zM17.37 5.29v5.51l-4.77 2.75v-5.5zM3 18.1h18v2H3z"/><circle cx="4" cy="19.1" r="2.7"/><circle cx="12" cy="19.1" r="2.7"/><circle cx="20" cy="19.1" r="2.7"/>'
   "remove_line": body='<path d="M6.4 2.1h2L12 5.7l3.6-3.6h2v2L14 7.7l3.6 3.6v2h-2L12 9.7l-3.6 3.6h-2v-2L10 7.7 6.4 4.1zM3 18.1h18v2H3z"/><circle cx="4" cy="19.1" r="2.7"/><circle cx="12" cy="19.1" r="2.7"/><circle cx="20" cy="19.1" r="2.7"/>'
   "health": body='<path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/>'
+  "coffin": body='<path d="M8 1h8l4 6-3 16H7L4 7zm3 5v3H8v2h3v6h2v-6h3V9h-3V6z" fill-rule="evenodd"/>'
   "education": body='<path d="m1 7 11-5 11 5-11 5zM5 11v7q7 7 14 0v-7l-7 4z"/>'
   "fire": body='<path d="M13 1q3 7-2 10 1-5-3-7 1 5-3 9-5 11 7 11 12-1 7-12-1 5-4 5 3-7-2-16z"/>'
   "police": body='<path d="m12 1 9 4v8q-1 7-9 10-8-3-9-10V5zm0 5-2 4-4 1 3 3-1 4 4-2 4 2-1-4 3-3-4-1z" fill-rule="evenodd"/>'
@@ -173,7 +176,7 @@ func icon(kind: String) -> Texture2D:
   "people": body='<circle cx="9" cy="6" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 22v-7a8 8 0 0 1 16 0v7zm17 0v-7a9 9 0 0 0-1-3 6 6 0 0 1 6 6v4z"/>'
   "smile": body='<circle cx="12" cy="12" r="11"/><path d="M7 15q5 7 10 0M8 8h1m6 0h1" fill="none" stroke="#152d3b" stroke-width="2"/>'
  var image := Image.new()
- image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><g fill="#e4eef1">'+body+'</g></svg>')
+ image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><g fill="#'+ink.to_html(false)+'">'+body+'</g></svg>')
  return ImageTexture.create_from_image(image)
 
 func small_button(kind: String, tooltip: String, action: Callable) -> Button:
@@ -208,6 +211,8 @@ func toggle_overview():
  if overview.visible:overview.layout()
 
 func build_bottom_hud():
+ event_markers=preload("res://core/event_markers.gd").new(self)
+ add_child(event_markers)
  var layer := CanvasLayer.new()
  add_child(layer)
  var root := Control.new()
@@ -364,6 +369,8 @@ func build_bottom_hud():
   road_kind_tabs.add_child(tab)
  road_kind_tabs.hide()
  build_road_modes(root)
+ event_notices=preload("res://core/event_notices.gd").new(self)
+ root.add_child(event_notices)
  if city.map_id != 0:
   overview=preload("res://core/map_overview.gd").new(self)
   root.add_child(overview)
@@ -643,6 +650,8 @@ func bind_status_events():
  if observed_city!=null:
   observed_city.milestone_reached.disconnect(on_milestone_reached)
   milestone_notice.reset()
+  event_markers.sync([])
+  event_notices.reset()
   for event in ["funds_changed","society_changed","city_name_changed","economic_changed"]:
    if observed_city.is_connected(event,refresh_status):observed_city.disconnect(event,refresh_status)
   if observed_city.clock.minute_changed.is_connected(refresh_status):observed_city.clock.minute_changed.disconnect(refresh_status)
@@ -1060,10 +1069,14 @@ func fit_preview():
 
 func _process(delta: float):
  if dock==null: return
- if milestone_notice.visible:return
+ if observed_city!=city:bind_status_events()
+ if milestone_notice.visible:
+  event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
+  return
  bulldozer.set_pressed_no_signal(mode=="demolish")
  var simulated_delta := 0.0 if paused else delta*simulation_speed
  super._process(simulated_delta)
+ event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
 
  hud.visible=not message.is_empty()
  info.visible=building_info_fits()
@@ -1077,7 +1090,7 @@ func building_info_fits()->bool:
   return false
  var bounds:=info.get_global_rect()
  if not get_viewport_rect().encloses(bounds):return false
- for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast]:
+ for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices]:
   if panel!=null and panel.is_visible_in_tree() and panel.get_global_rect().intersects(bounds):return false
  return true
 

@@ -5,7 +5,8 @@ const Model = preload("res://core/city_model.gd")
 const GRID = "bounds plants wires ports next_id revision imported_kwh exported_kwh pending_doth"
 const GRAPH = "nodes adjacency graph_revision _network_cache last_state"
 const KEEP = {
-	"model": "difficulty city_name funds width height map_id unlock_radius_m progress appearance_rng rng config clock population_enabled happiness_enabled " +
+	"service_events": "state rng",
+	"model": "difficulty city_name funds width height map_id unlock_radius_m progress service_events appearance_rng rng config clock population_enabled happiness_enabled " +
 		"buildings roads road_topology_revision zone_designations next_id next_road_id external_infrastructure next_external_link_id public_facilities " +
 		"transit_routes next_transit_route_id transit_lines next_transit_line_id transit_state population happiness commuting _commuting_generation society_elapsed development_elapsed development_cursor " +
 		"loans _treasury_recovered _tax_production _tax_day_economy economic_ledger _upkeep_day _upkeep_per_day power water utilities",
@@ -25,6 +26,7 @@ const KEEP = {
 	"happiness": "core dirty last_count signature city_average supply_changes",
 }
 const REBUILD = {
+	"service_events": "markers notices",
 	"model": "catalog simulation _detached_worker zoning_grid zoning_lattices road_crosswalks road_stop_lines intersection_regions road_pavement road_asphalt road_medians road_lane_marks road_branch_edge_marks road_direction_arrows junction_pavement junction_asphalt junctions road_joins road_visuals _commuting_summary _labor_world_dirty society_frozen_cycles _loan_view",
 	"zoning_grid": "chunks frames parcels",
 	"catalog": "entries lodging_by_id",

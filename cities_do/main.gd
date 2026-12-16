@@ -762,6 +762,21 @@ func building_depth(building: Dictionary) -> float:
 	for point in city.footprint(building):depth=maxf(depth,point.x+point.y)
 	return depth
 
+func event_building(id: int) -> Dictionary:
+	var slot: int = _building_slots.get(id, -1)
+	if slot >= 0 and slot < city.buildings.size() and city.buildings[slot].id == id:
+		return city.buildings[slot]
+	return {}
+
+func focus_event_building(id: int) -> void:
+	var building := event_building(id)
+	if building.is_empty():return
+	var center: Vector2 = city.Parcels.bounds(city.footprint(building)).get_center()
+	keyboard_camera.clear()
+	panning = false
+	origin += get_viewport_rect().get_center() - screen(center)
+	queue_redraw()
+
 func visual_lift(building: Dictionary) -> float:
 	var asset: Dictionary=city.catalog.get_asset(building.get("asset_id",""))
 	if not asset.is_empty():return asset.storeys*3.05*tile.x*sqrt(3.0)/sqrt(2.0)/4.0

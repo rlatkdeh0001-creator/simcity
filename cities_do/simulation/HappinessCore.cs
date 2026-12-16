@@ -71,6 +71,7 @@ public partial class HappinessCore:RefCounted
         factors["pollution_noise"]=Math.Clamp(Number(input,"pollution_noise")*_cards.Pollution,-15,0);
         double landmark=Number(input,"landmark");if(landmark>0)factors["landmark"]=landmark;
         if(_cards.Happiness!=0)factors["policy"]=_cards.Happiness;
+        if(Number(input,"incident")<0)factors["incident"]=Number(input,"incident");
         double target=0;foreach(var value in factors.Values)target+=value.AsDouble();
         if(!input["power"].AsBool()||!input["water"].AsBool())target=0;
         return new D {["target"]=Math.Clamp(target,0,100),["factors"]=factors};

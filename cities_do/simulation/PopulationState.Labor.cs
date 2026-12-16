@@ -42,7 +42,7 @@ public partial class PopulationState
     }
     private (int Eligible,int Employed) LaborPopulation()
     {
-        int eligible=0,employed=0;foreach(var p in _people)if(p.Age>=_workingAge){eligible++;if(p.Work!=-1)employed++;}
+        int eligible=0,employed=0;foreach(var p in _people)if(CanWork(p)){eligible++;if(p.Work!=-1)employed++;}
         return (eligible,employed);
     }
     private (int Vacant,int Unemployed,int Inbound,int Outbound,int Surplus) LaborBalance()

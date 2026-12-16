@@ -91,6 +91,11 @@ func boot(checkpoint:Dictionary)->Dictionary:
  city.happiness.core.ImportCityCheckpoint(checkpoint.happiness)
  city.happiness.bound=city.population.core
  if not city.progress.slots.is_empty():city.refresh_policy_cards(true)
+ if not checkpoint.model.values.has("service_events"):
+  city.service_events.rng.seed=city.rng.seed ^ 0x5f3
+  city.service_events.state.day=city.clock.day()
+ elif not city.service_events.state.active.is_empty() or not city.service_events.state.damage.is_empty():
+  city.service_events.refresh(city,true)
  city.happiness.records.clear()
  for b:Dictionary in city.buildings:city.happiness.records[b.id]=b
  if _owned_geometry:city.happiness.refresh_worker_supplies()
@@ -260,6 +265,7 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
  return {"ok":true,"logical_tick":logical_tick,"revision":edit_revision,"building_upserts":changed,"building_removals":removed,
   "clock_seconds":city.clock.game_seconds,"society_elapsed":city.society_elapsed,"development_elapsed":city.development_elapsed,"development_cursor":city.development_cursor,
   "next_id":city.next_id,"rng_seed":city.rng.seed,"rng_state":city.rng.state,"appearance_seed":city.appearance_rng.seed,"appearance_state":city.appearance_rng.state,
+  "service_events":_capture_object(city.service_events),
   "transit_state":city.transit_state.duplicate(true),"loan_status":city.loan_status(),"loan_checkpoint":_capture_object(city.loans),"progress":city.progress.duplicate(true),
   "funds":city.funds,"tax_day_economy":city._tax_day_economy.duplicate(true),"commuting_summary":city.commuting.status(),"commuting_checkpoint":_capture_object(city.commuting),"population_view":city.population.core.CaptureCityReadView(),"happiness_view":city.happiness.core.CaptureCityReadView()}
 func export_validation()->Dictionary:

@@ -88,7 +88,7 @@ public partial class PopulationState
         RequireLaborWorld();
         for(int i=first;i<last;i++)
         {
-            var p=_people[i];if(p.Work!=-1||p.Age<_workingAge||LaborExternal(p))continue;
+            var p=_people[i];if(p.Work!=-1||!CanWork(p)||LaborExternal(p))continue;
             long home=_laborHouseholdHomes.GetValueOrDefault(p.Household,-1);
             // An unanchored home has no routes. Do not evict reachable homes with empty lists.
             if(!_laborAccess.TryGetValue(home,out var access)||!access.Valid)continue;
