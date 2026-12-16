@@ -26,6 +26,51 @@ func await_commit(before: int):
 		await process_frame
 	await settle()
 
+# Inspect both retained faces, including the ends outside the camera.
+func check_approaches(highway:bool, expected_ends:int):
+	var renderer = game.world_renderer.elevated
+	var ends := {}
+	var raised_sides := 0
+	var raised_caps := 0
+	var profile_ok := true
+	var sampled := [false,false,false]
+	for piece in renderer.decks:
+		if (piece.road.get("kind")=="highway") != highway: continue
+		var f:PackedVector2Array = piece.footprint
+		if f.size()!=4: continue
+		var centers := [(f[0]+f[3])/2,(f[1]+f[2])/2]
+		var near_left:bool = renderer.project(f[0],0).y > renderer.project(f[3],0).y
+		var edge := [f[0],f[1]] if near_left==piece.front_face else [f[3],f[2]]
+		var heights := [Height.height_at(piece.road,centers[0]),Height.height_at(piece.road,centers[1])]
+		var sides:Array = piece.commands.filter(func(c):return c.has("uv"))
+		var caps:Array = piece.commands.filter(func(c):return c.get("color")==Color("ced0c7"))
+		if maxf(heights[0],heights[1])<=Height.EPS:
+			raised_sides += sides.size()
+			raised_caps += caps.size()
+			continue
+		for j in [0,1]:
+			var h:float = heights[j]
+			if h<=Height.EPS:
+				ends[centers[j]] = ends.get(centers[j],0)+1
+				var ground:Vector2 = renderer.project(edge[j],0)
+				for c in sides:
+					if c.polygon.size()!=3 or c.polygon[j]!=ground or c.uv[j].y!=0: raised_sides+=1
+				for c in caps:
+					if c.polygon.size()!=3 or c.polygon[j]!=ground: raised_caps+=1
+				profile_ok = profile_ok and sides.size()==1 and caps.size()==1
+			elif highway:
+				var scale := minf(h/5.0,1.0)
+				var inner:Vector2 = edge[j].move_toward(centers[j],.1*scale)
+				var outer_top:Vector2 = renderer.project(edge[j],h+1.1*scale)
+				var inner_top:Vector2 = renderer.project(inner,h+1.1*scale)
+				sampled[0 if h<5 else (1 if h==5 else 2)] = true
+				profile_ok = profile_ok and caps.size()==1 and caps[0].polygon.has(outer_top) and caps[0].polygon.has(inner_top)
+				profile_ok = profile_ok and sides.any(func(c):return c.polygon.has(outer_top if piece.front_face else inner_top) and c.uv.size()==c.polygon.size())
+	print("APPROACH highway=",highway," ends=",ends," raised sides=",raised_sides," caps=",raised_caps)
+	check(ends.size()==expected_ends and ends.values().all(func(n):return n==2),"both faces at every ramp end")
+	check(raised_sides==0 and raised_caps==0,"zero extent at ground: sides=%d caps=%d"%[raised_sides,raised_caps])
+	check(profile_ok and (not highway or not sampled.has(false)),"tapered sides meet caps below, at and above 5m")
+
 func run():
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--capture-dir="): directory = argument.trim_prefix("--capture-dir=")
@@ -43,6 +88,7 @@ func run():
 	check(not game.city.roads.is_empty(),"starter road network")
 	check(game.screen(Vector2(1250,1050)).distance_to(Vector2(960,430))<190,"initial interchange visible")
 	await frame("01-start")
+	check_approaches(true,6)
 	var button: Button = game.find_child("MapButton",true,false)
 	check(button != null and button.size.y >= 40,"existing status button opens a separate screen")
 	if not button:
@@ -103,6 +149,7 @@ func run():
 	game.road_drawer.cancel(); game.mode="select"
 	game.refresh()
 	var view := await frame("03-bridge")
+	check_approaches(false,2)
 	var water := view.get_pixelv(Vector2i(game.screen(Vector2(1265,1338))))
 	check(water.b>water.g and water.g>water.r,"river surface")
 	var deck := view.get_pixelv(Vector2i(game.screen(Vector2(1250,1338))-Vector2(0,10*metre()*game.map_zoom)))
