@@ -92,9 +92,9 @@ func footprint(city,center:Vector2,expected:Rect2):
 		"interchange at %s has footprint %s m, got %s" % [center,expected,bounds])
 
 func trumpet_blueprint(city):
-	var plan:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-trumpet-04/blueprint.json"))
+	var plan:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-trumpet-05/blueprint.json"))
 	var center := Vector2(1250,1050)
-	footprint(city,center,Rect2(-148,-102.61642,440,190.61642))
+	footprint(city,center,Rect2(-116,-102.61642,408,190.61642))
 	for item in plan.roads:
 		if item.role=="mainline":continue
 		var expected := PackedVector2Array()
@@ -106,14 +106,14 @@ func trumpet_blueprint(city):
 			if r.kind!=item.kind or r.lanes!=item.lanes or r.width*4!=item.width_m or Profile.travel_direction(r)!=item.travel_dir:return false
 			var first:int=r.points.find(expected[0])
 			return first>=0 and r.points.slice(first,first+expected.size())==expected
-		),"trumpet-04 %s follows authored alignment" % item.role)
+		),"trumpet-05 %s follows authored alignment" % item.role)
 
 func diamond_blueprint(city):
-	var blueprint:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-diamond-03/blueprint.json"))
+	var blueprint:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-diamond-04/blueprint.json"))
 	var controls := preload("res://core/street_controls.gd").new()
 	controls.build(city)
 	for center in [Vector2(500,1050),Vector2(2000,1050)]:
-		footprint(city,center,Rect2(-224,-64,448,128))
+		footprint(city,center,Rect2(-180,-64,360,128))
 		for junction in blueprint.junctions:
 			var at:Vector2 = center+Vector2(junction.position_m[0],-junction.position_m[1])/4
 			check(city.junctions.any(func(j):
@@ -131,7 +131,7 @@ func diamond_blueprint(city):
 				if item.role=="local":return r.points==expected and r.points.size()==4 and r.width*4==20
 				var start:int = r.points.find(expected[0])
 				return start>=0 and r.points.slice(start,start+expected.size())==expected
-			),"diamond-03 %s at %s follows the authored alignment in travel order" % [item.role,center])
+			),"diamond-04 %s at %s follows the authored alignment in travel order" % [item.role,center])
 
 func interchanges(city,net):
 	var ramps := 0
@@ -154,7 +154,12 @@ func interchanges(city,net):
 			crossings.erase(center.x)
 			for side in [-1,1]:
 				var toe:Vector2=road.points[0 if side<0 else -1]
-				check(toe==center+Vector2(29*side,0) and Height.height_at(road,toe)==0 and Height.height_at(road,toe-Vector2(12.5*side,0))==5 and Height.height_at(road,toe-Vector2(25*side,0))==10,"100m highway slope on each side of a 32m deck")
+				check(toe==center+Vector2(21*side,0) and Height.height_at(road,toe)==0 and Height.height_at(road,toe-Vector2(8.5*side,0))==5 and Height.height_at(road,toe-Vector2(17*side,0))==10,"68m highway slope on each side of a 32m deck")
+			var stations:=PackedFloat64Array()
+			for pier in road.piers:
+				check(pier.positions.size()==2,"paired supports on a four-lane highway")
+				stations.append((Height.point_at(road.points,pier.distance).x-center.x)*4)
+			check(stations==PackedFloat64Array([-50,-18,14,50]),"automatic stations stay within 2m of the authored supports: %s"%[stations])
 			for other in city.roads:
 				if other==road:continue
 				if not Height.path_bounds(other.points).grow(other.width/2).intersects(Height.path_bounds(road.points).grow(road.width/2)):continue
@@ -186,8 +191,9 @@ func interchanges(city,net):
 						if lane.road>=0 and connector(city.roads[lane.road]):shared+=1
 						if lane.road>=0 and Profile.travel_direction(city.roads[lane.road])!=0:
 							used+=1
-							var limit:=73 if x==1250 else 56
-							check(absf(lane.start.x/4-x)<=limit and absf(lane.end.x/4-x)<=limit,"local ramp, not a detour")
+							var west:=29 if x==1250 else 45
+							var east:=73 if x==1250 else 45
+							check(minf(lane.start.x,lane.end.x)/4>=x-west and maxf(lane.start.x,lane.end.x)/4<=x+east,"local ramp, not a detour")
 					check(used==1 and shared==int(via_loop),"%s facing %s, exit=%s" % [street,edge,exit])
 					check(not path.is_empty() and drive(net,city,path,exit),"vehicle traverses ramp and reaches receiver")
 		if local_ends.size()==2:

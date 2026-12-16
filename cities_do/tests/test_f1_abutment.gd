@@ -15,7 +15,7 @@ func check_end_faces(road:Dictionary,center:Vector2):
 			var b:Vector2=c.polygon[1]
 			if a.distance_to(b)<game.tile.x*road.width:continue # Longitudinal sides are 4m or shorter.
 			exposed+=1
-			check((a+b)/2==renderer.project(center-Vector2(16.5,0),5),"only the west fill has a visible end")
+			check((a+b)/2==renderer.project(center-Vector2(12.5,0),5),"only the west fill has a visible end")
 	check(exposed==1,"retain the outward wall under the deck")
 
 func run():
@@ -38,8 +38,8 @@ func run():
 		var image:=await frame("")
 		for sign_x in [-1,1]:
 			var toe:Vector2=road.points[0 if sign_x<0 else -1]
-			check(toe==center+Vector2(sign_x*29,0),"116m from center to ground")
-			var seam:=toe-Vector2(sign_x*12.5,0)
+			check(toe==center+Vector2(sign_x*21,0),"84m from center to ground")
+			var seam:=toe-Vector2(sign_x*8.5,0)
 			check(is_equal_approx(Height.height_at(road,seam),5.0),"5m transition "+str(seam))
 			var sample:=seam+Vector2(sign_x*0.5,0)
 			var pixels:=[]
