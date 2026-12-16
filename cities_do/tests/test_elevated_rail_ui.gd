@@ -75,7 +75,7 @@ func test_confirmed_points():
  game.transit_view.click(Vector2(120.61,30.42))
  var route:Dictionary=game.city.transit_routes[-1] if not game.city.transit_routes.is_empty() else {}
  check(not route.is_empty() and route.points==preview.points and route.heights_m==preview.heights_m,"the committed rail keeps exactly the confirmed preview points and heights")
- check(not route.is_empty() and is_equal_approx(Height.length_cells(PackedVector2Array([route.points[0],route.points[1]]))*4,288.0),"the ramp vertex sits at the 288m minimum")
+ check(not route.is_empty() and route.points.size()==3 and is_equal_approx(route.heights_m[1],10.0) and is_equal_approx(route.points[0].distance_to(route.points[1])*4,100.0),"the automatic ramp reaches +10m at the 100m minimum, then stays level")
  game.transit_view.cancel();game.transit_view.set_height(0)
 func test_warning_b():
  fresh_city(220,90)
@@ -99,7 +99,7 @@ func native_capture(path:String):
   check(false,"native capture requires a real display and a new destination");return
  game.road_drawer.cancel();game.transit_view.cancel()
  if game.city.simulation!=null:game.city.simulation.shutdown()
- # Real stations, line and trains: ground -> 3.5% ramp -> viaduct over a road -> ramp down.
+ # Real stations, line and trains: keep the authored gentle 288m ramps around the viaduct.
  var city=load("res://core/city_model.gd").new(210,100,42)
  city.population_enabled=false;city.happiness_enabled=false;city.funds=1000000
  city.add_road(PackedVector2Array([Vector2(2,40),Vector2(110,40)]),"local",true,4)

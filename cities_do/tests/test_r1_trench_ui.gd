@@ -82,7 +82,8 @@ func connect_levels(h:float,dest:float,grid:bool=false,midpoint:bool=false):
   return
  check(stroke.points[0].distance_to(a)<.001 and stroke.points[-1].distance_to(b)<.001,label+"both contacts fixed")
  check(Height.height_at(stroke,a)==h and Height.height_at(stroke,b)==dest and drawer.target_height_m==dest,label+"connected profile and next layer")
- check(stroke.points.size()>=3 and is_equal_approx(stroke.points[1].distance_to(a)*4,Height.minimum_ramp_m(dest-h,"local")),label+"automatic ramp length")
+ var expected_m:=52.0 if absf(dest-h)==5.0 else 100.0
+ check(stroke.points.size()>=3 and is_equal_approx(stroke.points[1].distance_to(a)*4,expected_m),label+"automatic ramp length")
  if h==-10:
   check(game.world_renderer.underground.portals.size()==1 and not game.transit_view.underground,"exit portal and surface view")
   if not grid and not midpoint:

@@ -4,7 +4,8 @@ const City=preload("res://core/city_model.gd")
 const Height=preload("res://core/road_height.gd")
 const Adapter=preload("res://core/city_simulation_worker.gd")
 const Network=preload("res://core/traffic_network.gd")
-var spine:=PackedVector2Array([Vector2(30,75),Vector2(74,75),Vector2(110,75)])
+# Anchor the two +5m cuts at x=50 and x=90 so x=70 still falls between piers.
+var spine:=PackedVector2Array([Vector2(33.5,75),Vector2(74,75),Vector2(106.5,75)])
 var levels:=PackedFloat64Array([0,10,0])
 var checks:=0
 var failures:=0
@@ -79,7 +80,7 @@ func test_warnings_and_profiles():
  check(surface.ok and empty.roads.size()==1 and not empty.roads[0].has("center_family"),"surface-only stroke is an ordinary road")
  var multiple:=PackedVector2Array([Vector2(30,75),Vector2(34,75),Vector2(40,75),Vector2(48,75),Vector2(66,75),Vector2(78,75)])
  var fit:Dictionary=City.new(160,160).add_center_flyover(multiple,PackedFloat64Array([0,0,0,0,10,10]))
- check(fit.ok and Height.height_at(fit.new_roads[0],Vector2(66,75))==10,"waypoint samples do not restart cumulative ramp length")
+ check(fit.ok and Height.height_at(fit.new_roads[0],Vector2(59,75))==10,"waypoint samples do not restart cumulative ramp length")
 
 func test_support_continuation():
  for lanes:int in [4,8]:
@@ -116,8 +117,8 @@ func test_fifo_checkpoint():
   replay.append([result.ok,result.get("new_roads",[]).map(func(r):return r.get("parcel_id",-1))])
   journal=city.simulation._make_delta(city))
  city.simulation.worker.SetValidationGate(true);city.advance_society(2)
- var trunk:=PackedVector2Array([Vector2(14,75),spine[0]])
- var after:=PackedVector2Array([spine[-1],Vector2(126,75)])
+ var trunk:=PackedVector2Array([spine[0]-Vector2(16,0),spine[0]])
+ var after:=PackedVector2Array([spine[-1],spine[-1]+Vector2(16,0)])
  var watermark:int=city.next_road_id
  check(road(city,trunk,4).get("queued",false),"worker holds earlier ordinary edit")
  check(city.add_center_flyover(spine,levels).get("queued",false),"whole family queued once")

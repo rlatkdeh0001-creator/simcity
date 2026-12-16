@@ -80,9 +80,21 @@ func mainline(road:Dictionary)->bool:
 func connector(road:Dictionary)->bool:
 	return road.kind=="highway" and road.lanes==2 and Profile.travel_direction(road)==0
 
+func footprint(city,center:Vector2,expected:Rect2):
+	# Ramp portals and flat-ended street ribbons delimit the interchange, not
+	# the adjoining highway that runs all the way to the map edges.
+	var bounds := Rect2()
+	for road in city.roads:
+		if mainline(road) or absf(road.points[0].x-center.x)>100:continue
+		for rim in Geometry.ribbons(road.points,road.width,true,true):
+			for point in rim:bounds=bounds.expand((point-center)*4)
+	check(bounds.position.distance_to(expected.position)<.01 and bounds.end.distance_to(expected.end)<.01,
+		"interchange at %s has footprint %s m, got %s" % [center,expected,bounds])
+
 func trumpet_blueprint(city):
-	var plan:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-trumpet-03/blueprint.json"))
+	var plan:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-trumpet-04/blueprint.json"))
 	var center := Vector2(1250,1050)
+	footprint(city,center,Rect2(-148,-102.61642,440,190.61642))
 	for item in plan.roads:
 		if item.role=="mainline":continue
 		var expected := PackedVector2Array()
@@ -94,18 +106,19 @@ func trumpet_blueprint(city):
 			if r.kind!=item.kind or r.lanes!=item.lanes or r.width*4!=item.width_m or Profile.travel_direction(r)!=item.travel_dir:return false
 			var first:int=r.points.find(expected[0])
 			return first>=0 and r.points.slice(first,first+expected.size())==expected
-		),"trumpet-03 %s follows authored alignment" % item.role)
+		),"trumpet-04 %s follows authored alignment" % item.role)
 
 func diamond_blueprint(city):
-	var blueprint:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-diamond-02/blueprint.json"))
+	var blueprint:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interchanges/interchange-diamond-03/blueprint.json"))
 	var controls := preload("res://core/street_controls.gd").new()
 	controls.build(city)
 	for center in [Vector2(500,1050),Vector2(2000,1050)]:
+		footprint(city,center,Rect2(-224,-64,448,128))
 		for junction in blueprint.junctions:
 			var at:Vector2 = center+Vector2(junction.position_m[0],-junction.position_m[1])/4
 			check(city.junctions.any(func(j):
-				return j.position==at and controls.bars.any(func(bar):return bar.junction==j.key)
-			),"signal at %s %s" % [center,junction.id])
+				return j.position==at and j.arms.size()==4 and controls.bars.filter(func(bar):return bar.junction==j.key).size()==4
+			),"four-arm signal at %s %s" % [center,junction.id])
 		for item in blueprint.roads:
 			if item.role=="mainline":continue # Split at the slope toes; tested below.
 			var expected := PackedVector2Array()
@@ -115,9 +128,10 @@ func diamond_blueprint(city):
 				expected.append(center+Vector2(p[0],-p[1]-8*item.get("edge_sign",0))/4)
 			check(city.roads.any(func(r):
 				if r.kind!=item.kind or r.lanes!=item.lanes or Profile.travel_direction(r)!=item.travel_dir:return false
+				if item.role=="local":return r.points==expected and r.points.size()==4 and r.width*4==20
 				var start:int = r.points.find(expected[0])
 				return start>=0 and r.points.slice(start,start+expected.size())==expected
-			),"diamond-02 %s at %s follows the authored alignment in travel order" % [item.role,center])
+			),"diamond-03 %s at %s follows the authored alignment in travel order" % [item.role,center])
 
 func interchanges(city,net):
 	var ramps := 0
@@ -140,7 +154,7 @@ func interchanges(city,net):
 			crossings.erase(center.x)
 			for side in [-1,1]:
 				var toe:Vector2=road.points[0 if side<0 else -1]
-				check(Height.height_at(road,toe)==0 and Height.height_at(road,toe-Vector2(25*side,0))==5 and Height.height_at(road,toe-Vector2(50*side,0))==10,"200m highway slope on each side")
+				check(toe==center+Vector2(29*side,0) and Height.height_at(road,toe)==0 and Height.height_at(road,toe-Vector2(12.5*side,0))==5 and Height.height_at(road,toe-Vector2(25*side,0))==10,"100m highway slope on each side of a 32m deck")
 			for other in city.roads:
 				if other==road:continue
 				if not Height.path_bounds(other.points).grow(other.width/2).intersects(Height.path_bounds(road.points).grow(road.width/2)):continue
@@ -172,7 +186,7 @@ func interchanges(city,net):
 						if lane.road>=0 and connector(city.roads[lane.road]):shared+=1
 						if lane.road>=0 and Profile.travel_direction(city.roads[lane.road])!=0:
 							used+=1
-							var limit:=98 if x==1250 else 82
+							var limit:=73 if x==1250 else 56
 							check(absf(lane.start.x/4-x)<=limit and absf(lane.end.x/4-x)<=limit,"local ramp, not a detour")
 					check(used==1 and shared==int(via_loop),"%s facing %s, exit=%s" % [street,edge,exit])
 					check(not path.is_empty() and drive(net,city,path,exit),"vehicle traverses ramp and reaches receiver")
@@ -197,9 +211,8 @@ func interchanges(city,net):
 				var points:PackedVector2Array=ramp.points.duplicate()
 				if trunk==b:points.reverse()
 				var axis:=points[0].direction_to(points[1])
-				var trumpet:=absf(points[0].x-1250)<=98
-				var parallel:=Vector2(points[0].x+(6 if trumpet else 12)*axis.x,1050+2.5*signf(points[0].y-1050))
-				check(points.has(parallel) and points.has(parallel+axis*(2 if trumpet else 16)),"24+8m trumpet or 48+64m diamond taper and parallel")
+				var parallel:=Vector2(points[0].x+6*axis.x,1050+2.5*signf(points[0].y-1050))
+				check(points.has(parallel) and points.has(parallel+axis*2),"24m taper and 8m parallel at each portal")
 			elif connector(city.roads[trunk.road]):fork_links+=1
 			elif city.roads[trunk.road].kind=="local" and trunk.index==1:direct_links+=1
 	check(links==12,"all highway portals work without median crossings")

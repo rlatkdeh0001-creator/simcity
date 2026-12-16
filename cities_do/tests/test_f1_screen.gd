@@ -150,6 +150,8 @@ func run():
 	game.refresh()
 	var view := await frame("03-bridge")
 	check_approaches(false,2)
+	for bridge:Dictionary in game.city.roads.slice(count-1):
+		check(bridge.points.size()>=3 and is_equal_approx(bridge.points[0].distance_to(bridge.points[1])*4,100.0) and absf(bridge.heights_m[1]-bridge.heights_m[0])==10,"bridge ramp changes height by 10m in 100m")
 	var water := view.get_pixelv(Vector2i(game.screen(Vector2(1265,1338))))
 	check(water.b>water.g and water.g>water.r,"river surface")
 	var deck := view.get_pixelv(Vector2i(game.screen(Vector2(1250,1338))-Vector2(0,10*metre()*game.map_zoom)))

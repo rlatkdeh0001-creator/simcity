@@ -52,7 +52,15 @@ func test_ground_compat():
  var wrong:Array=saved.duplicate(true);wrong[0].heights_m=heights([0])
  check(Routes.snapshot_error(wrong,200,80)!="","a height list of the wrong length is refused on load")
  var negative:Array=saved.duplicate(true);negative[0].heights_m=heights([0,-10])
- check(Routes.snapshot_error(negative,200,80)!="","a too-short (200m) descent to -10m is refused on load")
+ check(Routes.snapshot_error(negative,200,80)=="","a 200m descent to -10m now loads")
+ negative[0].points=path([Vector2(10,20),Vector2(35,20)])
+ check(Routes.snapshot_error(negative,200,80)=="","a 100m descent to -10m loads at the exact 10% limit")
+ negative[0].points=path([Vector2(10,20),Vector2(34,20)])
+ check(Routes.snapshot_error(negative,200,80)=="invalid transit heights","a 96m descent to -10m is too steep on load")
+ negative[0].heights_m=heights([0,-5]);negative[0].points=path([Vector2(10,20),Vector2(22.5,20)])
+ check(Routes.snapshot_error(negative,200,80)=="invalid transit heights","a 50m descent to -5m meets 10% but not the rounded 52m minimum on load")
+ negative[0].points=path([Vector2(10,20),Vector2(23,20)])
+ check(Routes.snapshot_error(negative,200,80)=="","a 52m descent to -5m loads at the rounded minimum")
  var metro:Dictionary=city.add_transit_route(path([Vector2(10,60),Vector2(60,60)]),"metro",false,heights([10,10]))
  check(not metro.ok,"metro heights cannot be changed: "+str(metro.get("reason","")))
  var plain_metro:Dictionary=city.add_transit_route(path([Vector2(10,60),Vector2(60,60)]),"metro",false)
@@ -61,26 +69,30 @@ func test_ground_compat():
  check(below.ok,"E3b: a 288m descent to -10m is buildable: "+str(below.get("reason","")))
 func test_grade_boundaries():
  var city=ramp_city()
- check(is_equal_approx(Routes.minimum_ramp_m(10),288.0) and is_equal_approx(Routes.minimum_ramp_m(5),144.0),"rail ramp minimum: 10m -> 288m, 5m -> 144m (3.5%, 8m units)")
- var exact:Dictionary=city.add_transit_route(viaduct_points(),"rail",false,heights([0,10,10]))
- check(exact.ok,"0 -> +10m over exactly 288m passes: "+str(exact.get("reason","")))
- var short:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(81.9,40),Vector2(150,40)]),"rail",false,heights([0,10,10]))
- check(not short.ok and short.reason=="경사로 길이가 부족합니다","287.6m ramp is refused: "+short.reason)
- var steep:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(80,40),Vector2(150,40)]),"rail",false,heights([0,10,10]))
- check(not steep.ok and steep.reason=="경사가 너무 급합니다","280m (3.57%) is too steep: "+steep.reason)
- var half:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(46,40),Vector2(150,40)]),"rail",false,heights([0,5,5]))
- check(half.ok,"0 -> +5m over 144m passes: "+str(half.get("reason","")))
- var down:Dictionary=city.add_transit_route(path([Vector2(150,40),Vector2(82,40),Vector2(10,40)]),"rail",false,heights([10,10,0]))
- check(down.ok,"the same ramp descending passes")
+ for spec in [[10,100.0,100.0],[5,50.0,52.0]]:
+  var rise:int=spec[0];var raw:float=spec[1];var minimum:float=spec[2]
+  check(is_equal_approx(Routes.minimum_ramp_m(rise),minimum),"+%dm rail ramp: 10%% rounded up to %dm in 4m units"%[rise,minimum])
+  var lengths:=[raw-.4,raw,minimum-.4,minimum] if raw<minimum else [raw-.4,raw,raw+.4]
+  for length:float in lengths:
+   var points:=path([Vector2(10,40),Vector2(10+length/4,40),Vector2(150,40)])
+   var plan:Dictionary=city.add_transit_route(points,"rail",false,heights([0,rise,rise]))
+   var label:="+%dm over %.1fm: %s"%[rise,length,plan.get("reason","ok")]
+   if length<raw:check(not plan.ok and plan.reason=="경사가 너무 급합니다",label)
+   elif length<minimum:check(not plan.ok and plan.reason=="경사로 길이가 부족합니다",label)
+   else:check(plan.ok,label)
+ var down:Dictionary=city.add_transit_route(path([Vector2(150,40),Vector2(35,40),Vector2(10,40)]),"rail",false,heights([10,10,0]))
+ check(down.ok,"the 100m ramp descending passes")
  var layer:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(82,40),Vector2(150,40)]),"rail",false,heights([0,7,7]))
  check(not layer.ok and layer.reason=="높이는 5m 단위입니다","flat rail stays on 5m layers: "+layer.reason)
 func test_two_piece_grade():
  var city=ramp_city()
- # 0->3m over 86m and 3->10m over 201m: each piece alone is under 3.5%, the run is 287m < 288m.
- var bad:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(31.5,40),Vector2(81.75,40),Vector2(150,40)]),"rail",false,heights([0,3,10,10]))
+ # Both pieces meet 10%; 21m + 30m misses the rounded 5m run minimum by 1m.
+ var bad:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(15.25,40),Vector2(22.75,40),Vector2(150,40)]),"rail",false,heights([0,2,5,5]))
  check(not bad.ok and bad.reason=="경사로 길이가 부족합니다","a two-piece ramp is measured as one run, not by its last piece: "+bad.reason)
- var good:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(31.75,40),Vector2(82,40),Vector2(150,40)]),"rail",false,heights([0,3,10,10]))
- check(good.ok,"the same two pieces over 288m pass: "+str(good.get("reason","")))
+ var good:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(15.25,40),Vector2(23,40),Vector2(150,40)]),"rail",false,heights([0,2,5,5]))
+ check(good.ok,"the two pieces over 52m pass: "+str(good.get("reason","")))
+ var exact:Dictionary=city.add_transit_route(path([Vector2(10,40),Vector2(17.5,40),Vector2(35,40),Vector2(150,40)]),"rail",false,heights([0,3,10,10]))
+ check(exact.ok,"the two pieces at exactly 10% over 100m pass: "+str(exact.get("reason","")))
 func gaps(piers:Array)->Array:
  var result:=[]
  for i in range(1,piers.size()):result.append((float(piers[i].distance)-float(piers[i-1].distance))*4)

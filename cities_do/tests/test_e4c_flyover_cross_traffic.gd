@@ -13,7 +13,7 @@ const BAKED_CONNECTOR_M := 11.6 # 5.6m on the short side, 6m on the long side.
 func _build_flyover_pair() -> Dictionary:
 	var city := City.new(160, 160, 42)
 	# Match the flyover-first, legal transverse crossing in test_center_flyover_edits.gd.
-	var spine := PackedVector2Array([Vector2(30, SPINE_Y), Vector2(74, SPINE_Y), Vector2(110, SPINE_Y)])
+	var spine := PackedVector2Array([Vector2(33.5, SPINE_Y), Vector2(74, SPINE_Y), Vector2(106.5, SPINE_Y)])
 	var flyover: Dictionary = city.add_center_flyover(spine, PackedFloat64Array([0, 10, 0]), true, 4)
 	if not _check(flyover.ok and city.roads.size() == 3, "SETUP", "public four-lane flyover commit: " + str(flyover.reason)):
 		return {}

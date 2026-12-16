@@ -208,7 +208,7 @@ func check_cards_and_controls() -> void:
 
 func new_game(size: Vector2i) -> bool:
  if is_instance_valid(game): game.free()  # main._exit_tree owns the live worker
- if DisplayServer.get_name() == "headless": root.size = size
+ root.size = size
  game = load("res://main.tscn").instantiate()
  game.city = City.new(160,160,20261127)
  game.city.funds = 1000000
@@ -338,14 +338,15 @@ func verify_structure(center: Dictionary, expected_supports: int) -> bool:
 
 func flyover(lanes: int) -> void:
  if not await new_game(SIZE): return
- var a := Vector2(30,75)
+ # Keep the crossing between piers and both strokes on the 8m construction grid.
+ var a := Vector2(34,75)
  var b := Vector2(74,75)
- var c := Vector2(110,75)
+ var c := Vector2(106,75)
  await frame_on(Vector2(70,75),Vector2(960,400),1)
  if not await pick_road("RoadLane_%d" % lanes) or not await grid_off(): return
- if not await stroke(Vector2(22,75),a,0,0): return
+ if not await stroke(a-Vector2(8,0),a,0,0): return
  if not await pick_road(center_name(lanes)) or not await stroke(a,b,0,10) or not await stroke(b,c,10,0,true): return
- if not await pick_road("RoadLane_%d" % lanes) or not await stroke(c,Vector2(118,75),0,0): return
+ if not await pick_road("RoadLane_%d" % lanes) or not await stroke(c,c+Vector2(8,0),0,0): return
  var raised: Array = game.city.roads.filter(func(r): return Height.raised(r))
  var sides: Array = game.city.roads.filter(func(r): return int(r.get("travel_dir",0)) != 0 and not Height.off_ground(r))
  if not check(not raised.is_empty() and sides.size() >= 2 and game.city.junctions.is_empty(), "central corridor has an independent deck and both ground branches without a controlled split"): return
@@ -368,7 +369,7 @@ func flyover(lanes: int) -> void:
  await remember("4lane" if lanes == 4 else "8lane")
  if lanes == 4:
   await frame_on(Vector2(35,75),Vector2(960,360),2.4)
-  if not check(unobstructed(screen_at(a)) and unobstructed(screen_at(Vector2(34,75))) and unobstructed(screen_at(Vector2(50,75),5)), "split close-up exposes seam, ramp onset and the +5m structure transition"): return
+  if not check(unobstructed(screen_at(a)) and unobstructed(screen_at(Vector2(38,75))) and unobstructed(screen_at(Vector2(50.5,75),5)), "split close-up exposes seam, ramp onset and the +5m structure transition"): return
   await remember("split")
   await frame_on(Vector2(70,75),Vector2(960,400),1)
   if not await press(game.bulldozer, "existing bulldozer"): return

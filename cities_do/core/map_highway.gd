@@ -3,8 +3,8 @@ extends RefCounted
 ## not as paid player edits, and keep independent IDs for later demolition.
 const Profile = preload("res://core/road_profile.gd")
 const Height = preload("res://core/road_height.gd")
-const DIAMOND := "res://assets/interchanges/interchange-diamond-02/blueprint.json"
-const TRUMPET := "res://assets/interchanges/interchange-trumpet-03/blueprint.json"
+const DIAMOND := "res://assets/interchanges/interchange-diamond-03/blueprint.json"
+const TRUMPET := "res://assets/interchanges/interchange-trumpet-04/blueprint.json"
 const METRES := 4.0
 const MAIN_LANES := 4
 
