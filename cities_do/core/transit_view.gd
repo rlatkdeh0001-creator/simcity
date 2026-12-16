@@ -84,12 +84,7 @@ func paint(canvas:CanvasItem,shapes:Array):
 static func boundary(city)->PackedVector2Array:
  return PackedVector2Array([Vector2.ZERO,Vector2(city.width,0),Vector2(city.width,city.height),Vector2(0,city.height)])
 static func normal_at(points:PackedVector2Array,i:int)->Vector2:
- var before:Vector2=(points[i]-points[i-1]).normalized() if i>0 else (points[1]-points[0]).normalized()
- var after:Vector2=(points[i+1]-points[i]).normalized() if i<points.size()-1 else before
- if points.size()>2 and points[0].distance_to(points[-1])<.0005 and i in [0,points.size()-1]:
-  before=(points[0]-points[-2]).normalized();after=(points[1]-points[0]).normalized()
- var normal:=Vector2(-(before+after).y,(before+after).x).normalized()
- return normal/maxf(.5,normal.dot(Vector2(-after.y,after.x)))
+ return Routes.normal_at(points,i)
 static func track_path(points:PackedVector2Array,offset_m:float)->PackedVector2Array:
  var result:=PackedVector2Array()
  for i in range(points.size()):result.append(points[i]+normal_at(points,i)*offset_m/4)
@@ -137,15 +132,7 @@ static func append_road_tunnels(output:Array,city,bounds:PackedVector2Array):
   for clipped:PackedVector2Array in Geometry2D.intersect_polygons(junction.footprint,bounds):
    var band:=shape(clipped,Color("15181a"),level);band.road_tunnel=true;output.append(band)
 static func ribbons(route:Dictionary)->Array:
- # Segment quads, not independent fill of offset_polyline outer/hole contours.
- # A closed route's interior is terrain, never a solid ballast/tunnel polygon.
- var result:Array=[]
- var points:PackedVector2Array=route.points
- for i in range(1,points.size()):
-  var a:=normal_at(points,i-1)*float(route.width)/2
-  var b:=normal_at(points,i)*float(route.width)/2
-  result.append(PackedVector2Array([points[i-1]-a,points[i]-b,points[i]+b,points[i-1]+a]))
- return result
+ return Routes.joined_ribbons(route)
 ## E3a: split a (track) polyline carrying the route heights into ground and raised parts.
 ## E3b: the ground part of a trench/tunnel route is only its 0m part.
 static func level_parts(points:PackedVector2Array,route:Dictionary,raised_part:bool)->Array:

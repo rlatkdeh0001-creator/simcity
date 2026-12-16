@@ -12,6 +12,8 @@ var water_snapshot := {}
 var traffic
 var traffic_button: Button
 var world_renderer
+@export var start_official_map := false
+const CityMap = preload("res://core/city_map.gd")
 var map_settings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/example_100.json"))
 const Model = preload("res://core/city_model.gd")
 var city = Model.new(int(map_settings.width_cells), int(map_settings.height_cells), int(map_settings.seed))
@@ -95,6 +97,17 @@ func _ready():
 		if session.has("simulation_speed"):
 			ready.connect(DevSave.restore_playback.bind(self, session.simulation_speed, session.get("recovered",false)), CONNECT_ONE_SHOT)
 		get_tree().remove_meta("construction_session")
+	elif start_official_map:
+		var data := CityMap.data
+		var size := int(data.size_cells)
+		city = Model.new(size,size,int(data.seed))
+		var installed: bool = preload("res://core/map_highway.gd").install(city,data)
+		if not installed:
+			push_error("정식 지도 도로망을 만들지 못했습니다")
+			get_tree().quit(1)
+			return
+		city.map_id = int(data.map_id)
+		city.update_unlock_radius(0)
 	if not city._tax_production:city.enable_taxation()
 	city.enable_simulation_worker()
 	city.simulation.edit_completed.connect(_simulation_edit_completed)
@@ -309,7 +322,7 @@ func _build_controls(layer: CanvasLayer):
 	box.add_child(parcel_demo)
 	var reset := Button.new()
 	reset.text = "도시 초기화"
-	reset.pressed.connect(func(): cancel_zoning_drag(); stop_traffic(); city = Model.new(int(map_settings.width_cells), int(map_settings.height_cells), int(map_settings.seed)); selected = -1; message = ""; refresh())
+	reset.pressed.connect(reset_city)
 	box.add_child(reset)
 	hud = Label.new()
 	hud.position = Vector2(360, get_viewport_rect().size.y-100)
@@ -325,6 +338,17 @@ func toggle_traffic():
 			traffic.seed_traffic()
 			if traffic_button != null: traffic_button.text = "도로 주행 종료"
 		message = traffic.status
+	refresh()
+
+func reset_city():
+	if city.map_id != 0:
+		get_tree().change_scene_to_file("res://new_game.tscn")
+		return
+	cancel_zoning_drag()
+	stop_traffic()
+	city = Model.new(int(map_settings.width_cells),int(map_settings.height_cells),int(map_settings.seed))
+	selected = -1
+	message = ""
 	refresh()
 
 func _exit_tree():
@@ -899,10 +923,12 @@ func _draw():
 			draw_colored_polygon(preview,tint)
 	if stroke.size() > 1:
 		var snapped: PackedVector2Array=city.RoadJunctions.snap_path(stroke,city.roads)
-		var points := PackedVector2Array()
-		for p in snapped: points.append(screen(p))
 		var valid: bool = road_drawer.legacy_preview(snapped)
-		draw_ribbon(snapped, city.RoadProfile.width_for("local",road_lanes,city.config.road_width), Color(0.3,0.9,0.5,0.7) if valid else Color(0.95,0.3,0.25,0.7))
+		var width: float = city.RoadProfile.width_for("local",road_lanes,city.config.road_width)
+		var reason: String = road_drawer.legacy_reason
+		var tint := Color(0.3,0.9,0.5,0.7) if valid else Color(0.95,0.3,0.25,0.7)
+		draw_ribbon(snapped,width,road_drawer.BLOCKED_RED if reason in [CityMap.LOCKED,CityMap.WATER] else tint)
+		if reason == CityMap.LOCKED: road_drawer._draw_prohibition()
 
 	if road_drawer!=null:road_drawer.draw_preview()
 	if transit_view!=null:transit_view.draw_preview()

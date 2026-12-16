@@ -77,7 +77,9 @@ func build(roads: Array) -> bool:
 			var outgoing := tangent(j,0)
 			var connection: Dictionary=Junctions.connection(node,topology)
 			if connection.is_empty():
-				if a.road==b.road or a.index!=b.index or incoming.dot(outgoing)<.95:continue
+				# Keep the collector's through lane across a tangential merge or split.
+				if a.road==b.road and not node.get("highway_weave",false):continue
+				if a.index!=b.index or incoming.dot(outgoing)<.95:continue
 				if sample(i,a.length).distance_to(sample(j,0))<.1:a.next.append(j)
 				continue
 			if incoming.dot(outgoing)<-.95:continue # No U-turn into the incoming carriageway.

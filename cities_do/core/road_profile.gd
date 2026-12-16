@@ -42,14 +42,19 @@ static func grade_for_record(road: Dictionary) -> float:
  if not branch.is_empty():return branch.grade
  return width_for_record(road) if travel_direction(road)!=0 else float(width_grade(road.lanes))
 static func valid_selection(kind: String,lanes: int,major_side: int,travel_dir: int) -> bool:
- if travel_dir!=0:return travel_dir==1 and kind=="local" and lanes>=1 and lanes<=ONE_WAY_WIDTHS.size()
+ if travel_dir!=0:
+  if kind=="highway":return travel_dir==1 and lanes==1
+  return travel_dir==1 and kind=="local" and lanes>=1 and lanes<=ONE_WAY_WIDTHS.size()
  if major_side not in [-1,1]:return false
  return (lanes in LOCAL_LANES if kind=="local" else kind=="highway" and lanes in [2,4])
+static func is_one_way_highway(road:Dictionary)->bool:
+ return road.get("kind")=="highway" and travel_direction(road)!=0
 static func direction_count(road: Dictionary,direction: int) -> int:
  var travel:=travel_direction(road)
  if travel!=0:return int(road.lanes) if direction==travel else 0
  return ceili(float(road.lanes)/2) if direction==int(road.get("major_side",1)) else floori(float(road.lanes)/2)
 static func sidewalk_width(road: Dictionary,side: int) -> float:
+ if is_one_way_highway(road):return 0.0
  if is_center_structure(road):return 0.0
  var travel:=travel_direction(road)
  if travel==0:return (float(road.width)-asphalt_width(road))/2
@@ -57,6 +62,7 @@ static func sidewalk_width(road: Dictionary,side: int) -> float:
  if not branch.is_empty():return branch.walk/4.0 if side==travel else 0.0
  return ONE_WAY_SIDEWALK_RIGHT[road.lanes-1]/4.0 if side==travel or road.lanes>1 else 0.0
 static func shoulder_width(road: Dictionary,side: int) -> float:
+ if is_one_way_highway(road):return 0.0
  if is_center_structure(road):return 0.0
  var travel:=travel_direction(road)
  if travel==0:
@@ -83,6 +89,7 @@ static func lane_width_metres(road: Dictionary) -> float:
 static func travel_width(road: Dictionary) -> float:return lane_width_metres(road)*road.lanes/4.0
 ## Lane index increases left-to-right relative to travel; distances are signed in that frame.
 static func lane_center_metres(road: Dictionary,direction: int,index: int) -> float:
+ if is_one_way_highway(road):return 0.0
  if is_center_structure(road):return (index+.5)*3.5+(0.5 if road.lanes==4 else 0.0)
  if travel_direction(road)!=0:
   return (-float(road.width)/2+sidewalk_width(road,-direction)+shoulder_width(road,-direction))*4+(index+.5)*lane_width_metres(road)

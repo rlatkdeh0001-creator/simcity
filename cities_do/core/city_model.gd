@@ -41,6 +41,16 @@ const Config = preload("res://core/growth_config.gd")
 var config = Config.new()
 var width: int
 var height: int
+const CityMap = preload("res://core/city_map.gd")
+var map_id := 0 # 0 = unrestricted legacy scenarios, 1 = estuary.
+var unlock_radius_m := 0.0
+
+func update_unlock_radius(residents: int) -> void:
+	if map_id != 0: unlock_radius_m = maxf(unlock_radius_m,CityMap.radius(residents))
+
+func map_error(points: PackedVector2Array, allow_water: bool = false) -> String:
+	return CityMap.access(self,points,allow_water)
+
 var buildings: Array[Dictionary] = []
 var roads: Array[Dictionary] = []
 # Main-scene traffic only needs the committed road graph, not other city edits.
@@ -405,6 +415,8 @@ func _init(w: int = 40, h: int = 40, seed_value: int = 42):
 	appearance_rng.seed = seed_value ^ 0x5f3759df
 	power = PowerGrid.new(Vector2(w,h)*4.0)
 	water = WaterGrid.new(Vector2(w,h)*4.0)
+	power.bind_city(self)
+	water.geometry.bind_city(self)
 	public_facilities=PublicFacilities.new(self)
 	clock.day_changed.connect(public_facilities.bill_months)
 	utilities=preload("res://core/utility_cadence.gd").new(self)
@@ -494,6 +506,11 @@ class ZoningRoadSurfaces:
 		return false
 
 func _polygon_error(polygon_value: PackedVector2Array,ignore_id: int=-1,check_buildings: bool=true,sidewalk_road_id:int=-1,station_ports:PackedVector2Array=PackedVector2Array(),allow_under_deck:bool=false,zoning_surfaces:ZoningRoadSurfaces=null) -> String:
+	# Potential parcels keep stable IDs as the circle grows. Only assigning a
+	# zone or placing a lot consumes land; deriving empty cells does not.
+	if check_buildings and map_id != 0:
+		var terrain := map_error(polygon_value)
+		if terrain != "": return terrain
 	for point in polygon_value:
 		if point.x< -0.0005 or point.y< -0.0005 or point.x>width+0.0005 or point.y>height+0.0005:return "지도 경계 밖입니다"
 	if check_buildings:
@@ -583,6 +600,7 @@ func paint_zones(selection: PackedVector2Array, zone_type: String) -> Dictionary
 	var changed := 0
 	for parcel in zoning_grid.parcels_in(Rect2i(Vector2i(bounds.position.floor())-Vector2i.ONE,Vector2i(bounds.size.ceil())+Vector2i(3,3))):
 		if not Geometry2D.is_point_in_polygon(parcel.center,selection):continue
+		if map_id != 0 and not map_error(parcel.polygon).is_empty(): continue
 		if zone_designations.get(parcel.id,"")==zone_type:continue
 		if not zone_type.is_empty() and not str(zone_designations.get(parcel.id,"")).is_empty():continue
 		if zone_type.is_empty():zone_designations.erase(parcel.id)
@@ -666,6 +684,7 @@ func advance_society(seconds: float) -> void:
 		if population_enabled:
 			population.begin_tick()
 			population.advance(config.development_interval_seconds*Clock.SCALE,buildings)
+			if map_id != 0: update_unlock_radius(int(population.stats().population))
 		advance_development(config.development_interval_seconds)
 		if population_enabled:commuting.advance(self)
 		_assess_tax_boundary()
@@ -746,6 +765,8 @@ func add_road(points: PackedVector2Array, kind: String = "local", commit: bool =
 	if not plan.ok:return plan
 	var new_roads: Array=plan.new_roads
 	for candidate: Dictionary in new_roads:
+		var terrain := CityMap.road_error(self,candidate)
+		if terrain != "": return {"ok":false,"reason":terrain}
 		if _hits_existing_support(candidate):return {"ok":false,"reason":"교각과 겹침"}
 		for route:Dictionary in transit_routes:
 			if route.kind!="rail":continue
@@ -770,8 +791,11 @@ func add_road(points: PackedVector2Array, kind: String = "local", commit: bool =
 	for building in buildings: occupied.append(footprint(building))
 	for record: Dictionary in public_facilities.lots:occupied.append(record.polygon)
 	for facility in power.plants+water.facilities: occupied.append(power_plant_footprint(facility))
-	if not occupied.is_empty():
-		for junction in _changed_surface_road_patches(new_roads):
+	if map_id != 0 or not occupied.is_empty():
+		var patches: Array = []
+		var patch_error := _check_road_patches(new_roads,patches)
+		if patch_error != "": return {"ok":false,"reason":patch_error}
+		for junction in patches:
 			var polygon_value: PackedVector2Array=RoadJunctions.patch(junction)
 			for existing in occupied:
 				if Parcels.overlap(existing,polygon_value):return {"ok":false,"reason":"교차로가 기존 건물과 충돌합니다"}
@@ -887,11 +911,15 @@ func _add_height_road(points: PackedVector2Array, heights_m: PackedFloat64Array,
 
 func _finish_height_roads(result:Dictionary,commit:bool,confirmed:bool,approved_demolition:Variant,reorient:bool)->Dictionary:
 	var additions:Array=result.new_roads
+	for addition: Dictionary in additions:
+		var terrain := CityMap.road_error(self,addition)
+		if terrain != "": return {"ok":false,"reason":terrain}
 	var visual_error:=_visual_retaining_error(additions)
 	if not visual_error.is_empty():return {"ok":false,"reason":visual_error}
 	var final_patches:Array=[]
-	if not buildings.is_empty() or not public_facilities.lots.is_empty() or not power.plants.is_empty() or not water.facilities.is_empty():
-		final_patches=_changed_surface_road_patches(additions)
+	if map_id != 0 or not buildings.is_empty() or not public_facilities.lots.is_empty() or not power.plants.is_empty() or not water.facilities.is_empty():
+		var patch_error := _check_road_patches(additions,final_patches)
+		if patch_error != "": return {"ok":false,"reason":patch_error}
 	var final_ribbons:Array[PackedVector2Array]=[]
 	for addition:Dictionary in additions:final_ribbons.append_array(preload("res://core/road_height.gd").surface_ribbons(addition))
 	var demolition:Array[int]=[]
@@ -947,22 +975,24 @@ func _visual_retaining_error(additions:Array)->String:
 	# only after a candidate finds solid contact in the reserved median.
 	return Center.visual_retaining_error(RoadGeometry.continuous_roads(roads),after,roads,additions)
 
-func _changed_surface_road_patches(additions: Array) -> Array:
+func _check_road_patches(additions: Array, surface_patches: Array) -> String:
+	const Height = preload("res://core/road_height.gd")
 	var before:=RoadJunctions.analyze(roads)
 	var previous: Dictionary={}
 	for patch: Dictionary in before.junctions+before.joins:
 		previous[patch.key]=patch.footprint
 	var after:=RoadJunctions.analyze(roads+additions)
-	var changed: Array=[]
 	for patch: Dictionary in after.junctions+after.joins:
-		# Covered underground patches pass below every surface record (E2).
-		if preload("res://core/road_height.gd").covered_at(float(patch.get("height_m",0))):continue
 		# Node keys include height; compare pavement, not mutable arm metadata or indices.
 		if previous.has(patch.key):
 			var old: PackedVector2Array=previous[patch.key]
 			if old==patch.footprint or Geometry2D.exclude_polygons(old,patch.footprint).is_empty():continue
-		changed.append(patch)
-	return changed
+		# A joining box may protrude beyond both legal ribbons. Covered junctions
+		# also require map admission but never displace a surface lot.
+		var error := map_error(patch.footprint,not Height.retaining_section(patch.height_m,patch.height_m))
+		if error != "": return error
+		if not Height.covered_at(patch.height_m):surface_patches.append(patch)
+	return ""
 
 func road_demolition_selection(id: int,point: Vector2,drag_to: Variant=null) -> Dictionary:
 	const Demolition=preload("res://core/road_demolition.gd")
@@ -1246,6 +1276,10 @@ func add_external_link(kind: String, points: PackedVector2Array, commit: bool = 
 	if kind not in ["rail","power","metro","water","sewage"]:
 		return {"ok":false,"reason":"지원하지 않는 기반 시설입니다. 도로는 add_road를 사용하세요"}
 	var error := RegionalExchange.path_error(points,width,height)
+	if error == "" and map_id != 0:
+		for i in range(1,points.size()):
+			error = map_error(points.slice(i-1,i+1),kind != "rail")
+			if error != "": break
 	if error != "": return {"ok":false,"reason":error}
 	var link := {"id":next_external_link_id,"kind":kind,"points":points.duplicate()}
 	if commit:

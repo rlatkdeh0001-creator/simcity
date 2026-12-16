@@ -7,6 +7,8 @@ const Grid=preload("res://core/road_grid_snap.gd")
 const Construction=preload("res://core/road_construction.gd")
 const Height=preload("res://core/road_height.gd")
 const Geometry=preload("res://core/road_geometry.gd")
+const CityMap=preload("res://core/city_map.gd")
+const BLOCKED_RED:=Color("d63a2f")
 var grid_frame: Dictionary={}
 var travel_dir:=0
 var center_tool:=false
@@ -58,6 +60,7 @@ var _preview_signature=null
 var _preview_cache:Dictionary={}
 var _legacy_signature=null
 var _legacy_valid:=false
+var legacy_reason:=""
 func _init(owner):owner_reference=weakref(owner)
 func cancel():
  clear_warning()
@@ -97,6 +100,12 @@ func cursor_preview() -> Dictionary:
  var center:=snap(view.pointer)
  var width:=width()
  var valid: bool=center.x>=0 and center.y>=0 and center.x<=view.city.width and center.y<=view.city.height
+ var reason:=""
+ if valid and view.city.map_id != 0:
+  var footprint:=PackedVector2Array()
+  for i in range(32):footprint.append(center+Vector2.from_angle(TAU*i/32)*width/2)
+  reason=view.city.map_error(footprint,target_height_m>=5)
+  valid=reason.is_empty()
  var probe:={"points":PackedVector2Array([center,center]),"width":width}
  var occupied: Array=[]
  for b in view.city.buildings:occupied.append(view.city.footprint(b))
@@ -104,7 +113,7 @@ func cursor_preview() -> Dictionary:
  for b in view.city.power.plants+view.city.water.facilities:occupied.append(view.city.power_plant_footprint(b))
  for shape in occupied:
   if view.city._polygon_road_distance(shape,probe)<-.0005:valid=false;break
- return {"center":center,"radius":width/2,"ok":valid,"snapped":not AngleSnap.connection(center,layer_roads()).is_empty()}
+ return {"center":center,"radius":width/2,"ok":valid,"reason":reason,"snapped":not AngleSnap.connection(center,layer_roads()).is_empty()}
 func cursor_ring(center: Vector2,radius: float) -> PackedVector2Array:
  var points:=PackedVector2Array()
  var lift:=Vector2(0,target_height_m*view.tile.x/4*sqrt(1.5)*view.map_zoom)
@@ -115,6 +124,10 @@ func draw_cursor(state: Dictionary):
  var edge:=Color("3ddc84") if state.ok else Color("ef5350")
  var fill:=edge;fill.a=.35
  var disc:=cursor_ring(state.center,state.radius)
+ if state.reason in [CityMap.LOCKED,CityMap.WATER]:
+  view.draw_colored_polygon(disc,BLOCKED_RED)
+  if state.reason==CityMap.LOCKED:_draw_prohibition()
+  return
  view.draw_colored_polygon(disc,fill);view.draw_polyline(disc,edge,2,true)
  if state.snapped:
   var ring:=cursor_ring(state.center,state.radius*1.33)
@@ -240,7 +253,7 @@ func _preview_plan() -> Dictionary:
  for lot in view.city.public_facilities.lots:obstacles.append(lot.polygon)
  var transit_generation:int=view.transit_view.generation if view.transit_view!=null else 0
  var below:bool=view.transit_view!=null and view.transit_view.underground
- var signature:=hash([below,target_height_m,start_height_m,kind,anchors,start_tangent,view.pointer,view.road_lanes,view.road_major_side,travel_dir,center_tool,grid_on(),grid_frame,view.city.get_instance_id(),view.city.width,view.city.height,view.city.roads,transit_generation,view.city.config.road_width,obstacles,view.city.power.plants,view.city.water.facilities])
+ var signature:=hash([below,target_height_m,start_height_m,kind,anchors,start_tangent,view.pointer,view.road_lanes,view.road_major_side,travel_dir,center_tool,grid_on(),grid_frame,view.city.get_instance_id(),view.city.width,view.city.height,view.city.roads,view.city.unlock_radius_m,transit_generation,view.city.config.road_width,obstacles,view.city.power.plants,view.city.water.facilities])
  if signature!=_preview_signature:
   _preview_signature=signature;preview_computations+=1;_preview_cache=_compute_preview()
  return _preview_cache
@@ -249,10 +262,12 @@ func legacy_preview(points:PackedVector2Array)->bool:
  for building in view.city.buildings:obstacles.append(view.city.footprint(building))
  for lot in view.city.public_facilities.lots:obstacles.append(lot.polygon)
  var transit_generation:int=view.transit_view.generation if view.transit_view!=null else 0
- var signature:=hash([points,view.road_lanes,view.city.get_instance_id(),view.city.roads,transit_generation,view.city.config.road_width,obstacles,view.city.power.plants,view.city.water.facilities])
+ var signature:=hash([points,view.road_lanes,view.city.get_instance_id(),view.city.roads,view.city.unlock_radius_m,transit_generation,view.city.config.road_width,obstacles,view.city.power.plants,view.city.water.facilities])
  if signature!=_legacy_signature:
   _legacy_signature=signature;preview_computations+=1
-  _legacy_valid=view.city.add_road(points,"local",false,view.road_lanes).ok
+  var result:Dictionary=view.city.add_road(points,"local",false,view.road_lanes)
+  _legacy_valid=result.ok
+  legacy_reason=result.get("reason","")
  return _legacy_valid
 func _compute_preview() -> Dictionary:
  var contact:=_automatic_contact()
@@ -460,13 +475,23 @@ func _center_preview(roads:Array)->Array[Dictionary]:
  result.sort_custom(func(a,b):return not Height.raised(a.road) and Height.raised(b.road))
  return result
 
+func _draw_prohibition():
+ # Follow the unsnapped pointer on the selected height plane, not the fitted endpoint.
+ var cursor:Vector2=view.screen(view.pointer)-Vector2(0,target_height_m*view.tile.x/4*sqrt(1.5)*view.map_zoom)
+ var center:=cursor+Vector2(-28 if cursor.x+44>view.get_viewport_rect().size.x else 28,24 if cursor.y<40 else -24)
+ view.draw_circle(center,16,Color.WHITE,true,-1,true)
+ view.draw_arc(center,12,0,TAU,48,BLOCKED_RED,4,true)
+ view.draw_line(center+Vector2(-9,9),center+Vector2(9,-9),BLOCKED_RED,4,true)
+
 func draw_preview():
  measurement_boxes.clear()
  if view.mode!="road" or kind=="legacy" or (view.get_viewport().gui_get_hovered_control()!=null and pending.is_empty()):return
  if anchors.is_empty():draw_cursor(cursor_preview());return
  var result:=_preview_plan()
  if result.points.size()<2:return
+ var reason:String=result.get("reason","") if not result.ok and view.city.map_id==1 else ""
  var colors:=preview_colors(result.ok,result.get("warning",false))
+ if reason in [CityMap.LOCKED,CityMap.WATER]:colors={"fill":BLOCKED_RED,"outline":BLOCKED_RED}
  var members:Array=result.get("center_preview",[])
  var compound:=not members.is_empty()
  if not compound:members=[{"road":result,"ribbon_polygons":result.ribbon_polygons,"arrow_polygons":result.arrow_polygons}]
@@ -483,6 +508,7 @@ func draw_preview():
    if shadow:view.draw_colored_polygon(ground,Color(0,0,0,.18))
    view.draw_colored_polygon(projected,colors.fill)
    projected.append(projected[0]);view.draw_polyline(projected,colors.outline,2,true)
+  if reason in [CityMap.LOCKED,CityMap.WATER]:continue
   for shape in member.arrow_polygons:
    var projected:=PackedVector2Array()
    for point in shape:projected.append(view.screen(point))
@@ -497,3 +523,4 @@ func draw_preview():
    var ground:Vector2=view.screen(point)
    view.draw_line(ground,ground-Vector2(0,(float(station.height_m)-2)*view.tile.x/4*sqrt(1.5)*view.map_zoom),colors.outline,2,true)
  draw_measurements(result)
+ if reason==CityMap.LOCKED:_draw_prohibition()

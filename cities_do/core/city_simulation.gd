@@ -221,6 +221,7 @@ func _make_delta(city)->Dictionary:
  var meta:Dictionary=_meta.duplicate(true)
  # Always a scalar, never a main-state export. Result money is a DELTA against this value.
  meta.funds=city.funds;delta.meta=meta
+ if city.map_id==1:delta.unlock_radius_m=city.unlock_radius_m
  var world:Dictionary={}
  for key:String in _world_dirty:world[key]=_world_value(city,key).duplicate(true)
  if not world.is_empty():delta.world=world
@@ -318,6 +319,7 @@ func _publish()->bool:
   if not existing:city.buildings.append(row)
   _by_id[id]=row;_published_ids[id]=true
  city.population.attach_read_view(result.population_view)
+ if city.map_id==1:city.update_unlock_radius(city.population.stats().population)
  city._commuting_summary=result.get("commuting_summary",{}).duplicate(true)
  if result.has("commuting_checkpoint"):_adapter_script._restore_object(city.commuting,result.commuting_checkpoint)
  city.transit_state=result.transit_state.duplicate(true)

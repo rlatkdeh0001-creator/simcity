@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="CITIES_DO · Construction Lab"
-run/main_scene="res://main.tscn"
+run/main_scene="res://new_game.tscn"
 config/features=PackedStringArray("4.6", "C#")
 [display]
 window/size/viewport_width=1280

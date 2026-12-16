@@ -56,6 +56,7 @@ static func capture(city, view: Dictionary) -> Dictionary:
 		# Revisions and resolved ratios aren't part of the worker's input journal.
 		var m: Dictionary = sections.model
 		m.city_name = city.city_name
+		m.unlock_radius_m = maxf(m.unlock_radius_m, city.unlock_radius_m)
 		m.road_topology_revision = city.road_topology_revision
 		m.next_external_link_id = city.next_external_link_id
 		# A create+remove pair can cancel out of the journal after consuming an ID.
@@ -78,6 +79,13 @@ static func _residual(value: Variant, step: float, tolerance: float = 0.0) -> bo
 static func _valid_model(m: Dictionary) -> bool:
 	if not m.has_all(["width","height","clock","funds","rng","appearance_rng","roads","buildings","next_id","next_road_id"]): return false
 	if m.width <= 0 or m.height <= 0 or not m.clock.get("game_seconds") is float or not is_finite(m.clock.game_seconds): return false
+	# S1 saves predating the official map have neither field, regardless of size.
+	if m.has("map_id") != m.has("unlock_radius_m"): return false
+	var map_id: int = m.get("map_id",0)
+	var radius: float = m.get("unlock_radius_m",0.0)
+	if map_id not in [0,1] or not is_finite(radius): return false
+	if map_id == 0 and radius != 0.0: return false
+	if map_id == 1 and (radius < Model.CityMap.radius(0) or radius > Model.CityMap.radius(int(Model.CityMap.data.unlock.population))): return false
 	if not Model.validate_transit_lines(m.get("transit_lines",[])).is_empty(): return false
 	if not Model.TransitRoutes.snapshot_error(m.get("transit_routes",[]),m.width,m.height).is_empty(): return false
 	var transit: Dictionary = m.get("transit_state",{})
@@ -177,7 +185,7 @@ static func restore(sections: Dictionary, restart_worker: bool) -> Dictionary:
 	for lot in m.get("public_facilities",{}).get("lots",[]):
 		if not layout.public_facilities.entries.has(lot.public_asset_id): return _failed("등록되지 않은 공공시설입니다.")
 	var geometry := {}
-	for key in ["config","roads","transit_routes","zone_designations"]:
+	for key in ["map_id","unlock_radius_m","config","roads","transit_routes","zone_designations"]:
 		if checkpoint.model.values.has(key): geometry[key] = checkpoint.model.values[key]
 	Adapter._restore_object(layout,{"values":geometry})
 	layout._update_zoning_for_road({})
