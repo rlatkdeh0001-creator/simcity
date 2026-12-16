@@ -66,6 +66,7 @@ func check_finance_placement_fifo():
  # Real worker gate: no synthetic busy flags or fabricated publication.
  for scenario in ["borrow", "repay", "rejected_borrow", "rejected_repay", "repay_then_short"]:
   var c=Model.new(100,100);c.population_enabled=false;c.happiness_enabled=false
+  c.evaluate_milestones(1000) # Earn the fire station before setting the scenario's cash.
   c.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
   if scenario in ["repay","rejected_repay","repay_then_short"]:c.set_loan_amount(30000)
   c.funds=0 if scenario in ["borrow","rejected_borrow"] else (20000 if scenario=="rejected_repay" else 30000)
@@ -97,6 +98,7 @@ func check_finance_placement_fifo():
 func check_finance_utility_fifo():
  for repay:bool in [false,true]:
   var c=Model.new(100,100);c.population_enabled=false;c.happiness_enabled=false
+  c.evaluate_milestones(1000) # Earn the fire station before setting the scenario's cash.
   c.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
   c.buildings.append({"id":1,"x":20,"y":48,"size":2,"level":1,"zone":"residential","power_demand_kw":800.0});c.next_id=2
   c.power.add_wire(PackedVector2Array([c.power.ports[0].position,Vector2(96,200)]))
@@ -127,6 +129,7 @@ func check_finance_utility_fifo():
 func check_idle_finance_fifo():
  for finance_first:bool in [true,false]:
   var c=Model.new(100,100);c.population_enabled=false;c.happiness_enabled=false
+  c.evaluate_milestones(1000) # Earn the fire station before setting the scenario's cash.
   c.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
   c.funds=0;c.enable_simulation_worker();c.simulation.worker.Suspend()
   check(c.simulation.is_ready(),"idle FIFO worker ready")

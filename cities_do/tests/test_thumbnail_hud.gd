@@ -44,7 +44,7 @@ func check_cards(game):
    verify(image is TextureRect and image.texture!=null and image.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED,str(card.name)+" real image covers the whole button without distortion")
    verify(card.size.x>=128 and card.size.y>=96,str(card.name)+" C card minimum size")
    verify(band is Panel and caption is Label and caption.text==card.get_meta("asset_name") and caption.get_theme_font_size("font_size")>=18,str(card.name)+" bottom name band and readable real name")
-   if band is Panel:verify(band.get_theme_stylebox("panel").bg_color.a>.5 and band.get_theme_stylebox("panel").bg_color.a<1,str(card.name)+" dark translucent name band")
+   if band is Panel:verify(band.get_theme_stylebox("panel").bg_color==Color("142b37"),str(card.name)+" opaque name band")
    var id: String=card.get_meta("thumbnail_asset_id")
    game.public_controller.cancel()
    if id==RAIL_SAMPLE_ID:
@@ -56,7 +56,7 @@ func check_cards(game):
    card.pressed.emit()
    await process_frame
    var windows: Array=game.find_children("ServiceAssetPreview","Window",true,false)
-   if entry.get("engine","")=="landmark":
+   if entry.get("engine","")=="landmark" or game.city.facility_stage(id)>0:
     verify(card.disabled and windows.is_empty() and game.public_controller.asset_id.is_empty(),id+" locked card cannot be force activated")
    elif game.city.public_facilities.price(id)>game.city.utility_balance():
     verify(windows.is_empty() and game.mode!="public_placement" and game.public_controller.asset_id.is_empty() and game.money_toast!=null and game.money_toast.visible,str(card.name)+" insufficient funds blocks ghost and shows approved card bubble")

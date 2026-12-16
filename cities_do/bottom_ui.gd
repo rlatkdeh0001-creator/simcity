@@ -38,6 +38,7 @@ var editing_city_name:=false
 var monthly_balance: Variant=null
 var status_cache: Dictionary={}
 var observed_city
+var milestone_notice
 var hud_refresh_count:=0
 var utility_popup: PopupPanel
 var utility_content: Control
@@ -133,6 +134,7 @@ func label(text: String, size_value: int = 18) -> Label:
 func icon(kind: String) -> Texture2D:
  var body := ""
  match kind:
+  "lock": body='<path d="M5 10V7a7 7 0 0 1 14 0v3h2v13H3V10zm4 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/>'
   "banknote": body='<g fill="none" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1" stroke="#edf4f5"/><circle cx="12" cy="12" r="3" stroke="#36b7ff"/></g>'
   "build": body='<path d="M2 11 12 2 22 11h-3v11h-5v-7h-4v7H5V11z"/>'
   "road": body='<path d="m7 2-5 20h8v-4h4v4h8L17 2h-4v4h-2V2zm4 7h2v5h-2z" fill-rule="evenodd"/>'
@@ -370,6 +372,8 @@ func build_bottom_hud():
  root.add_child(budget_window)
  budget_window.closed.connect(func():
   if economy_button.is_inside_tree():economy_button.grab_focus())
+ milestone_notice=preload("res://core/milestone_notice.gd").new(self)
+ root.add_child(milestone_notice)
 
 func open_budget():
  activate_tool("select");cancel_demolition_drag();drawing=false;stroke.clear();panning=false
@@ -378,6 +382,7 @@ func open_budget():
  budget_window.open(city)
 
 func _input(event):
+ if milestone_notice!=null and milestone_notice.visible:return
  if overview!=null and overview.visible:
   if event is InputEventMouse and map_button.get_global_rect().has_point(event.position):return
   if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
@@ -504,6 +509,9 @@ func build_status_row(box: VBoxContainer) -> Control:
   button.add_theme_constant_override("icon_max_width",18)
   for state in ["normal","hover","pressed"]:
    var background:=style(Color("152d3b") if state=="normal" else Color("244958"),Color("38515e"))
+   if button==pause_button and state=="pressed":
+    background.bg_color=Color("36b7ff")
+    button.add_theme_color_override("icon_pressed_color",Color("142b37"))
    background.content_margin_left=4;background.content_margin_right=4
    background.content_margin_top=3;background.content_margin_bottom=3
    button.add_theme_stylebox_override(state,background)
@@ -633,11 +641,14 @@ func toggle_speed():
 func bind_status_events():
  if observed_city==city:return
  if observed_city!=null:
+  observed_city.milestone_reached.disconnect(on_milestone_reached)
+  milestone_notice.reset()
   for event in ["funds_changed","society_changed","city_name_changed","economic_changed"]:
    if observed_city.is_connected(event,refresh_status):observed_city.disconnect(event,refresh_status)
   if observed_city.clock.minute_changed.is_connected(refresh_status):observed_city.clock.minute_changed.disconnect(refresh_status)
   if observed_city.clock.day_changed.is_connected(on_game_day_changed):observed_city.clock.day_changed.disconnect(on_game_day_changed)
  observed_city=city
+ city.milestone_reached.connect(on_milestone_reached)
  if budget_window!=null:budget_window.bind_model(city)
  for event in ["funds_changed","society_changed","city_name_changed","economic_changed"]:city.connect(event,refresh_status)
  city.clock.minute_changed.connect(refresh_status)
@@ -645,9 +656,13 @@ func bind_status_events():
  status_cache.clear()
  monthly_balance=null
 
+func on_milestone_reached(stage:int,_title:String,_grant:int):
+ milestone_notice.enqueue(stage)
+ refresh_status()
+
 func refresh_status():
  if money==null:return
- # Reuse the existing feedback slot: no unapproved modal/layout is introduced.
+
  if hud!=null:
   if city.loans.bankrupt:message="파산 · 게임 오버"
   elif city.loans.negative_days>=int(city.loans.config.warning_days):message="재정 경고 · 연속 적자 %d개월"%city.loans.negative_days
@@ -659,8 +674,11 @@ func refresh_status():
  var stats: Dictionary=city.population.stats()
  var demand: Dictionary=city.population.demand(city.buildings)
  var snapshot: Dictionary={"name":city.city_name,"funds":city.funds,"available":city.utility_balance(),"date":city.clock.caption(),"stats":stats,"demand":demand,"balance":monthly_balance,"happiness":city.happiness.average_value()}
- if chosen=="park" and drawer.visible:update_landmark_cards()
- if snapshot==status_cache:return
+ snapshot.stage=city.progress.stage
+ if snapshot==status_cache:
+  # Landmark conditions (e.g. a park demolition) can change without a cash event.
+  if chosen=="park" and drawer.visible:update_asset_cards()
+  return
  hud_refresh_count+=1
  if snapshot.name!=status_cache.get("name"):city_name_button.text=snapshot.name
  if snapshot.funds!=status_cache.get("funds"):money.text=city.Economy.format_amount(city.funds)
@@ -678,7 +696,7 @@ func refresh_status():
   balance_label.text="—" if monthly_balance==null else ("−" if monthly_balance<0 else "+")+city.Economy.format_amount(absi(monthly_balance))+"/월"
   balance_label.add_theme_color_override("font_color",INK if monthly_balance==null else (Color("ff6b6b") if monthly_balance<0 else Color("5fd38a")))
  status_cache=snapshot.duplicate(true)
- update_asset_affordability()
+ update_asset_cards()
 
 func set_monthly_balance(value: Variant):
  # Legacy presentation fixtures only; production refresh reads the actual closed ledger.
@@ -919,7 +937,6 @@ func finish_drawer(key:String,heading:VBoxContainer):
    if entry.engine!="landmark":continue
    var card:=make_asset_button(entry,select_public_asset.bind(str(entry.id)))
    card.name="Landmark_"+str(entry.id);drawer_box.add_child(card)
-  update_landmark_cards()
  if key=="transport":
   build_transport_row(drawer_box,transport_tab)
   transport_content_minimum=drawer_box.get_combined_minimum_size()
@@ -1043,9 +1060,11 @@ func fit_preview():
 
 func _process(delta: float):
  if dock==null: return
+ if milestone_notice.visible:return
  bulldozer.set_pressed_no_signal(mode=="demolish")
  var simulated_delta := 0.0 if paused else delta*simulation_speed
  super._process(simulated_delta)
+
  hud.visible=not message.is_empty()
  info.visible=building_info_fits()
  elapsed+=delta
@@ -1071,6 +1090,8 @@ func capture():
  get_tree().quit(0 if error==OK else 1)
 
 func _unhandled_input(event):
+ if milestone_notice!=null and milestone_notice.visible:
+  get_viewport().set_input_as_handled();return
  if overview!=null and overview.visible:
   get_viewport().set_input_as_handled();return
  if route_warning_open() or (budget_window!=null and budget_window.visible):
@@ -1091,6 +1112,8 @@ func _unhandled_input(event):
  super._unhandled_input(event)
 
 func _unhandled_key_input(event):
+ if milestone_notice!=null and milestone_notice.visible:
+  get_viewport().set_input_as_handled();return
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
   if route_overlay.visible:
    if not event.echo:cancel_route_overlay_action()
@@ -1147,18 +1170,20 @@ func show_asset_info(card):
   key.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;value.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;unit.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
  asset_info.size=asset_info.get_combined_minimum_size();position_asset_info();asset_info.show();fit_asset_info.call_deferred()
 
-func update_landmark_cards():
- if drawer_box==null:return
- for card in drawer_box.get_children():
-  if not (card is Button and str(card.name).begins_with("Landmark_")):continue
-  var reason:String=city.public_facilities.locked_reason(card.get_meta("thumbnail_asset_id"))
-  card.disabled=not reason.is_empty();card.tooltip_text=reason
+func sync_asset_card(card:ThumbnailButton):
+ var id:String=card.get_meta("thumbnail_asset_id")
+ if not city.public_facilities.entries.has(id):return
+ var reason:String=city.public_facilities.locked_reason(id)
+ var stage:int=city.facility_stage(id)
+ var population:String=city.Economy.format_number(int(city.Progress.Milestones.data[stage].residents)) if stage>city.progress.stage else ""
+ card.set_lock(not reason.is_empty(),population,icon)
+ if city.public_facilities.entries[id].engine=="landmark":card.tooltip_text=reason
+ card.set_unaffordable(city.public_facilities.price(id)>city.utility_balance())
 
-func update_asset_affordability():
+func update_asset_cards():
  if drawer_box==null:return
  for card in drawer_box.find_children("*","Button",true,false):
-  var id: String=str(card.get_meta("thumbnail_asset_id",""))
-  if card is ThumbnailButton and city.public_facilities.entries.has(id):card.set_unaffordable(city.public_facilities.price(id)>city.utility_balance())
+  if card is ThumbnailButton:sync_asset_card(card)
 func clear_money_toast():
  if money_toast!=null:money_toast.hide()
  if money_toast_timer!=null:money_toast_timer.stop()
@@ -1194,16 +1219,19 @@ func position_money_toast():
  money_toast.global_position=Vector2(clampf(rect.get_center().x-money_toast.size.x/2,8,viewport_size.x-money_toast.size.x-8),maxf(8,rect.position.y-money_toast.size.y-10))
  money_toast.set_meta("tail_x",clampf(rect.get_center().x-money_toast.global_position.x,10,money_toast.size.x-10));money_toast.queue_redraw()
 
-func make_asset_button(entry: Dictionary,action: Callable) -> Button:
+func asset_thumbnail(entry: Dictionary) -> ThumbnailButton:
  if thumbnail_manifest.is_empty():thumbnail_manifest=JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/thumbnails/manifest.json"))
  var item=ThumbnailButton.new()
  var preview_path: String=thumbnail_manifest.get(str(entry.id),{}).get("thumbnail",str(entry.preview))
  item.set_asset(entry,preview_path)
+ return item
+
+func make_asset_button(entry: Dictionary,action: Callable) -> Button:
+ var item:=asset_thumbnail(entry)
  item.tooltip_text="" # Approved image/CSV bubble below replaces the old native text tooltip.
  item.mouse_entered.connect(show_asset_info.bind(item))
  item.mouse_exited.connect(hide_asset_info)
- if city.public_facilities.entries.has(str(entry.id)):
-  item.set_unaffordable(city.public_facilities.price(str(entry.id))>city.utility_balance())
+ sync_asset_card(item)
  item.pressed.connect(func():
   if not item.disabled:action.call())
  return item

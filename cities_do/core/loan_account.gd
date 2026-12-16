@@ -19,16 +19,14 @@ func evaluate_day(day:int,balance:float):
   if negative_days>=int(config.bankruptcy_days):bankrupt=true;break
 var interest_total:=0.0
 var forced_repayment_total:=0.0
-func monthly_interest(residents:int)->float:
- var rate:float=config.base_annual_rate
- for i in range(config.preferred_population.size()):
-  if residents>=int(config.preferred_population[i]):rate=float(config.preferred_annual_rates[i])
+func monthly_interest(residents:int,stage:int=0)->float:
+ var rate:=preload("res://core/city_progress.gd").preferred_rate(stage,residents,config.base_annual_rate)
  var preferred:=minf(principal,credit_limit(residents)*float(config.preferred_fraction))
  return (preferred*rate+(principal-preferred)*float(config.base_annual_rate))/float(config.months_per_year)
-func settle_day(day:int,residents:int)->Dictionary:
+func settle_day(day:int,residents:int,stage:int=0)->Dictionary:
  var result:Dictionary={"posted":0,"interest":0.0,"forced_repayment":0.0,"days":0}
  while last_day<day:
-  var interest:=monthly_interest(residents)
+  var interest:=monthly_interest(residents,stage)
   var repayment:=maxf(0,principal-credit_limit(residents))*float(config.excess_repayment_fraction)
   principal-=repayment
   interest_total+=interest;forced_repayment_total+=repayment
@@ -48,8 +46,8 @@ func change(target:float,residents:int,available:float)->Dictionary:
  if difference<0 and -difference>maxf(0,available)+.00000001:return {"ok":false,"code":"insufficient_funds","reason":"상환 자금 부족"}
  principal=target
  return {"ok":true,"posted":post(difference)}
-func status(residents:int)->Dictionary:
+func status(residents:int,stage:int=0)->Dictionary:
  var command:Dictionary=last_command_result.duplicate(true);command.make_read_only()
- var result:Dictionary={"negative_days":negative_days,"evaluated_day":evaluated_day,"bankrupt":bankrupt,"warning":negative_days>=int(config.warning_days),"principal":principal,"limit":credit_limit(residents),"carry":carry,"slider_step":config.slider_step,"interest_total":interest_total,"forced_repayment_total":forced_repayment_total,"last_day":last_day,"monthly_interest":monthly_interest(residents),"last_command_result":command}
+ var result:Dictionary={"negative_days":negative_days,"evaluated_day":evaluated_day,"bankrupt":bankrupt,"warning":negative_days>=int(config.warning_days),"principal":principal,"limit":credit_limit(residents),"carry":carry,"slider_step":config.slider_step,"interest_total":interest_total,"forced_repayment_total":forced_repayment_total,"last_day":last_day,"monthly_interest":monthly_interest(residents,stage),"last_command_result":command}
  result.make_read_only()
  return result

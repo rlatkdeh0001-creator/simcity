@@ -14,7 +14,9 @@ class Census extends "res://core/population.gd":
  func stats()->Dictionary:
   var result:=super.stats();result.population=25000;return result
 func fund_city(city):
- city.population=Census.new();city.funds=1000000
+ city.population=Census.new()
+ city.evaluate_milestones(city.population.stats().population)
+ city.funds=1000000
 func place_initial(city,cursor:Vector2)->Dictionary:
  var prerequisite:Dictionary={"id":99,"kind":"bus"}
  city.transit_lines.append(prerequisite)

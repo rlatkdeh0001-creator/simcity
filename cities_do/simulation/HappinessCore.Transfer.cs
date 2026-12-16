@@ -91,5 +91,6 @@ public partial class HappinessCore
         _elapsed=checkpoint["elapsed"].AsDouble();_nextDay=checkpoint["next_day"].AsDouble();_bucket=(int)checkpoint["bucket"].AsInt64();
         _assigned=checkpoint["assigned"].AsBool();_cityHappiness=checkpoint["city_happiness"];
         _targetCache.Clear();_cityReadSources.Clear();
+        _restoreCardEffects=true;
     }
 }

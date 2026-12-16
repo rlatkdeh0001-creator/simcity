@@ -4,6 +4,7 @@ static func populate(game)->Array[Dictionary]:
  if game.city.simulation!=null:game.city.simulation.shutdown()
  game.city=load("res://core/city_model.gd").new(100,100,42)
  game.city.population_enabled=false;game.city.happiness_enabled=false;game.paused=true
+ game.city.evaluate_milestones(5000)
  game.map_zoom=.65;game.origin=Vector2(620,-100)
  var results:Array[Dictionary]=[]
  results.append(game.city.add_road(PackedVector2Array([Vector2(2,40),Vector2(94,40)]),"local",true,4))

@@ -13,6 +13,7 @@ func run():
   verify(city.public_facilities.entries.size()==43,"thirty-nine existing facilities plus four landmarks, excluding hydro")
   verify(city.public_facilities.has_method("place"),"public placement commits real geometry and charges construction cost")
   if city.public_facilities.has_method("place"):
+   city.evaluate_milestones(1000);city.funds=50000
    city.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
    var result: Dictionary=city.public_facilities.place("fire-station",Vector2(12,35),0)
    verify(result.ok and city.public_facilities.lots.size()==1,"6x6 fire station places adjacent to local road")
@@ -26,6 +27,7 @@ func run():
  quit(1 if failures else 0)
 func town():
  var city=preload("res://core/city_model.gd").new(100,100,42)
+ city.evaluate_milestones(25000)
  city.population_enabled=false;city.funds=1000000
  city.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
  return city
@@ -95,6 +97,7 @@ func check_utilities():
   verify(city.power.plants.is_empty() and city.water.facilities.is_empty(),id+" creates no infinite water or unfuelled generation/processing")
 func check_diagonal():
  var city=preload("res://core/city_model.gd").new(100,100,42)
+ city.evaluate_milestones(1000)
  city.add_road(PackedVector2Array([Vector2(20,30),Vector2(80,70)]),"local",true,4)
  var tested:=false
  for frame in city.zoning_grid.frames.values():

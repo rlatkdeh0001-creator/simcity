@@ -33,6 +33,16 @@ public partial class PopulationState : RefCounted
     private double _workingAge, _commercialRatio, _industrialRatio, _birthProbability;
     private int[] _commercial=new int[5], _industrial=new int[5];
     private double[] _weights=new double[5], _educationMinAges=new double[5];
+    private decimal _businessGrowth=1m, _businessTax=1m;
+    private double _lowEducationInflow=1;
+    // Derived from the active slots, not part of population or tax checkpoints.
+    public void ApplyCityCards(D modifiers)
+    {
+        _businessGrowth=modifiers.TryGetValue("business_growth",out var growth)?TaxNumber(growth):1m;
+        _businessTax=modifiers.TryGetValue("business_tax",out var tax)?TaxNumber(tax):1m;
+        _lowEducationInflow=modifiers.TryGetValue("immigration",out var inflow)?inflow.AsDouble():1;
+        _managedDemand=null;
+    }
     public string Echo(string value)=>value;
     public void Initialize(long seed){_rng.Seed=unchecked((ulong)(seed^0x71294));InvalidateManagedSnapshots();}
     public RandomNumberGenerator GetRng()=>_rng;
@@ -86,6 +96,14 @@ public partial class PopulationState : RefCounted
     {
         double total=0; foreach(double w in _weights) total+=w;
         double roll=_rng.Randf()*total;
+        // Scale the probability of stages 0/1, not the whole admission quota.
+        // Remap a single draw to preserve the relative weights within each group.
+        if(_lowEducationInflow!=1 && total>0)
+        {
+            double low=_weights[0]+_weights[1], boosted=Math.Clamp(low*_lowEducationInflow,0,total);
+            if(boosted==total)return roll*low<total*_weights[0]?0:1;
+            roll=roll<boosted?roll*low/boosted:low+(roll-boosted)*(total-low)/(total-boosted);
+        }
         for(int stage=0;stage<5;stage++) { roll-=_weights[stage]; if(roll<0)return stage; }
         return 4;
     }
@@ -334,7 +352,7 @@ public partial class PopulationState : RefCounted
     private D DemandResult()
     {
         var result=UntaxedDemandResult();
-        if(_taxEnabled)foreach(string zone in Zones)result[zone]=TaxNewBuildingDemand(zone,Int(result,zone));
+        if(_taxEnabled||_businessGrowth!=1m)foreach(string zone in Zones)result[zone]=TaxNewBuildingDemand(zone,Int(result,zone));
         return result;
     }
     private D UntaxedDemandResult()

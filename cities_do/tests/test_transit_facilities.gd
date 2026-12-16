@@ -47,6 +47,7 @@ func run():
   other.population_enabled=false;other.happiness_enabled=false
   other.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
   var depth:float=other.public_facilities.entries[id].depth
+  if id=="park-large-8x8":other.evaluate_milestones(5000)
   var placed:Dictionary=other.public_facilities.place(id,Vector2(30,37.5-depth/2),0,true)
   check(placed.ok,"facility placement "+id)
   if id=="subway-entrance-01":

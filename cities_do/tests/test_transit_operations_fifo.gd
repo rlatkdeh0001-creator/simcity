@@ -12,6 +12,7 @@ func mutate_park(city,id:int):
  city._simulation_world_changed()
 func test_bus_facility_fifo():
  var city=load("res://tests/test_scheduled_buses.gd").fixture(4)
+ city.evaluate_milestones(5000)
  city.create_transit_line("bus",city.public_facilities.lots.map(func(lot):return lot.id),{"dwell_seconds":1.0})
  city.enable_simulation_worker()
  for i in range(3):city.simulation.resume();city.advance_society(2);city.simulation.validation_publish()

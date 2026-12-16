@@ -87,6 +87,7 @@ static func _valid_model(m: Dictionary) -> bool:
 	if map_id == 0 and radius != 0.0: return false
 	if map_id == 1 and (radius < Model.CityMap.radius(0) or radius > Model.CityMap.radius(int(Model.CityMap.data.unlock.population))): return false
 	if not Model.validate_transit_lines(m.get("transit_lines",[])).is_empty(): return false
+	if m.has("progress") and not Model.Progress.valid(m.progress,m.get("transit_lines",[])): return false
 	if not Model.TransitRoutes.snapshot_error(m.get("transit_routes",[]),m.width,m.height).is_empty(): return false
 	var transit: Dictionary = m.get("transit_state",{})
 	if not transit.get("seconds") is float or not is_finite(transit.seconds): return false

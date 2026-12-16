@@ -16,7 +16,7 @@ static func trading_partners(utilities)->int:
 static func availability(city,entry:Dictionary)->String:
  for lot:Dictionary in city.public_facilities.lots:
   if lot.public_asset_id==entry.id:return "도시에 이미 건설한 랜드마크입니다"
- if int(city.population.stats().population)<int(entry.population):return "인구 %s명부터 건설할 수 있습니다"%city.Economy.format_number(int(entry.population))
+ # PublicFacilities checks the retained milestone. Only the extra conditions are live.
  var total:=0
  match entry.requirement:
   "parks":

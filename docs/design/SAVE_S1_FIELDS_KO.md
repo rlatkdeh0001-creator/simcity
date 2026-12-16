@@ -4,11 +4,12 @@
 
 ## 구현 전 분류표
 
-상위 65개 및 하위 객체의 스크립트 변수 기준. 저장 쪽 객체는 아래 행에서 한 번 더 거른다. `population`, `happiness`는 별도 구획이며 `core`는 객체가 아니라 기존 체크포인트 값만 나타낸다. 다시 계산은 새 생성자 바인딩, 임시 상태 폐기도 포함한다.
+상위 및 하위 객체의 스크립트 변수 기준. 저장 쪽 객체는 아래 행에서 한 번 더 거른다. `population`, `happiness`는 별도 구획이며 `core`는 객체가 아니라 기존 체크포인트 값만 나타낸다. 다시 계산은 새 생성자 바인딩, 임시 상태 폐기도 포함한다.
 
 |객체|저장|다시 계산|
 |---|---|---|
 |도시 기본|difficulty city_name funds width height appearance_rng rng config clock population_enabled happiness_enabled|catalog simulation _detached_worker|
+|도시 진행 F2|`progress`: 최고 단계 `stage`, 지급 단계 `paid`, `slots`별 마지막 카드 `id`·활성 `active`·교체 잠금 잔여 개월 `remaining`|카드 효과·시설 잠금·대출 우대율은 JSON에서 재계산. 구 저장은 0단계에서 첫 인구 갱신으로 판정. 재생하지 않는 알림은 저장하지 않는다.|
 |도시 공간|buildings roads road_topology_revision zone_designations next_id next_road_id external_infrastructure next_external_link_id public_facilities|zoning_grid zoning_lattices road_crosswalks road_stop_lines intersection_regions road_pavement road_asphalt road_medians road_lane_marks road_branch_edge_marks road_direction_arrows junction_pavement junction_asphalt junctions road_joins road_visuals|
 |도시 운행·성장|transit_routes next_transit_route_id transit_lines next_transit_line_id transit_state population happiness commuting _commuting_generation society_elapsed development_elapsed development_cursor|_commuting_summary _labor_world_dirty society_frozen_cycles|
 |도시 경제·망|loans _treasury_recovered _tax_production _tax_day_economy economic_ledger _upkeep_day _upkeep_per_day power water utilities|_loan_view|

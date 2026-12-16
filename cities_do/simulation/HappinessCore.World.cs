@@ -167,13 +167,19 @@ public partial class HappinessCore
     }
     public int DistanceScore(double metres)=>!double.IsFinite(metres)||metres>6000.00001?0:Math.Max(5,11-Math.Max(1,(int)Math.Ceiling((metres-.00001)/1000)));
     private int Demand(Building b,string kind,int school)=>kind=="fire"?1:kind=="education"?People(b.Id).Students[school]:People(b.Id).Count;
-    private void AssignServices()
+    private void AssignServices(bool educationOnly=false)
     {
-        _assignments.Clear();_assigned=true;
-        foreach(string kind in new[]{"health","police","fire","education"})
+        if(educationOnly)
+        {
+            foreach(var key in _assignments.Keys.Where(k=>k.Kind=="education").ToArray())_assignments.Remove(key);
+        }
+        else _assignments.Clear();
+        _assigned=true;
+        foreach(string kind in educationOnly?new[]{"education"}:new[]{"health","police","fire","education"})
         for(int school=0;school<(kind=="education"?4:1);school++)
         {
-            var remaining=_facilities.Values.Where(f=>f.Kind==kind&&(kind!="education"||f.School==school)).ToDictionary(f=>f.Id,f=>f.Capacity);
+            double scale=kind=="education"?_cards.SchoolCapacity:1;
+            var remaining=_facilities.Values.Where(f=>f.Kind==kind&&(kind!="education"||f.School==school)).ToDictionary(f=>f.Id,f=>f.Capacity*scale);
             var pairs=new List<(double Distance,long Building,long Facility)>();
             foreach(var f in _facilities.Values.Where(f=>remaining.ContainsKey(f.Id)))foreach(var b in ServiceCandidates(f))
             {
@@ -246,7 +252,12 @@ public partial class HappinessCore
     // Both owners treat the factor snapshot as read-only. Inspect, Preview and
     // checkpoints still copy it; the worker publishes a separate immutable map.
     private static void SetTarget(State state,BuildingScore score){state.Target=score.Target;state.Factors=score.Factors;}
-    private bool Qualifies(Building b,State s)=>s.Initialized&&b.Power&&b.Water&&People(b.Id).Count>0&&b.Level<5&&s.Actual>=(_population?.TaxGrowthThreshold(b.Zone,b.Level+1,40+b.Level*10)??40+b.Level*10);
+    private bool Qualifies(Building b,State s)
+    {
+        if(!s.Initialized||!b.Power||!b.Water||People(b.Id).Count<=0||b.Level>=5)return false;
+        double baseline=40+b.Level*10+_growthThresholdDelta;
+        return s.Actual>=(_population?.TaxGrowthThreshold(b.Zone,b.Level+1,baseline)??baseline);
+    }
     private bool ObserveOutage(Building b,State s)
     {
         if(!b.Power||!b.Water)
@@ -331,6 +342,7 @@ public partial class HappinessCore
         using Variant upgradeRows=upgrades,updateRows=updates;
         if(!double.IsFinite(seconds)||seconds<=0)return new D {["upgrades"]=upgradeRows,["updates"]=updateRows};
         using var keys=new InspectKeys();
+        _restoreCardEffects=false;
         _elapsed+=seconds;RefreshGroups();
         // Supply snapshots are observations at the accepted tick's endpoint. Earlier
         // housing decisions see the previous supply and the decay at their boundary.
@@ -351,6 +363,10 @@ public partial class HappinessCore
                 if(atDay&&transition&&s.Outage==null)(repairedAtDay??=new()).Add(b.Id);
             }
             else ObserveGrowth(b,s);
+            // Since is the persisted origin of earned growth time. Credit only
+            // this eligible interval, not the hold earned before the card edit.
+            if(_businessGrowthRate!=1 && s.Since.HasValue && !s.Pending && b.Zone is "commercial" or "industrial")
+                s.Since-=seconds*(_businessGrowthRate-1);
         }
         if(atDay)AdvanceHappinessDay(updates,repairedAtDay,keys);
         var prepared=PrepareBucket(_buckets[_bucket]);int preparedIndex=0;

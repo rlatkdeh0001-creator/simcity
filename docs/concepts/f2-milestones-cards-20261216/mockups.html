@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>F2 시안 — 단계 도달 알림 · 잠긴 시설 표시 · 정책 카드 화면 (2026-12-16)</title>
+<link rel="stylesheet" href="mock/fonts.css">
+<script src="mock/layout.js"></script>
+<style>
+:root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff;--red:#d63a2f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg)}
+body{font-family:"GameKR","Malgun Gothic",sans-serif;color:var(--ink);font-size:20px}
+#stage{position:absolute;left:0;top:0;background-position:left top;background-repeat:no-repeat}
+#ui{position:absolute;left:0;top:0}
+.abs{position:absolute}
+.panel{position:absolute;background:var(--bg);border:2px solid var(--line);border-radius:8px}
+.row{display:flex;flex-direction:row;align-items:center}
+.colm{display:flex;flex-direction:column}
+.fill{flex:1 1 0;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:7px;white-space:nowrap;overflow:hidden;color:var(--ink);flex:none}
+.btn.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.sel{border:3px solid var(--acc)}
+.chip{display:flex;align-items:center;gap:8px;padding:0 12px;height:44px;background:var(--bg);border:2px solid var(--line);border-radius:8px;white-space:nowrap;flex:none}
+.ph{background:var(--line);border:2px dashed var(--ink);border-radius:4px;flex:none}
+.ic{flex:none;display:block}
+.num{font-size:22px;line-height:28px;font-weight:700;white-space:nowrap}
+.big{font-size:30px;line-height:38px;font-weight:700;white-space:nowrap}
+.t18{font-size:18px;line-height:24px}
+.t20{font-size:20px;line-height:26px}
+.b22{font-size:22px;line-height:28px;font-weight:700;white-space:nowrap}
+.nw{white-space:nowrap}
+.tag{position:absolute;padding:4px 12px;border:1px dashed var(--ink);border-radius:6px;background:var(--bg);font-size:18px;line-height:24px;white-space:nowrap}
+.tag b{color:var(--acc);margin-right:10px}
+/* thumbnail card = asset_thumbnail_button.gd (128x96, 2px border, 28px name band) */
+.card{position:relative;width:128px;height:96px;border:2px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden;flex:none}
+.card>img{position:absolute;left:0;top:0;width:124px;height:92px;object-fit:cover;display:block}
+.band{position:absolute;left:0;right:0;bottom:0;height:28px;background:var(--bg);font-size:18px;line-height:28px;text-align:center;white-space:nowrap;overflow:hidden}
+.badge{position:absolute;left:0;right:0;top:0;height:32px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:4px;font-size:18px;line-height:24px;font-weight:700;white-space:nowrap}
+.sep{width:2px;align-self:stretch;background:var(--line);flex:none}
+.ovr{position:absolute;border:3px solid var(--acc);border-radius:8px;background:transparent}
+.dot{position:absolute;width:16px;height:16px;border-radius:8px;background:var(--acc);border:2px solid var(--bg)}
+.scroll{overflow:hidden;position:relative}
+.pc{border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+.pc.act{border:3px solid var(--acc)}
+.pro,.con{display:flex;align-items:flex-start;gap:6px;font-size:18px;line-height:24px}
+#selfcheck{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui"></div>
+<pre id="selfcheck"></pre>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var v=(q.get('v')||'A').toUpperCase();if(['A','B','C'].indexOf(v)<0)v='A';
+var sc=q.get('s');if(['1','2','3'].indexOf(sc)<0)sc='1';
+var W=window.innerWidth,H=window.innerHeight,key=W+'x'+H;
+if(!LAYOUT.sizes[key]){key='1920x1080';W=1920;H=1080}
+var L=LAYOUT.sizes[key],TOP=L.dock_top,HUD=L.hud,S1=LAYOUT.s1,S2=LAYOUT.s2,P=LAYOUT.pol,small=W<1600;
+var VN={'1':{A:'A 가운데 창 · 게임 멈춤',B:'B 위쪽 띠 · 멈춤 없음 · 10초 뒤 닫힘',C:'C 오른쪽 칸 · 멈춤 없음 · 닫을 때까지'},
+ '2':{A:'A 회색 그림 + 자물쇠 + 필요 인구',B:'B 그림 그대로 + 단계 아이콘·번호',C:'C 그림 없음 + 필요 인구 + 진행 막대'},
+ '3':{A:'A 그림 카드 격자',B:'B 글자·색 띠만 (그림 없음)',C:'C 목록 + 큰 그림 상세'}};
+var st0=document.getElementById('stage');st0.style.width=W+'px';st0.style.height=H+'px';
+var BGF='mock/bg-'+(sc==='3'?'s3':'city')+'-'+W+'.png';st0.style.backgroundImage='url('+BGF+')';
+var ui=document.getElementById('ui');ui.style.width=W+'px';ui.style.height=H+'px';
+// icons: bottom_ui.gd:133-172 icon() bodies; game ink #e4eef1 / #152d3b drawn as #edf4f5 / #142b37. 'lock','up','down' are NEW (proposal).
+var IC={people:'<circle cx="9" cy="6" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 22v-7a8 8 0 0 1 16 0v7zm17 0v-7a9 9 0 0 0-1-3 6 6 0 0 1 6 6v4z"/>',
+ banknote:'<g fill="none" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1" stroke="#edf4f5"/><circle cx="12" cy="12" r="3" stroke="#36b7ff"/></g>',
+ pause:'<path d="M5 3h5v18H5zm9 0h5v18h-5z"/>',
+ power:'<path d="M14 1 3 14h8l-2 9L22 9h-9z"/>',
+ water:'<path d="M12 1C10 6 4 11 4 16a8 8 0 0 0 16 0c0-5-6-10-8-15z"/>',
+ environment:'<path d="m8 3 4-2 5 7-4 2-2-4-2 4-5-2zm13 9 2 5-8 5-2-4 5-2-4-1 1-5zM9 22H3L1 13l5-1 1 5 2-4 4 3z"/>',
+ education:'<path d="m1 7 11-5 11 5-11 5zM5 11v7q7 7 14 0v-7l-7 4z"/>',
+ transport:'<rect x="4" y="1" width="16" height="20" rx="4"/><path d="M7 20v3m10-3v3" stroke="#edf4f5" stroke-width="2"/><path d="M7 5h10v8H7z" fill="#142b37"/><circle cx="8" cy="17" r="1.3" fill="#142b37"/><circle cx="16" cy="17" r="1.3" fill="#142b37"/>',
+ lock:'<path d="M5 10V7a7 7 0 0 1 14 0v3h2v13H3V10zm4 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/>',
+ up:'<path d="M12 3 22 20H2z"/>',down:'<path d="M12 21 2 4h20z"/>'};
+function icon(k,sz,col){if(!k)return '<div class="ph" style="width:'+sz+'px;height:'+sz+'px"></div>';
+ return '<svg class="ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24"><g fill="'+(col||'#edf4f5')+'">'+IC[k]+'</g></svg>'}
+function ph(w,h,extra){return '<div class="ph" style="width:'+w+'px;height:'+h+'px'+(extra?';'+extra:'')+'"></div>'}
+function st(r){return 'left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px;height:'+r[3]+'px'}
+function n(x){return Number(x).toLocaleString('en-US')}
+function el(cls,r,inner,id,extra){return '<div class="'+cls+'" data-top="'+id+'" style="'+st(r)+(extra?';'+extra:'')+'">'+inner+'</div>'}
+function thumb(id,name,grey){return '<img class="layer" src="mock/thumb/'+id+(grey?'-grey':'')+'.png" alt="">'+(name!==null?'<div class="band layer">'+name+'</div>':'')}
+var h='';
+// =============== S1: stage reached ===============
+if(sc==='1'){
+ var stg='<div class="colm"><span class="t20 nw">'+S1.stage+'단계</span><span class="big">'+S1.name+'</span></div>';
+ var chips='<div class="chip">'+icon('people',28)+'<span class="num">'+n(S1.pop)+'</span></div><div class="chip">'+icon('banknote',28)+'<span class="num">+'+n(S1.grant)+' D</span></div>';
+ if(v==='A'){var r=L.s1A,cards='';
+  S1['new'].forEach(function(f){cards+='<div class="card">'+thumb(f.id,f.name)+'</div>'});
+  h+=el('panel colm',r,'<div class="row" style="gap:16px;height:72px">'+ph(64,64)+stg+'<div class="fill"></div>'+'<div class="row" style="gap:12px">'+chips+'</div></div>'+
+   '<div class="row" style="gap:16px;justify-content:center">'+cards+'</div>'+
+   '<div class="row" style="justify-content:center"><div class="btn on b22" style="width:180px;height:52px">확인</div></div>','s1A','padding:24px;gap:24px;justify-content:space-between');
+  // pressed state painted over the captured pause button (game button is 72x32 today, bottom_ui.gd:502)
+  var p=L.pause;h+=el('abs row',p,icon('pause',20,'#142b37'),'ov-pause','background:#36b7ff;border-radius:6px;justify-content:center')}
+ if(v==='B'){var th='';S1['new'].forEach(function(f){th+='<div class="btn" style="position:relative;width:84px;height:64px;border-radius:6px;padding:0"><img class="layer" src="mock/thumb/'+f.id+'.png" style="width:80px;height:60px;object-fit:cover;display:block" alt=""></div>'});
+  var bw=small?1000:1040,bX=Math.round(W/2-bw/2);
+  h+=el('panel row',[bX,L.s1B_top,bw,88],ph(56,56)+'<div class="row" style="gap:10px;align-items:baseline"><span class="t20 nw">'+S1.stage+'단계</span><span class="big">'+S1.name+'</span></div><div class="sep"></div>'+
+   '<div class="row" style="gap:8px">'+icon('people',28)+'<span class="num">'+n(S1.pop)+'</span></div><div class="row" style="gap:8px">'+icon('banknote',28)+'<span class="num">+'+n(S1.grant)+' D</span></div><div class="sep"></div>'+
+   '<div class="row" style="gap:8px">'+th+'</div><div class="fill"></div><div class="btn b22" style="width:48px;height:48px">×</div>'+
+   '<div class="layer" style="position:absolute;left:0;bottom:0;width:62%;height:6px;background:#36b7ff"></div>','s1B','padding:10px 16px 14px 16px;gap:18px');
+  S1['new'].forEach(function(f){var c=L.cats[f.cat];h+='<div class="dot" data-top="ov-dot-'+f.cat+'" style="left:'+(c[0]+c[2]-20)+'px;top:'+(c[1]+4)+'px"></div>'})}
+ if(v==='C'){var r=L.s1C,rows='';
+  S1['new'].forEach(function(f){rows+='<div class="btn" style="justify-content:flex-start;gap:14px;height:62px;padding:0 10px 0 4px;width:100%"><div style="position:relative;width:72px;height:54px;flex:none"><img class="layer" src="mock/thumb/'+f.id+'.png" style="width:72px;height:54px;object-fit:cover;display:block;border-radius:4px" alt=""></div><span class="t20 nw">'+f.name+'</span><div class="fill"></div>'+icon(f.cat,28)+'</div>'});
+  h+=el('panel colm',r,'<div class="row" style="gap:14px;height:56px">'+ph(48,48)+'<div class="row" style="gap:10px;align-items:baseline"><span class="t20 nw">'+S1.stage+'단계</span><span class="big">'+S1.name+'</span></div><div class="fill"></div><div class="btn b22" style="width:44px;height:44px">×</div></div>'+
+   '<div class="row" style="gap:12px">'+chips+'</div><div class="colm" style="gap:4px">'+rows+'</div>','s1C','padding:16px;gap:12px')}
+}
+// =============== S2: locked facilities in the build drawer ===============
+if(sc==='2'){var d=L.drawer,cs='';
+ S2.cards.forEach(function(c){var lk=c.need>S2.pop,inner='';
+  if(!lk)inner=thumb(c.id,c.name);
+  else if(v==='A')inner=thumb(c.id,c.name,true)+'<div class="badge layer">'+icon('lock',20)+'<span style="width:4px"></span>'+icon('people',20)+'<span>'+n(c.need)+'</span></div>';
+  else if(v==='B')inner=thumb(c.id,c.name)+'<div class="badge layer" style="width:84px;right:auto;border-bottom-right-radius:6px">'+ph(24,24)+'<span>'+c.stage+'단계</span></div>';
+  else{var pct=Math.max(4,Math.round(100*S2.pop/c.need));
+   inner='<div class="layer colm" style="position:absolute;left:6px;right:6px;top:6px;height:52px;align-items:center;gap:6px"><div class="row" style="gap:6px">'+icon('lock',20)+icon('people',20)+'<span class="num">'+n(c.need)+'</span></div>'+
+    '<div style="width:100%;height:10px;background:#38515e;border-radius:3px;position:relative"><div class="layer" style="position:absolute;left:0;top:0;height:10px;width:'+pct+'%;background:#36b7ff;border-radius:3px"></div></div></div><div class="band layer">'+c.name+'</div>'}
+  cs+='<div class="card"'+(lk?' data-locked="1"':'')+'>'+inner+'</div>'});
+ h+=el('panel row',d,'<div style="width:140px;align-self:flex-start;flex:none" class="b22">교육</div>'+cs+'<div class="btn t20" style="width:42px;height:96px">⌄</div>','drawer','padding:10px 12px;gap:16px;background:#142b37');
+ var cb=L.cats.education;h+='<div class="ovr" data-top="ov-cat" style="'+st(cb)+'"></div>';
+ if(v==='B'){var c4=S2.cards[3],ix=d[0]+12+140+16+3*(128+16),bw2=300,bh2=146,bx2=Math.round(ix+64-bw2/2);
+  h+=el('panel colm',[bx2,d[1]-12-bh2,bw2,bh2],'<span class="b22">'+c4.name+'</span><div class="row" style="gap:10px">'+ph(40,40)+'<span class="t20 nw">'+c4.stage+'단계 '+c4.stage_name+'</span></div><div class="row" style="gap:8px">'+icon('people',24)+'<span class="num">'+n(c4.need)+'</span></div>','bubble','padding:12px 16px;gap:8px')}
+}
+// =============== S3: policy cards (BudgetWindow '정책' tab) ===============
+function upk(c,sz){return '<div class="row" style="gap:6px">'+icon('banknote',sz||22)+'<span class="t18 nw" style="font-weight:700">'+n(c.upkeep)+'</span></div>'}
+function proCon(c){return '<div class="pro">'+icon('up',16,'#36b7ff').replace('class="ic"','class="ic" style="margin-top:4px"')+'<span>'+c.pro+'</span></div><div class="con">'+icon('down',16,'#d63a2f').replace('class="ic"','class="ic" style="margin-top:4px"')+'<span>'+c.con+'</span></div>'}
+function state(c,hh){if(c.name===P.active)return '<div class="btn on t20" style="height:'+hh+'px;padding:0 14px">끄기</div>';
+ if(c.name===P.disabled)return '<div class="btn t18" style="height:'+hh+'px;padding:0 10px">'+icon('transport',20)+'<span>0</span></div>';
+ return '<div class="btn t18" style="height:'+hh+'px;padding:0 10px">'+icon('lock',18)+'<span>'+P.lock_months+'달</span></div>'}
+if(sc==='3'){var w=L.win,nav='';
+ ['예산','교역','물자','정책'].forEach(function(t){nav+='<div class="btn t20'+(t==='정책'?' on':'')+'" style="height:52px;width:120px">'+t+'</div>'});
+ var tagLines={A:['A','그림 카드'],B:['B','글자·띠만'],C:['C','목록+상세']}[v].concat(['유지비=가정','점선=그림','자리표시']);
+ nav+='<div class="fill"></div><div class="colm" data-top="vtag" style="border:1px dashed #edf4f5;padding:6px 8px;width:120px">'+tagLines.map(function(x,i){return '<span class="t18 nw"'+(i===0?' style="color:#36b7ff;font-weight:700"':'')+'>'+x+'</span>'}).join('')+'</div>';
+ var act=P.cards.filter(function(c){return c.name===P.active})[0];
+ function slots(kind,hh){var s='';P.slots.forEach(function(sl,i){
+  if(sl.open)s+='<div class="pc act row fill" style="height:'+hh+'px;padding:0 12px;gap:12px">'+(kind==='A'?ph(64,hh-24):'')+(kind==='C'?'<div class="colm fill" style="gap:4px"><span class="b22">'+act.name+'</span><div class="row" style="gap:6px">'+icon('lock',18)+'<span class="t18 nw">'+P.lock_months+'달</span></div></div>':
+   '<div class="colm fill"><span class="b22">'+act.name+'</span>'+(kind==='A'?upk(act):'')+'</div><div class="row" style="gap:6px">'+icon('lock',20)+'<span class="t20 nw">'+P.lock_months+'달</span></div>')+'</div>';
+  else s+='<div class="pc row fill" style="height:'+hh+'px;padding:0 12px;gap:10px;justify-content:center">'+(kind==='C'?'<div class="colm" style="gap:4px;align-items:center"><div class="row" style="gap:6px">'+icon('lock',18)+ph(24,24)+'<span class="t18 nw">'+sl.stage+'단계</span></div><div class="row" style="gap:6px">'+icon('people',20)+'<span class="t18 nw" style="font-weight:700">'+n(sl.need)+'</span></div></div>':
+   icon('lock',22)+(kind==='A'?ph(36,36):'')+'<span class="t20 nw">'+sl.stage+'단계</span>'+icon('people',22)+'<span class="t20 nw" style="font-weight:700">'+n(sl.need)+'</span>')+'</div>'});return s}
+ var close='<div class="btn b22" style="width:46px;height:46px">×</div>',main='';
+ if(v==='A'){var cols=small?4:6,cw2=small?233:264,grid='';
+  P.cards.forEach(function(c){var a=c.name===P.active;
+   grid+='<div class="pc colm'+(a?' act':'')+'" style="width:'+cw2+'px;height:320px;padding:10px;gap:8px;flex:none">'+ph(cw2-24-(a?2:0),96,'width:100%')+
+    '<div class="row" style="gap:8px"><span class="b22 fill" style="overflow:hidden">'+c.name+'</span><span class="t18 nw">'+c.field+'</span></div>'+proCon(c)+'<div class="fill"></div><div class="row">'+upk(c)+'<div class="fill"></div>'+state(c,40)+'</div></div>'});
+  var gh=small?(w[3]-4-40-46-18-96-18):656;
+  main='<div class="row" style="gap:16px;height:46px"><span class="b22" style="font-size:26px;line-height:32px">정책</span><div class="fill"></div>'+close+'</div>'+
+   '<div class="row" style="gap:16px">'+slots('A',96)+'</div>'+
+   '<div class="row" style="gap:8px;height:'+gh+'px;align-items:stretch"><div class="scroll fill" data-scroll="1"><div class="grid" style="display:grid;grid-template-columns:repeat('+cols+','+cw2+'px);gap:16px">'+grid+'</div></div>'+
+   (small?'<div style="width:12px;background:#38515e;border-radius:6px;position:relative;flex:none"><div class="layer" style="position:absolute;left:0;top:0;width:12px;height:38%;background:#36b7ff;border-radius:6px"></div></div>':'')+'</div>'}
+ if(v==='B'){var fields=['경제','환경','사회','도시'],cols2='';
+  fields.forEach(function(f){var cc='';P.cards.filter(function(c){return c.field===f}).forEach(function(c){var a=c.name===P.active,dis=c.name===P.disabled;
+    cc+='<div class="pc row'+(a?' act':'')+'" style="align-items:stretch;min-height:96px"><div style="width:10px;flex:none;background:'+(a?'#36b7ff':'#38515e')+'"></div><div class="colm fill" style="padding:8px 10px;gap:4px">'+
+     '<div class="row" style="gap:8px">'+(dis?icon('transport',20):'')+'<span class="b22 fill" style="font-size:20px;line-height:26px;white-space:normal;word-break:keep-all">'+c.name+'</span>'+upk(c,20)+'</div>'+proCon(c)+'</div></div>'});
+   cols2+='<div class="colm fill" style="gap:12px"><div class="row b22" style="height:40px;background:#38515e;border-radius:6px;padding:0 12px;font-size:20px">'+f+'</div>'+cc+'</div>'});
+  main='<div class="row" style="gap:16px;height:56px"><span class="b22" style="font-size:26px;line-height:32px;width:64px">정책</span>'+slots('B',56)+close+'</div>'+
+   '<div class="row" style="gap:16px;align-items:flex-start">'+cols2+'</div>'}
+ if(v==='C'){var rh=small?44:56,list='',sel=P.cards.filter(function(c){return c.name===P.selected_C})[0];
+  P.cards.forEach(function(c){var a=c.name===P.active,s=c.name===P.selected_C,dis=c.name===P.disabled;
+   list+='<div class="btn'+(a?' on':'')+(s?' sel':'')+'" style="height:'+rh+'px;justify-content:flex-start;gap:10px;padding:0 10px;width:100%"><span class="t18 nw" style="width:36px">'+c.field+'</span>'+ph(rh-14,rh-14)+'<span class="t20 nw fill" style="overflow:hidden">'+c.name+'</span>'+
+    (dis?icon('transport',22):'')+'<div class="row" style="gap:6px">'+icon('banknote',22,a?'#142b37':'#edf4f5').replace(/stroke="#edf4f5"/,a?'stroke="#142b37"':'stroke="#edf4f5"')+'<span class="t18 nw" style="font-weight:700">'+n(c.upkeep)+'</span></div></div>'});
+  var pich=small?150:300;
+  main='<div class="row" style="gap:16px;height:46px"><span class="b22" style="font-size:26px;line-height:32px">정책</span><div class="fill"></div>'+close+'</div>'+
+   '<div class="row fill" style="gap:20px;align-items:stretch"><div class="colm" style="width:'+(small?400:560)+'px;gap:4px;flex:none">'+list+'</div>'+
+   '<div class="colm fill" style="gap:16px"><div class="row" style="gap:16px">'+slots('C',small?80:96)+'</div>'+
+   '<div class="pc colm fill" style="padding:16px;gap:12px">'+ph(0,pich,'width:100%')+'<div class="row" style="gap:12px;align-items:baseline"><span class="big" style="font-size:28px">'+sel.name+'</span><span class="t20 nw">'+sel.field+'</span></div>'+
+   proCon(sel).replace(/font-size:18px/g,'')+'<div class="row" style="gap:8px">'+icon('banknote',26)+'<span class="num">'+n(sel.upkeep)+' D</span></div><div class="fill"></div>'+
+   '<div class="row"><div class="btn t20" style="height:48px;width:200px">'+icon('lock',22)+'<span>'+P.lock_months+'달</span></div></div></div></div></div>'}
+ h+=el('panel row',w,'<div class="colm" style="width:120px;gap:8px;flex:none;align-self:stretch">'+nav+'</div><div class="sep"></div><div class="colm fill" style="gap:18px;align-self:stretch">'+main+'</div>','win','padding:20px;gap:20px;align-items:stretch')}
+if(sc!=='3'){var tg='<b>'+VN[sc][v]+'</b>'+(sc==='1'?'1단계 마을 도달':'교육 메뉴 · 인구 '+n(S2.pop)+' 가정')+' · HTML 시안 · 점선 칸 = 그림 자리표시';
+ h+='<div class="tag" data-top="vtag" style="left:16px;top:'+L.vtag_y[sc]+'px">'+tg+'</div>'}
+ui.innerHTML=h;
+// =============== self-check ===============
+function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
+var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff','#d63a2f'].map(hex);
+function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
+function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
+function bx(b){return [b[0],b[1],b[0]+b[2],b[1]+b[3]]}
+function hit(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
+function inScroll(e){var s=e.parentElement&&e.parentElement.closest('[data-scroll]');return !!s}
+function check(){
+ var issues=[],info={bg:BGF.split('/').pop()};
+ document.querySelectorAll('#ui *').forEach(function(e){
+  var tn=e.tagName.toLowerCase();if(tn==='g')return;
+  var cs=getComputedStyle(e),cl=(e.getAttribute('class')||tn),hasT=false;
+  e.childNodes.forEach(function(nd){if(nd.nodeType===3&&nd.textContent.trim())hasT=true});
+  var tx=(e.textContent||'').trim().slice(0,14);
+  if(hasT&&parseFloat(cs.fontSize)<18)issues.push('font '+cs.fontSize+' '+tx);
+  if(hasT&&!okc(cs.color))issues.push('color '+cs.color+' '+cl);
+  if(!okc(cs.backgroundColor))issues.push('bg '+cs.backgroundColor+' '+cl);
+  ['Top','Right','Bottom','Left'].forEach(function(s){if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!okc(cs['border'+s+'Color']))issues.push('border '+cs['border'+s+'Color']+' '+cl)});
+  if(e instanceof SVGElement&&tn!=='svg'&&(!okc(cs.fill)||!okc(cs.stroke)))issues.push('svg '+tn+' '+cs.fill+'/'+cs.stroke);
+  if(parseFloat(cs.opacity)<1||(e instanceof SVGElement&&(parseFloat(cs.fillOpacity)<1||parseFloat(cs.strokeOpacity)<1)))issues.push('opacity '+cl);
+  if(cs.boxShadow!=='none')issues.push('shadow '+cl);
+  if(/rgba\(/.test(cs.color)||(/rgba\(/.test(cs.backgroundColor)&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'))issues.push('alpha '+cl);
+  if(tn==='img'&&!(e.complete&&e.naturalWidth>0))issues.push('img not loaded '+e.getAttribute('src'));
+  if(!(e instanceof SVGElement)&&!e.hasAttribute('data-scroll')&&e.clientWidth>0&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1))issues.push('overflow '+cl+' '+e.scrollWidth+'x'+e.scrollHeight+'>'+e.clientWidth+'x'+e.clientHeight+' '+tx);
+  if(e.matches('.btn')&&(e.getBoundingClientRect().height<40||e.getBoundingClientRect().width<40))issues.push('button<40 '+tx);
+  var p=e.parentElement;if(p&&p.id!=='ui'&&!(e instanceof SVGElement)&&!inScroll(e)){var a=rr(e),b=rr(p);if(a[0]<b[0]-1||a[1]<b[1]-1||a[2]>b[2]+1||a[3]>b[3]+1)issues.push('outside parent '+cl+' '+tx)}
+  if((!(e instanceof SVGElement)||tn==='svg')&&!inScroll(e)){var a2=rr(e);if(e.getBoundingClientRect().width>0&&(a2[0]<0||a2[1]<0||a2[2]>W||a2[3]>H))issues.push('outside window '+cl+' '+tx)}
+ });
+ // sibling overlap; elements marked .layer are intended layers (picture + name band + badge inside one card)
+ document.querySelectorAll('#ui, #ui *').forEach(function(p){
+  if(p instanceof SVGElement)return;
+  var ks=[].filter.call(p.children,function(c){return !(c instanceof SVGElement)&&!c.classList.contains('layer')&&getComputedStyle(c).display!=='none'});
+  for(var i=0;i<ks.length;i++)for(var j=i+1;j<ks.length;j++){if(hit(rr(ks[i]),rr(ks[j])))issues.push('overlap '+(ks[i].getAttribute('data-top')||ks[i].className)+' / '+(ks[j].getAttribute('data-top')||ks[j].className))}});
+ // captured dock HUD: new UI must not cover it (s3 = modal window over a dimmed capture, as budget_window.gd:36-38)
+ var cap={row:HUD.row,dozer:HUD.dozer,left:HUD.left,city:HUD.city,eco:HUD.eco,map:HUD.map,menu:HUD.menu},dock=[0,TOP,W,H];
+ document.querySelectorAll('[data-top]').forEach(function(e){var a=rr(e),id=e.getAttribute('data-top');
+  if(sc==='3'){if(id==='win'&&(a[0]!==L.win[0]||a[1]!==L.win[1]||a[2]!==L.win[0]+L.win[2]||a[3]!==L.win[1]+L.win[3]))issues.push('window rect');return}
+  if(id.indexOf('ov-')===0){var tgt=id==='ov-pause'?L.pause:(id==='ov-cat'?L.cats.education:L.cats[id.slice(7)]),t=bx(tgt);
+   if(a[0]<t[0]-1||a[1]<t[1]-1||a[2]>t[2]+1||a[3]>t[3]+1)issues.push(id+' outside its captured button')}
+  else if(hit(a,dock))issues.push('covers BottomDock '+id)});
+ if(sc==='3'){var sg=document.querySelector('[data-scroll]');
+  if(sg){var R=rr(sg),all=sg.querySelectorAll('.grid>.pc'),vis=0;all.forEach(function(c){var a=rr(c);if(a[1]>=R[1]-1&&a[3]<=R[3]+1)vis++});info.cards_fully_visible=vis+'/'+all.length}
+  else info.cards_fully_visible='12/12';
+  var cards=document.querySelectorAll('.pc,.btn');info.card_elements=cards.length}
+ if(sc==='2'){info.locked=document.querySelectorAll('[data-locked]').length;var dr=rr(document.querySelector('[data-top="drawer"]'));info.drawer=dr}
+ document.getElementById('selfcheck').textContent='SELFCHECK '+JSON.stringify({v:v,s:sc,size:key,issues:issues,info:info})+' ENDCHECK';
+}
+function loaded(src){return new Promise(function(r){var i=new Image();i.onload=r;i.onerror=function(){r('error '+src)};i.src=src})}
+var imgs=[].map.call(document.querySelectorAll('#ui img'),function(i){return loaded(i.getAttribute('src'))});
+Promise.all([document.fonts.ready,loaded(BGF)].concat(imgs)).then(function(){setTimeout(function(){try{check()}catch(err){document.getElementById('selfcheck').textContent='SELFCHECK_ERROR '+err+' '+err.stack}},200)},function(err){document.getElementById('selfcheck').textContent='SELFCHECK_ERROR ready '+err});
+})();
+</script>
+</body>
+</html>

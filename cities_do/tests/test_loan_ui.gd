@@ -11,7 +11,10 @@ func click(point:Vector2):
 func _initialize():run.call_deferred()
 func run():
  root.size=Vector2i(1920,1080)
- var game=load("res://main.tscn").instantiate();game.paused=true;root.add_child(game)
+ var game=load("res://main.tscn").instantiate();game.paused=true
+ # Earn access to the paid fire station before the worker captures this fixture.
+ game.city.evaluate_milestones(1000)
+ root.add_child(game)
  await process_frame
  game.city.simulation.worker.Suspend()
  await click(game.economy_button.get_global_rect().get_center())

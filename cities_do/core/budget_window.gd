@@ -1,5 +1,6 @@
 extends Control
 ## Approved A2 presentation. Reads published scalars only; commands carry a complete policy.
+const PolicyPanel=preload("res://core/policy_panel.gd")
 const Money=preload("res://core/currency_label.gd")
 const Economy=preload("res://core/economy_config.gd")
 const COLORS=[Color("3fbf6a"),Color("36b7ff"),Color("f2c14e"),Color("9fb3bb"),Color("ff7a7a"),Color("b85c5c")]
@@ -7,6 +8,9 @@ signal closed
 var city
 var panel:PanelContainer
 var scroll:ScrollContainer
+var policy:PolicyPanel
+var heading:Label
+var divider:HSeparator
 var close_button:Button
 var tabs:Array[Button]=[]
 var sliders:Array[HSlider]=[]
@@ -33,21 +37,36 @@ func money(parent:Node,pixels:int=18)->Label:
  var l:=Money.new();l.text="—";l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;l.add_theme_font_size_override("font_size",pixels);parent.add_child(l);return l
 func _ready():
  name="BudgetWindow";set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);mouse_filter=Control.MOUSE_FILTER_STOP
- var shade:=ColorRect.new();shade.color=Color(0,0,0,.45);shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var shade:=ColorRect.new();shade.name="BudgetShade";shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var shader:=Shader.new()
+ shader.code="""shader_type canvas_item;
+ render_mode unshaded, blend_disabled;
+ uniform sampler2D background : hint_screen_texture, repeat_disable, filter_nearest;
+ void fragment() {
+     vec3 scene = texture(background, SCREEN_UV).rgb;
+     COLOR = vec4(mix(scene, vec3(20.0, 43.0, 55.0) / 255.0, 0.62), 1.0);
+ }"""
+ var material_shade:=ShaderMaterial.new();material_shade.shader=shader;shade.material=material_shade
  panel=PanelContainer.new();add_child(panel);panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  panel.offset_left=24;panel.offset_right=-24;panel.offset_top=20;panel.offset_bottom=-112;panel.add_theme_stylebox_override("panel",skin(Color("142b37")))
  var frame:=HBoxContainer.new();frame.add_theme_constant_override("separation",20);panel.add_child(frame)
- var navigation:=VBoxContainer.new();navigation.custom_minimum_size.x=120;frame.add_child(navigation)
+ var navigation:=VBoxContainer.new();navigation.custom_minimum_size.x=120;navigation.add_theme_constant_override("separation",8);frame.add_child(navigation)
  for caption in ["예산","교역","물자","정책"]:
-  var button:=Button.new();button.text=caption;button.custom_minimum_size.y=52;button.disabled=caption!="예산";navigation.add_child(button);tabs.append(button)
-  if caption=="예산":button.add_theme_stylebox_override("normal",skin(Color("236389")))
+  var button:=Button.new();button.text=caption;button.custom_minimum_size.y=52;button.disabled=caption not in ["예산","정책"];navigation.add_child(button);tabs.append(button)
+  button.add_theme_font_size_override("font_size",20)
+  if not button.disabled:button.pressed.connect(show_policy.bind(caption=="정책"))
  frame.add_child(VSeparator.new())
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",18);frame.add_child(main)
- var header:=HBoxContainer.new();main.add_child(header)
- text(header,"예산",26).size_flags_horizontal=Control.SIZE_EXPAND_FILL
- net=money(header,28)
- close_button=Button.new();close_button.name="CloseBudget";close_button.text="×";close_button.tooltip_text="닫기 (Esc)";close_button.custom_minimum_size=Vector2(46,46);header.add_child(close_button);close_button.pressed.connect(close)
- main.add_child(HSeparator.new())
+ var header:=HBoxContainer.new();header.add_theme_constant_override("separation",16);main.add_child(header)
+ heading=text(header,"예산",26);heading.custom_minimum_size.x=64;heading.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ net=money(header,28);net.size_flags_horizontal=Control.SIZE_EXPAND_FILL;net.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ policy=PolicyPanel.new()
+ policy.selection_changed.connect(refresh)
+ policy.card_requested.connect(change_card)
+ header.add_child(policy.slot_bar)
+ close_button=Button.new();close_button.name="CloseBudget";close_button.text="×";close_button.add_theme_font_size_override("font_size",20);close_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER;close_button.tooltip_text="닫기 (Esc)";close_button.custom_minimum_size=Vector2(46,46);header.add_child(close_button);close_button.pressed.connect(close)
+ divider=HSeparator.new();main.add_child(divider)
+ main.add_child(policy)
  scroll=ScrollContainer.new();scroll.follow_focus=true;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;main.add_child(scroll)
  var body:=HBoxContainer.new();body.add_theme_constant_override("separation",24);body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(body)
  var grid:=GridContainer.new();grid.columns=4;grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL;grid.add_theme_constant_override("h_separation",18);grid.add_theme_constant_override("v_separation",28);body.add_child(grid)
@@ -71,14 +90,36 @@ func _ready():
  side.add_child(HSeparator.new());value_row(side,"loan","대출")
  loan=HSlider.new();loan.custom_minimum_size.y=36;loan.value_changed.connect(change_loan);loan.gui_input.connect(loan_input);loan.scrollable=false;side.add_child(loan)
  loan_limit=money(side)
- var focusable:Array=[tabs[0],close_button];focusable.append_array(sliders)
- focusable.append(loan)
+ hide()
+ show_policy(false)
+func show_policy(enabled:bool):
+ policy.visible=enabled;policy.slot_bar.visible=enabled
+ scroll.visible=not enabled;divider.visible=not enabled;net.visible=not enabled
+ heading.text="정책" if enabled else "예산"
+ for tab in [tabs[0],tabs[3]]:
+  var selected:bool=tab==tabs[3 if enabled else 0]
+  for state in ["normal","hover","pressed","hover_pressed"]:
+   if selected:tab.add_theme_stylebox_override(state,skin(Color("36b7ff")))
+   else:tab.remove_theme_stylebox_override(state)
+  for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color"]:
+   if selected:tab.add_theme_color_override(state,Color("142b37"))
+   else:tab.remove_theme_color_override(state)
+ refresh()
+ update_focus()
+func change_card(index:int,id:String):
+ if visible and policy.visible and city!=null:city.set_policy_card(index,id)
+func update_focus():
+ var focusable:Array=[tabs[0],tabs[3],close_button]
+ if policy.visible:
+  for button in policy.slot_bar.get_children()+policy.cards.values():
+   if not button.disabled:focusable.append(button)
+ else:
+  focusable.append_array(sliders);focusable.append(loan)
  for i in range(focusable.size()):
   focusable[i].focus_next=focusable[(i+1)%focusable.size()].get_path();focusable[i].focus_previous=focusable[posmod(i-1,focusable.size())].get_path()
   focusable[i].focus_neighbor_top=focusable[i].focus_previous;focusable[i].focus_neighbor_bottom=focusable[i].focus_next
   focusable[i].focus_neighbor_left=focusable[i].get_path() if focusable[i] is HSlider else focusable[i].focus_previous
   focusable[i].focus_neighbor_right=focusable[i].get_path() if focusable[i] is HSlider else focusable[i].focus_next
- hide()
 func value_row(parent:Node,key:String,caption:String):
  var row:=HBoxContainer.new();parent.add_child(row);text(row,caption).size_flags_horizontal=Control.SIZE_EXPAND_FILL;values[key]=money(row)
 func composition(parent:Node,key:String,colors:Array):
@@ -90,17 +131,19 @@ func composition(parent:Node,key:String,colors:Array):
   var segment:=ColorRect.new();segment.color=COLORS[index];segment.mouse_filter=Control.MOUSE_FILTER_IGNORE;segment.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(segment);bars[key].append(segment);segment.hide()
 func bind_model(model):
  if city==model:return
- disconnect_model();city=model;pending_rates.clear();pending_publication_tick=0;pending_loan=null;pending_loan_tick=0;snapshot.clear()
+ disconnect_model();city=model;policy.reset();pending_rates.clear();pending_publication_tick=0;pending_loan=null;pending_loan_tick=0;snapshot.clear()
  if city!=null:
-  city.economic_changed.connect(refresh);city.society_changed.connect(refresh)
+  city.economic_changed.connect(refresh);city.society_changed.connect(refresh);city.transit_changed.connect(refresh);city.milestone_reached.connect(refresh_stage)
  refresh()
+func refresh_stage(_stage:int,_title:String,_grant:int):refresh()
 func disconnect_model():
  if city==null:return
- for event in ["economic_changed","society_changed"]:
+ if city.milestone_reached.is_connected(refresh_stage):city.milestone_reached.disconnect(refresh_stage)
+ for event in ["economic_changed","society_changed","transit_changed"]:
   if city.is_connected(event,refresh):city.disconnect(event,refresh)
 func _exit_tree():disconnect_model()
 func open(model):
- bind_model(model);show();refresh();close_button.grab_focus()
+ bind_model(model);show();show_policy(false);close_button.grab_focus()
 func close():
  hide();closed.emit()
 func change_rate(value:float,index:int):
@@ -139,6 +182,7 @@ func refresh():
  if not visible or city==null or net==null:return
  var tax:Dictionary=city.tax_status();var economic:Dictionary=city.economic_status()
  var debt:Dictionary=city.loan_status()
+ if policy.visible and policy.refresh(city,debt.bankrupt):update_focus()
  if pending_loan!=null and (city.simulation==null or city.simulation.get_published_tick()>=pending_loan_tick):pending_loan=null
  var rates:Array=tax.get("policy",{}).get("rates",[])
  # Check the publication fence before the display cache: equal scalar values
@@ -168,7 +212,7 @@ func refresh():
   var days:=int(tax.get("days",0));var zones:Dictionary=tax.get("zones",{})
   for key in ["residential","commercial","industrial"]:entries[key]=float(zones[key].collected)/days if days>0 and zones.has(key) else null
   entries.utility_income=economic.power_revenue+economic.water_revenue;entries.utility_expense=economic.power_expense+economic.water_expense
-  entries.upkeep=economic.facility_upkeep;entries.interest=economic.interest
+  entries.upkeep=economic.facility_upkeep+economic.get("policy_upkeep",0);entries.interest=economic.interest
   entries.income=economic.tax_collected+entries.utility_income;entries.expenses=entries.upkeep+entries.utility_expense+entries.interest
  for key in values:put(values[key],amount(entries.get(key)))
  put(values.loan,amount(debt.principal));put(loan_limit,amount(debt.limit))

@@ -55,6 +55,10 @@ func mark_water_dirty():
  water_dirty=true
  invalidate_water_loads()
 func mark_dirty():mark_power_dirty();mark_water_dirty();export_price_dirty=true
+func refresh_power_demand():
+ # Update the next billing basis without charging or moving the cadence deadline.
+ mark_power_dirty()
+ if started:_power(true)
 func start():
  if started:return
  started=true;_power(true);_water(true)
@@ -135,8 +139,9 @@ func _meter_power(city,hours:float):
   if group.ports.is_empty():continue
   var balance:float=group.generation_kw-group.demand_kw;var rates:Array=grid.RATES[group.trade_port.development]
   if balance<0:
-   var imported:float=0 if budget<=EPS else minf(-balance,budget/(float(rates[0])*hours))
-   var charge:float=imported*hours*float(rates[0]);budget=maxf(0,budget-charge);cost+=charge;grid.imported_kwh+=imported*hours
+   var price:float=grid.import_price(rates[0])
+   var imported:float=0 if budget<=EPS else minf(-balance,budget/(price*hours))
+   var charge:float=imported*hours*price;budget=maxf(0,budget-charge);cost+=charge;grid.imported_kwh+=imported*hours
   elif balance>0:
    grid.exported_kwh+=balance*hours;revenue+=balance*hours*(float(rates[1])*export_price_multiplier())
  _settle(city,grid,revenue-cost)
@@ -145,7 +150,7 @@ func _meter_water(city,days:float):
  var grid=city.water;var budget:float=city.utility_balance();var total_cost:=0.0;var total_revenue:=0.0
  for group:Dictionary in water_snapshot.groups:
   var external:bool=group.has("water_import_port")
-  var import_rate:float=grid.tariffs[group.water_import_port.development].water_import if external else 0.0
+  var import_rate:float=grid.geometry.import_price(grid.tariffs[group.water_import_port.development].water_import) if external else 0.0
   var export_rate:float=grid.tariffs[group.water_export_port.development].water_export*export_price_multiplier() if external else 0.0
   var sewage_rate:float=grid.tariffs[group.sewage_export_port.development].sewage_disposal if external else 0.0
   var exported:float=maxf(0,group.water_capacity-group.demand) if external else 0.0
