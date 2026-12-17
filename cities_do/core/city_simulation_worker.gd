@@ -94,7 +94,9 @@ func boot(checkpoint:Dictionary)->Dictionary:
  if not checkpoint.model.values.has("service_events"):
   city.service_events.rng.seed=city.rng.seed ^ 0x5f3
   city.service_events.state.day=city.clock.day()
- elif not city.service_events.state.active.is_empty() or not city.service_events.state.damage.is_empty():
+ var events:Dictionary=city.service_events.state
+ if not events.has("waste"):events.waste=Model.ServiceEvents.Waste.initial()
+ if not events.active.is_empty() or not events.damage.is_empty() or not events.waste.full.is_empty():
   city.service_events.refresh(city,true)
  city.happiness.records.clear()
  for b:Dictionary in city.buildings:city.happiness.records[b.id]=b
@@ -191,11 +193,13 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
   var id:int=op.id
   if op.kind=="remove":
    city.buildings.erase(by_id[id]);by_id.erase(id);city.population.remove_building(id)
+   city.service_events.lot_removed(city,id)
   elif op.kind=="create":
    var row:Dictionary=op.record.duplicate(true);city.buildings.append(row);by_id[id]=row
    city.next_id=maxi(city.next_id,id+1);city.population.record_building(row)
   else:
    var row:Dictionary=by_id[id];row.clear();row.merge(op.record.duplicate(true),true);city.population.record_building(row)
+   city.service_events.lot_expanded(city,row)
   geometry_changed=true
  # Apply resolved service before society reads it, without invalidating geometry.
  var supplies:Dictionary=delta.get("supplies",{})
@@ -224,8 +228,15 @@ func run_step(delta:Dictionary,seconds:float,tick:int)->Dictionary:
   city._commuting_generation+=1
   for link:Dictionary in city.external_infrastructure:city.next_external_link_id=maxi(city.next_external_link_id,int(link.id)+1)
  if world.has("public_lots"):
+  # Cancel deliveries against surviving addresses, regardless of removal order.
+  var old_lots:Array=city.public_facilities.lots.duplicate()
   city.public_facilities.lots.assign(world.public_lots.duplicate(true))
-  for lot:Dictionary in city.public_facilities.lots:city.next_id=maxi(city.next_id,int(lot.id)+1)
+  var kept:Dictionary={}
+  for lot:Dictionary in city.public_facilities.lots:
+   kept[lot.id]=true
+   city.next_id=maxi(city.next_id,int(lot.id)+1)
+  for lot:Dictionary in old_lots:
+   if not kept.has(lot.id):city.service_events.lot_removed(city,lot.id)
  if world.has("power_plants"):city.power.plants.assign(world.power_plants.duplicate(true))
  if world.has("water_facilities"):city.water.facilities.assign(world.water_facilities.duplicate(true))
  if world.has("roads"):

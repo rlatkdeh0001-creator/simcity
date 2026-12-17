@@ -26,6 +26,10 @@ func number(key: String) -> float:
  var value: String=str(values.get(key,""))
  return float(value) if valid and value.is_valid_float() else NAN
 func capacities(id: String) -> Dictionary:
+ # Keep F4 hover cards and newly placed records on the live simulation rules.
+ var rules:Dictionary=preload("res://data/waste.json").data
+ if id==rules.incinerator.asset:return {"waste_day":rules.incinerator.daily_limit,"vehicle_bays":rules.incinerator.trucks,"rated_generation_kw":rules.incinerator.max_kw}
+ if id==rules.recycling.asset:return {"waste_day":rules.recycling.daily_limit,"vehicle_bays":rules.recycling.trucks,"material_day":rules.recycling.material_cap}
  var result: Dictionary={};var prefix: String="public."+id+".capacity."
  for key: String in values:
   if key.begins_with(prefix):result[key.trim_prefix(prefix)]=number(key)

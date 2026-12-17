@@ -4,11 +4,12 @@ const Network = preload("res://core/traffic_network.gd")
 const Profile = preload("res://core/road_profile.gd")
 const Height = preload("res://core/road_height.gd")
 const Frontage = preload("res://core/building_frontage.gd")
+const Regional = preload("res://core/regional_exchange.gd")
 const STEP = Traffic.FIXED_STEP
 const CURB_SPEED := 3.0
-const ASSET := {"fire": "fire-engine-01", "crime": "police-car-01", "corpse": "hearse-01",
+const ASSET := {"fire": "fire-engine-01", "crime": "police-car-01", "corpse": "hearse-01", "waste": "truck-dump-07",
 	"illness": "car-minivan-08"} # Temporary until ambulance art is registered.
-const TRANSPORT := ["illness", "corpse"]
+const TRANSPORT := ["illness", "corpse", "waste"]
 
 # The curb is partway along the last lane, not necessarily at a junction or dead end.
 class Traffic extends "res://core/commuter_micro.gd":
@@ -178,18 +179,73 @@ func _route(starts: Array, ends: Array) -> Dictionary:
 					"keys_at_start": route.map(func(lane): return lane_keys[lane])}
 	return best
 
+func _export_route(city, scene: Array) -> Dictionary:
+	# Group directed lanes at the same authored road end, not just the same side
+	# of the map. Only some highway lanes have a path through the ramps.
+	var ports := {}
+	for lane in network.lanes:
+		if lane.road < 0: continue
+		var road: Dictionary = city.roads[lane.road]
+		var points: PackedVector2Array = road.points
+		for entering in [true, false]:
+			var first: bool = entering == (lane.direction == 1)
+			var foot := points[0 if first else -1]
+			var terminal := foot * Network.METRES_PER_CELL
+			if terminal != (lane.start if entering else lane.end): continue
+			if Regional.endpoint_edge(foot, points[1 if first else -2], city.width, city.height).is_empty(): continue
+			var key := Vector2i(road.parcel_id, 0 if first else 1)
+			var port: Dictionary = ports.get_or_add(key, {"entry": [], "exit": []})
+			port["entry" if entering else "exit"].append({"lane": lane.id, "at": 0.0 if entering else lane.length,
+				"curb": terminal, "foot": foot})
+	var best := {}
+	var shortest := INF
+	var keys := ports.keys()
+	keys.sort() # Stable road ID, then endpoint, breaks exact ties.
+	for key in keys:
+		var port: Dictionary = ports[key]
+		if port.entry.is_empty() or port.exit.is_empty(): continue
+		var leg := _route(port.entry, scene)
+		if leg.is_empty(): continue
+		var back := _route(scene, port.exit)
+		if back.is_empty() or leg.distance + back.distance >= shortest: continue
+		shortest = leg.distance + back.distance
+		best = {"leg": leg, "back": back}
+	return best
+
+func start_waste(city, fleet: Dictionary, event_id: int, lot: Dictionary, building: Dictionary) -> bool:
+	return start(city, fleet, event_id, "waste", lot, building)
+
 func start(city, fleet: Dictionary, event_id: int, kind: String, lot: Dictionary, building: Dictionary) -> bool:
 	if event_id < 0 or fleet.has(event_id) or not ASSET.has(kind) or not _prepare(city): return false
-	var station := _access(city, lot)
 	var scene := _access(city, building)
-	var leg := _route(station, scene)
-	if leg.is_empty(): return false
-	var back := _route(scene, station) if kind in TRANSPORT else {}
-	if kind in TRANSPORT and back.is_empty(): return false
+	if scene.is_empty(): return false
+	var leg: Dictionary
+	var back := {}
+	var position: Vector2
+	var direction: Vector2
+	if lot.is_empty():
+		if kind != "waste": return false
+		var route := _export_route(city, scene)
+		if route.is_empty(): return false
+		leg = route.leg
+		back = route.back
+		# Both legs reference the same terminal, but drive on their own lane.
+		position = network.sample(leg.route[0], 0)
+		direction = network.tangent(leg.route[0], 0)
+	else:
+		if kind == "waste" and (lot.id <= 0 or not city.public_facilities.lots.any(func(row): return row.id == lot.id)): return false
+		var station := _access(city, lot)
+		leg = _route(station, scene)
+		if leg.is_empty(): return false
+		if kind in TRANSPORT:
+			back = _route(scene, station)
+			if back.is_empty(): return false
+		position = leg.origin
+		direction = lot.front_direction
 	var clock: Dictionary = {} if fleet.is_empty() else fleet.values()[0]
-	fleet[event_id] = {"kind": kind, "lot_id": lot.id, "building_id": building.id,
+	fleet[event_id] = {"kind": kind, "lot_id": lot.get("id", 0), "building_id": building.id,
 		"returning": false, "back": back,
-		"leg": leg, "car": {}, "position": leg.origin, "direction": lot.front_direction,
+		"leg": leg, "car": {}, "position": position, "direction": direction,
 		"held": [], "waiting": {}, "elapsed": clock.get("elapsed", 0.0), "credit": clock.get("credit", 0.0),
 		"road_id": city.roads[network.lanes[leg.route[0]].road].parcel_id, "elevation": 0.0, "stage": "queued"}
 	_admit(fleet, event_id)
@@ -206,16 +262,31 @@ func _admit(fleet: Dictionary, id: int):
 		if nearest.distance_to(other.position) < gap: return
 	trip.stage = "enter"
 
+static func _is_export(trip: Dictionary) -> bool:
+	return trip.kind == "waste" and trip.lot_id == 0
+
+func _endpoints_present(city, trip: Dictionary) -> bool:
+	var lots: Array = city.public_facilities.lots
+	if _is_export(trip):
+		var back: Dictionary = trip.leg if trip.returning else trip.back
+		var exit_lane: Dictionary = network.lanes[back.route[-1]]
+		if exit_lane.road < 0 or exit_lane.end != back.target: return false
+		if not trip.returning:
+			var entry: Dictionary = network.lanes[trip.leg.route[0]]
+			if entry.road != exit_lane.road or entry.start != exit_lane.end: return false
+	elif not lots.any(func(row): return row.id == trip.lot_id): return false
+	if trip.returning and trip.kind in ["illness", "waste"]: return true
+	if trip.kind == "waste" and lots.any(func(row): return row.id == trip.building_id): return true
+	return city.buildings.any(func(row): return row.id == trip.building_id)
+
 func advance(city, fleet: Dictionary, seconds: float) -> Array:
 	var events := []
 	if fleet.is_empty() or seconds <= 0 or not is_finite(seconds): return events
 	var connected := _prepare(city)
 	for id: int in fleet.keys():
 		var trip: Dictionary = fleet[id]
-		var needs_home: bool = not (trip.returning and trip.kind == "illness")
 		if not connected or not _current(trip.leg, trip) or (not trip.back.is_empty() and not _current(trip.back)) \
-				or not city.public_facilities.lots.any(func(row): return row.id == trip.lot_id) \
-				or (needs_home and not city.buildings.any(func(row): return row.id == trip.building_id)):
+				or not _endpoints_present(city, trip):
 			events.append({"id": id, "phase": "cancelled"})
 			fleet.erase(id)
 	if fleet.is_empty(): return events
@@ -273,6 +344,8 @@ func _step(city, traffic: Traffic, id: int, trip: Dictionary) -> bool:
 		if car.stop_distance - car.distance < .02:
 			traffic.remove_vehicle(id)
 			trip.car = {}
+			# An export leaves the map on its exit lane, without crossing the median.
+			if trip.returning and _is_export(trip): return true
 			trip.stage = "leave"
 		return false
 	var target: Vector2 = leg.target if trip.stage == "leave" else network.sample(leg.route[0], leg.start)
@@ -325,6 +398,9 @@ static func valid(fleet: Variant) -> bool:
 		if trip.kind in TRANSPORT and not trip.returning:
 			if not _valid_leg(trip.back) or trip.back.origin != trip.leg.target or trip.back.target != trip.leg.origin: return false
 		elif not trip.back.is_empty(): return false
+		if _is_export(trip):
+			if not trip.returning and trip.leg.start != 0.0: return false
+			if trip.leg.get("curb_only", false) or trip.back.get("curb_only", false): return false
 		if not trip.get("car") is Dictionary or trip.get("stage") not in ["queued", "enter", "drive", "leave"]: return false
 		if trip.stage == "drive":
 			if not _valid_car(id, trip): return false

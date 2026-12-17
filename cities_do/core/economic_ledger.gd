@@ -30,5 +30,6 @@ func status(fiscal:Dictionary)->Dictionary:
  result=fiscal.duplicate(true);result.merge(days[day],true)
  result.available=true
  result.daily_net=result.tax_collected+result.power_revenue+result.water_revenue-result.power_expense-result.water_expense-result.facility_upkeep-result.interest-result.get("policy_upkeep",0)
+ result.daily_net+=result.get("recycling_income",0.0)-result.get("waste_expense",0.0)
  result.make_read_only()
  return result

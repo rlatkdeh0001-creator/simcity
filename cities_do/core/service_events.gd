@@ -2,7 +2,8 @@ extends RefCounted
 ## Simulation-owned state. The UI reads markers and notices, never mutates incidents.
 var markers:Array=[]
 var notices:Array=[]
-var state:Dictionary={"next_id":1,"active":{},"fleet":{},"day":0,"elapsed":0.0,"sentences":[],"warnings":{},"cremations":{},"treated":{},"damage":{},"rebuild":[]}
+const Waste=preload("res://core/waste.gd")
+var state:Dictionary={"next_id":1,"active":{},"fleet":{},"day":0,"elapsed":0.0,"sentences":[],"warnings":{},"cremations":{},"treated":{},"damage":{},"rebuild":[],"waste":Waste.initial()}
 var rng:=RandomNumberGenerator.new()
 const Rules=preload("res://data/service_events.json")
 
@@ -38,8 +39,11 @@ func refresh(city,restoring:bool=false):
 		seen[key]=true
 		markers.append({"id":e.id,"kind":e.kind,"building_id":e.building_id})
 		if e.kind=="corpse":losses[e.building_id]=losses.get(e.building_id,0)-Rules.data.corpse.happiness_loss
+	for id:int in state.waste.full:
+		markers.append({"id":-id,"kind":"waste","building_id":id})
 	city.population.core.ApplyCrimeDamage(stores,Rules.data.crime.remaining_sales)
 	var affected:PackedInt64Array=city.happiness.core.ApplyIncidentLoss(losses,restoring)
+	affected.append_array(city.happiness.core.ApplyGarbage(PackedInt64Array(state.waste.full.keys()),restoring))
 	if not affected.is_empty():
 		var changed:Array=[]
 		for id in affected:
@@ -50,6 +54,27 @@ func refresh(city,restoring:bool=false):
 
 const Fire=preload("res://core/service_fire.gd")
 const Response=preload("res://core/service_response.gd")
+
+func lot_expanded(city,b:Dictionary):
+	if city.simulation!=null or city.happiness.background_enabled:return
+	if state.waste.full.has(b.id) and state.waste.bins[b.id]<Waste.daily(b)*Waste.Rules.data.storage_days:
+		state.waste.full.erase(b.id)
+		refresh(city)
+
+func lot_removed(city,id:int):
+	# In live games the worker applies the journal, including zero-time save flushes.
+	if city.simulation!=null or city.happiness.background_enabled:return
+	var w:Dictionary=state.waste
+	var changed:bool=w.full.erase(id)
+	w.bins.erase(id)
+	w.plants.erase(id)
+	for trip:int in w.jobs.keys():
+		var job:Dictionary=w.jobs[trip]
+		if job.lot_id!=id and (job.building_id!=id or job.load>0):continue
+		state.fleet.erase(trip)
+		Waste.update(city,w,{"id":trip,"phase":"cancelled"})
+		changed=true
+	if changed:refresh(city)
 
 func burning(id:int)->bool:
 	for incident:Dictionary in state.active.values():
@@ -136,9 +161,15 @@ func _lost_address(city,e:Dictionary)->bool:
 
 func advance(city,seconds:float):
 	if seconds<=0:return
-	if state.day<city.clock.day():_day(city)
+	var day_changed:bool=state.day<city.clock.day()
+	if day_changed:_day(city)
 	Fire.rebuild(city,state.rebuild,seconds)
-	var changed:=Response.advance(city,self,seconds)
+	var changed:=Waste.produce(city,state.waste,seconds)
+	if Waste.scan(city,self,seconds):changed=true
+	if Response.advance(city,self,seconds):changed=true
+	# Midnight production and returning trucks still post to the ending fiscal day.
+	if day_changed:Waste.reset_limits(state.waste)
+	if not city._detached_worker:city.public_facilities.sync_waste_power(Waste.power(state.waste))
 	for e:Dictionary in state.active.values():
 		if not state.active.has(e.id):continue
 		var b:Dictionary=city.find_building(e.building_id)
@@ -228,8 +259,9 @@ static func valid(snapshot:Variant)->bool:
 		if e.get("kind") not in ["fire","crime","illness","corpse"] or not e.get("building_id") is int or not e.get("person_id") is int:return false
 		if not e.get("picked_up") is bool or not e.get("shortage") is bool or not e.get("age") is float or not is_finite(e.age) or e.age<0:return false
 		if e.picked_up and not s.fleet.has(id):return false
-	if not Response.Dispatch.valid(s.fleet):return false
+	if not Response.Dispatch.valid(s.fleet) or not Waste.valid(s):return false
 	for id in s.fleet:
+		if s.fleet[id].kind=="waste":continue
 		if not s.active.has(id):return false
 		var trip:Dictionary=s.fleet[id]
 		var incident:Dictionary=s.active[id]

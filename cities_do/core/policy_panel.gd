@@ -16,7 +16,7 @@ const EFFECTS = {
 	"pollution":"오염·소음", "power":"전기 사용", "school_capacity":"학교 정원",
 	"growth_threshold":"성장 행복도 기준", "immigration":"저학력 유입",
 	"local_first":"지역 생산 우선", "material_price":"물자 가격 상승", "dependency_threshold":"종속 기준 변경",
-	"waste":"쓰레기 감소", "recycled_material":"재활용 자재 증가", "industrial_production":"공업 생산 감소",
+	"waste":"쓰레기 발생량", "recycled_material":"재활용 자재", "industrial_production":"공업 생산 감소",
 	"commercial_sales":"상업 매출 감소", "illness":"질병", "crime":"범죄", "traffic":"교통량 감소"
 }
 const BLUE = Color("36b7ff")
@@ -191,7 +191,7 @@ func _add_card(column:VBoxContainer,id:String,card:Dictionary):
 		var amount := ("+" if delta>0 else "−")+str(absi(delta))+("" if points else "%")
 		_detail(content,good,"%s %s" % [EFFECTS[key],amount])
 	for key:String in card.pending:
-		var good:bool = key in ["local_first","waste","recycled_material","illness","traffic"] or (key=="crime" and card.pending[key]<1.0)
+		var good:bool = key in ["local_first","illness","traffic"] or (key=="crime" and card.pending[key]<1.0)
 		var caption:String = EFFECTS[key]
 		if key=="crime": caption += " 감소" if good else " 증가"
 		_detail(content,good,caption+" · 대기",true)

@@ -766,6 +766,8 @@ func event_building(id: int) -> Dictionary:
 	var slot: int = _building_slots.get(id, -1)
 	if slot >= 0 and slot < city.buildings.size() and city.buildings[slot].id == id:
 		return city.buildings[slot]
+	for lot:Dictionary in city.public_facilities.lots:
+		if lot.id==id:return lot
 	return {}
 
 func focus_event_building(id: int) -> void:
@@ -778,6 +780,9 @@ func focus_event_building(id: int) -> void:
 	queue_redraw()
 
 func visual_lift(building: Dictionary) -> float:
+	if building.has("public_asset_id"):
+		var entry:Dictionary=city.public_facilities.entries.get(building.public_asset_id,{})
+		return float(entry.get("height_m",0))*tile.x*sqrt(3.0)/sqrt(2.0)/4.0
 	var asset: Dictionary=city.catalog.get_asset(building.get("asset_id",""))
 	if not asset.is_empty():return asset.storeys*3.05*tile.x*sqrt(3.0)/sqrt(2.0)/4.0
 	return 5+building.level*7

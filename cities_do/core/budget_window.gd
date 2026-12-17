@@ -83,10 +83,10 @@ func _ready():
    var slider:=HSlider.new();slider.name="TaxRate%d"%index;slider.min_value=0;slider.max_value=20;slider.step=1;slider.custom_minimum_size.y=36;slider.value_changed.connect(change_rate.bind(index));cell.add_child(slider);sliders.append(slider)
  body.add_child(VSeparator.new())
  var side:=VBoxContainer.new();side.custom_minimum_size.x=300;side.add_theme_constant_override("separation",10);body.add_child(side)
- text(side,"수입",20);composition(side,"income",[0,1,2,3])
- for item in [["residential","주거세"],["commercial","상업세"],["industrial","공업세"],["utility_income","전기·수도"],["income","합계"]]:value_row(side,item[0],item[1])
- side.add_child(HSeparator.new());text(side,"지출",20);composition(side,"expenses",[4,3,5])
- for item in [["upkeep","시설 유지비"],["utility_expense","전기·수도"],["interest","대출 이자"],["expenses","합계"]]:value_row(side,item[0],item[1])
+ text(side,"수입",20);composition(side,"income",[0,1,2,3,0])
+ for item in [["residential","주거세"],["commercial","상업세"],["industrial","공업세"],["utility_income","전기·수도"],["recycling_income","재활용 자재 판매"],["income","합계"]]:value_row(side,item[0],item[1])
+ side.add_child(HSeparator.new());text(side,"지출",20);composition(side,"expenses",[4,3,5,2])
+ for item in [["upkeep","시설 유지비"],["utility_expense","전기·수도"],["interest","대출 이자"],["waste_expense","쓰레기 반출"],["expenses","합계"]]:value_row(side,item[0],item[1])
  side.add_child(HSeparator.new());value_row(side,"loan","대출")
  loan=HSlider.new();loan.custom_minimum_size.y=36;loan.value_changed.connect(change_loan);loan.gui_input.connect(loan_input);loan.scrollable=false;side.add_child(loan)
  loan_limit=money(side)
@@ -213,7 +213,9 @@ func refresh():
   for key in ["residential","commercial","industrial"]:entries[key]=float(zones[key].collected)/days if days>0 and zones.has(key) else null
   entries.utility_income=economic.power_revenue+economic.water_revenue;entries.utility_expense=economic.power_expense+economic.water_expense
   entries.upkeep=economic.facility_upkeep+economic.get("policy_upkeep",0);entries.interest=economic.interest
-  entries.income=economic.tax_collected+entries.utility_income;entries.expenses=entries.upkeep+entries.utility_expense+entries.interest
+  entries.recycling_income=economic.get("recycling_income",0.0);entries.waste_expense=economic.get("waste_expense",0.0)
+  entries.income=economic.tax_collected+entries.utility_income+entries.recycling_income
+  entries.expenses=entries.upkeep+entries.utility_expense+entries.interest+entries.waste_expense
  for key in values:put(values[key],amount(entries.get(key)))
  put(values.loan,amount(debt.principal));put(loan_limit,amount(debt.limit))
  loan.editable=not debt.bankrupt
@@ -222,8 +224,8 @@ func refresh():
  loan.set_value_no_signal(float(pending_loan) if pending_loan!=null else debt.principal)
  loan.set_block_signals(false)
  loan.tooltip_text="적용 대기" if pending_loan!=null else ("파산 · 게임 오버" if debt.bankrupt else str(debt.last_command_result.get("reason","")))
- update_bar("income",[entries.get("residential"),entries.get("commercial"),entries.get("industrial"),entries.get("utility_income")])
- update_bar("expenses",[entries.get("upkeep"),entries.get("utility_expense"),entries.get("interest")])
+ update_bar("income",[entries.get("residential"),entries.get("commercial"),entries.get("industrial"),entries.get("utility_income"),entries.get("recycling_income")])
+ update_bar("expenses",[entries.get("upkeep"),entries.get("utility_expense"),entries.get("interest"),entries.get("waste_expense")])
 func update_bar(key:String,parts:Array):
  for i in range(parts.size()):
   var segment:ColorRect=bars[key][i];var value:float=0 if parts[i]==null else maxf(0,float(parts[i]))

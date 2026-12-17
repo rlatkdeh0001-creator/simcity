@@ -6,7 +6,7 @@ using D=Godot.Collections.Dictionary;
 
 public partial class HappinessCore
 {
-    private readonly record struct ScoreInputs(double Employment,double Health,double Police,double Fire,double Education,double Park,double Housing,double Pollution,int Landmark,double Goods,double Tax,double Incident);
+    private readonly record struct ScoreInputs(double Employment,double Health,double Police,double Fire,double Education,double Park,double Housing,double Pollution,int Landmark,double Goods,double Tax,double Incident,bool GarbageFull);
     // Utility flags gate the target, not its factors. Keep an owned, read-only factor
     // snapshot with the supplied score so that an outage or repair can reuse both.
     private sealed record ScoredFactors(double SuppliedTarget,D Factors)
@@ -62,7 +62,8 @@ public partial class HappinessCore
         System.Threading.Interlocked.Increment(ref _scoreMaterializations);
         using var input=new D {["employment"]=inputs.Employment,["power"]=true,["water"]=true,
             ["health"]=inputs.Health,["police"]=inputs.Police,["fire"]=inputs.Fire,["education"]=inputs.Education,
-            ["goods"]=inputs.Goods,["tax"]=inputs.Tax,["park"]=inputs.Park,["housing"]=inputs.Housing,["pollution_noise"]=inputs.Pollution,["landmark"]=inputs.Landmark,["incident"]=inputs.Incident};
+            ["goods"]=inputs.Goods,["tax"]=inputs.Tax,["park"]=inputs.Park,["housing"]=inputs.Housing,["pollution_noise"]=inputs.Pollution,["landmark"]=inputs.Landmark,["incident"]=inputs.Incident,
+            ["garbage_full"]=inputs.GarbageFull};
         using var score=Score(input);
         return new(score["target"].AsDouble(),score["factors"].AsGodotDictionary());
     }

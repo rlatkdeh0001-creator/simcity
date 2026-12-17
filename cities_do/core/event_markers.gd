@@ -4,7 +4,7 @@ const BG := Color("142b37")
 const INK := Color("edf4f5")
 const BLUE := Color("36b7ff")
 const RED := Color("d63a2f")
-const GLYPHS := {"fire": "fire", "crime": "police", "illness": "health", "corpse": "coffin"}
+const GLYPHS := {"fire": "fire", "crime": "police", "illness": "health", "corpse": "coffin", "waste": "environment"}
 
 var view
 var icons := {}

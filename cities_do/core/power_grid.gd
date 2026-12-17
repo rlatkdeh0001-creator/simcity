@@ -81,6 +81,7 @@ func set_output(id: int, output: float) -> bool:
  if not is_finite(output) or output<0: return false
  for plant in plants:
   if plant.id==id:
+   if plant.get("waste_power",false):return false # Driven only by processed waste.
    plant.output_kw=output
    revision += 1
    return true
@@ -268,7 +269,8 @@ func solve(consumers: Array, import_budget: float = INF, hours: float = 0.0, exp
   var id := _find_node(plant.position)
   var group: Dictionary=groups[membership[id]]
   if adjacency[id].is_empty(): continue
-  group.plants.append(plant)
+  # A later output change must not mutate the previous cadence snapshot.
+  group.plants.append(plant.duplicate())
   if plant.enabled:
    group.generation_kw += plant.output_kw
    if plant.output_kw>0: group.active_sources.append(id)

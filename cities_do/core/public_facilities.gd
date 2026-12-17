@@ -2,6 +2,7 @@ extends RefCounted
 ## Separate public inventory: private population and growth never consume these records.
 const Balance=preload("res://core/public_balance.gd")
 const LandmarkRules=preload("res://core/landmark_rules.gd")
+const Waste=preload("res://data/waste.json")
 var balance=Balance.new()
 var entries: Dictionary={}
 var lots: Array[Dictionary]=[]
@@ -155,17 +156,48 @@ func preview(id: String,point: Vector2,turns: int=0,snap_to_road: bool=false) ->
  if city.utility_balance()<cost:response.code="insufficient_funds";response.reason=response.code;return response
  response.ok=true
  return response
+func _install_plant(record: Dictionary) -> Dictionary:
+ var incinerator:bool=record.public_asset_id==Waste.data.incinerator.asset
+ var output:=0.0 if incinerator else float(record.capacity.get("average_output_kw",NAN))
+ record.utility_id=city.power.add_plant(record.position*4,output)
+ if record.utility_id<0:return {}
+ var plant:Dictionary=city.power.plants.back()
+ plant.public_lot_id=record.id
+ plant.public_polygon=record.polygon
+ if incinerator:plant.waste_power=true
+ return plant
+
+func sync_waste_power(outputs:Dictionary) -> void:
+ var grid=city.power
+ var incinerator:Dictionary=Waste.data.incinerator
+ var by_lot:Dictionary={}
+ var changed:=false
+ for plant:Dictionary in grid.plants:
+  if plant.has("public_lot_id"):by_lot[plant.public_lot_id]=plant
+ for record:Dictionary in lots:
+  if record.get("public_asset_id","")!=incinerator.asset:continue
+  # Pre-F4 lots have no plant. Restore their endpoint without buying a new lot.
+  var plant:Dictionary=by_lot.get(record.id,{})
+  if plant.is_empty():
+   plant=_install_plant(record)
+   if plant.is_empty():continue
+  elif record.get("utility_id",-1)!=plant.id:record.utility_id=plant.id
+  var kw:=float(outputs.get(record.id,0.0))
+  kw=clampf(kw,0.0,incinerator.max_kw) if is_finite(kw) else 0.0
+  if plant.output_kw==kw:continue
+  plant.output_kw=kw
+  changed=true
+ # Notify the live solver once, after all generators have the same publication.
+ if changed:grid.revision+=1
+
 func place(id: String,point: Vector2,turns: int=0,snap_to_road: bool=false) -> Dictionary:
  if city._defer_simulation_edit(place.bind(id,point,turns,snap_to_road)):return city._queued_simulation_edit()
  var result:=preview(id,point,turns,snap_to_road)
  if not result.ok:return result
  var record: Dictionary=result.record
  record.id=city.next_id
- if record.engine=="power":
-  record.utility_id=city.power.add_plant(record.position*4,float(record.capacity.get("average_output_kw",NAN)))
-  if record.utility_id<0:result.ok=false;result.code="utility_rejected";return result
-  for plant: Dictionary in city.power.plants:
-   if plant.id==record.utility_id:plant.public_lot_id=record.id;plant.public_polygon=record.polygon
+ if record.engine=="power" or id==Waste.data.incinerator.asset:
+  if _install_plant(record).is_empty():result.ok=false;result.code="utility_rejected";return result
  elif record.engine in ["water","sewage"]:
   var key: String="supply_m3_day" if record.engine=="water" else "sewage_m3_day"
   record.utility_id=city.water.add_facility(record.position*4,record.engine,float(record.capacity.get(key,NAN)))
@@ -203,9 +235,10 @@ func remove(id: int) -> bool:
  for index in range(lots.size()):
   if lots[index].id!=id:continue
   var record: Dictionary=lots[index]
-  if record.engine=="power" and record.utility_id>=0:city.power.remove_plant(record.utility_id)
+  if (record.engine=="power" or record.public_asset_id==Waste.data.incinerator.asset) and record.utility_id>=0:city.power.remove_plant(record.utility_id)
   elif record.engine in ["water","sewage"] and record.utility_id>=0:city.water.remove_facility(record.utility_id)
   lots.remove_at(index)
+  city.service_events.lot_removed(city,id)
   if record.has("internal_kind"):
    for i in range(city.transit_routes.size()-1,-1,-1):
     if city.transit_routes[i].get("station_id",-1)==id:city.transit_routes.remove_at(i)
