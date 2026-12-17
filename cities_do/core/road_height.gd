@@ -189,10 +189,10 @@ static func elevated_section_footprint(sections:Dictionary,i:int)->PackedVector2
 static func retaining_section(first:float,last:float)->bool:
  return minf(first,last)<ABUTMENT_M-EPS
 
-## E3a: rail ramps use the approved 3.5% limit (10m -> 288m, 5m -> 144m).
-static func grade_for(kind:String)->float:return 0.05 if kind=="highway" else (0.035 if kind=="rail" else 0.08)
+## Roads and rail share the same maximum. Round the complete run, not each segment.
+static func grade_for(_kind:String)->float:return 0.15
 static func minimum_ramp_m(rise:float,kind:String)->float:
- return ceilf(absf(rise)/grade_for(kind)/8.0-EPS)*8.0
+ return ceilf(absf(rise)/grade_for(kind)/4.0-EPS)*4.0
 ## Reversible placeholder relation only (config rail_height_cost / rail_depth_cost are disabled and unpriced).
 static func height_cost_factor(road:Dictionary)->float:
  var settings:Dictionary=config.get("rail_height_cost",{})

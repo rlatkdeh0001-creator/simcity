@@ -61,6 +61,7 @@ func _draw():
 	draw_rect(Rect2(-position/scale,area/scale),Color("172432"))
 	draw_colored_polygon(project([Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)]),view.world_renderer.TERRAIN)
 	Terrain.draw_ground(self,self)
+	Terrain.draw_overview(self,size)
 	# Use the actual roads, including demolitions and player connections.
 	for road in city.roads:
 		var highway: bool = road.kind == "highway" and road.lanes > 1

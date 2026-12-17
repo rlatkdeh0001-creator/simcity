@@ -100,7 +100,7 @@ func test_drawn_grid_off():
  check(road.points[0].distance_to(start)<.001 and road.points[-1].distance_to(finish)<.001,"grid OFF keeps both confirmed points: "+str(road.points))
  check(road.heights_m[0]==0 and road.heights_m[-1]==-10 and not road.has("grid_frame"),"stroke descends from 0 to -10m without a grid frame")
  var ramp_end:Vector2=road.points[1]
- check(ramp_end.distance_to(start+Vector2(32,0))<.001 and road.heights_m[1]==-10,"the drawn ramp is the 128m minimum")
+ check(ramp_end.distance_to(start+Vector2(17,0))<.001 and road.heights_m[1]==-10,"the drawn ramp is the 68m minimum")
  check(is_equal_approx(Height.height_at(road,start.lerp(ramp_end,.5)),-5.0),"the ramp still interpolates through -5m")
  check(game.world_renderer.underground.trenches.size()==1 and game.world_renderer.underground.portals.size()==1,"drawn road renders one trench and one portal")
 func test_rail_height_controls_unchanged():

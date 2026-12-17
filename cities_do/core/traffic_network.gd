@@ -56,7 +56,15 @@ func build(roads: Array) -> bool:
 			for index in range(count):
 				var offset:=Profile.lane_center_metres(road,direction,index)
 				var shifted:=CenterPortals.lane_points(road,section,float(section.first)+trim_start,float(section.last)-trim_end,direction,index,offset) if road.has("center_portals") else PackedVector2Array()
-				var lane := _add_lane(_offset(ordered,offset,closed) if shifted.is_empty() else shifted)
+				if shifted.is_empty():shifted=_offset(ordered,offset,closed)
+				if road.kind=="highway" and road.lanes==2:
+					for end in [0,-1]:
+						var node:Dictionary=first if (end==0)==(direction==1) else last
+						if not node.get("street_fan",false):continue
+						var street:Dictionary=node.arms[0] if node.arms[0].kind=="local" else node.arms[1]
+						var normal:=ordered[end].direction_to(shifted[end])
+						shifted[end]=ordered[end]+normal*Profile.lane_center_metres(street,direction,0)
+				var lane := _add_lane(shifted)
 				lane.merge({"road":road_id,"section":section.id,"direction":direction,"index":index,"closed":closed,"junction":-1,
 					"start":original[0 if direction==1 else -1]*METRES_PER_CELL,"end":original[-1 if direction==1 else 0]*METRES_PER_CELL,
 					"start_node":section.start_node if direction==1 else section.end_node,"end_node":section.end_node if direction==1 else section.start_node,
@@ -84,7 +92,11 @@ func build(roads: Array) -> bool:
 				continue
 			if incoming.dot(outgoing)<-.95:continue # No U-turn into the incoming carriageway.
 			var outgoing_count: int=Profile.direction_count(roads[b.road],b.direction)
-			if b.index!=mini(a.index,outgoing_count-1):continue
+			if b.index!=mini(a.index,outgoing_count-1):
+				# Widening directly into the trumpet: the two receiving lanes
+				# serve different destinations, with no later lane-change node.
+				if not topology.nodes[b.end_node].get("street_fan",false):continue
+				if b.index!=1 or outgoing_count!=2 or Profile.direction_count(roads[a.road],a.direction)!=1:continue
 			var start := sample(i,a.length)
 			var finish := sample(j,0)
 			var handle := minf(start.distance_to(finish)*.5,float(connection.radius)*METRES_PER_CELL*.8)

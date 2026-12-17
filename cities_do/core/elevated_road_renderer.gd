@@ -234,8 +234,15 @@ func build_road(road:Dictionary):
     else:side(node,inner_a,inner_b,top_a,top_b,ah,bh,distances[i-1],"viaduct-side-01/barrier_inner.png",1.1,shade)
     var cap:=PackedVector2Array([project(va,top_a),project(vb,top_b),project(inner_b,top_b),project(inner_a,top_a)])
     if valid_strip(node,cap):node.commands.append({"polygon":cap,"color":Color("ced0c7")})
-  if retaining and absf(hb-Height.ABUTMENT_M)<Height.EPS:side(front,left[i],right[i],hb,hb,0,0,0,"retaining-wall-01/wall.png",9,.85)
-  if retaining and absf(ha-Height.ABUTMENT_M)<Height.EPS:side(front,left[i-1],right[i-1],ha,ha,0,0,0,"retaining-wall-01/wall.png",9,.85)
+  if retaining and absf(maxf(ha,hb)-Height.ABUTMENT_M)<Height.EPS:
+   # The fill ends towards the higher station. Its back face would paint over
+   # the asphalt in the front sort slot. Use the actual (possibly mitered) cut.
+   var end_index:=i if hb>ha else i-1
+   var across:=left[end_index]-right[end_index]
+   var outward:=Vector2(across.y,-across.x)*signf(hb-ha)
+   if outward.x+outward.y>0:
+    var h:=heights[end_index]
+    side(front,left[end_index],right[end_index],h,h,0,0,0,"retaining-wall-01/wall.png",9,.85)
  var support_plan:Dictionary=Height.supports(renderer.view.city,road) if not road.has("piers") else {"piers":road.piers}
  for station:Dictionary in support_plan.piers:
   for point:Vector2 in station.positions:build_pier(road,point,station.height_m)

@@ -81,12 +81,13 @@ func test_confirmed_points():
  game.transit_view.click(Vector2(120.61,30.42))
  var route:Dictionary=game.city.transit_routes[-1] if not game.city.transit_routes.is_empty() else {}
  check(not route.is_empty() and route.points==preview.points and route.heights_m==preview.heights_m,"the committed rail keeps exactly the confirmed preview points and depths")
- check(not route.is_empty() and is_equal_approx(Height.length_cells(PackedVector2Array([route.points[0],route.points[1]]))*4,288.0),"the descent vertex sits at the 288m minimum")
+ check(not route.is_empty() and route.points.size()==3 and is_equal_approx(route.heights_m[1],-10.0) and is_equal_approx(route.points[0].distance_to(route.points[1])*4,68.0),"the automatic descent reaches -10m at the 68m minimum, then stays level")
  game.transit_view.cancel();game.transit_view.set_height(0)
 func test_warning_b():
  fresh_city(220,90)
- game.city.buildings.append({"id":501,"x":40,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # open trench
- game.city.buildings.append({"id":502,"x":110,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # covered tunnel
+ # From x=20 the 68m descent crosses the -7m portal at x=31.9 and levels at x=37.
+ game.city.buildings.append({"id":501,"x":28,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # open trench
+ game.city.buildings.append({"id":502,"x":34,"y":49,"size":2,"level":1,"zone":"residential","asset_id":""}) # covered descent
  game.city.next_id=503;game.refresh();await settle()
  game.select_transport_tab(2);game.activate_tool("rail");game.set_route_drawing_kind("straight");await settle()
  game.transit_view.set_height(-10)
@@ -164,7 +165,7 @@ func native_capture(trench_path:String,underground_path:String):
    check(false,"native capture requires a real display and a new destination");return
  game.road_drawer.cancel();game.transit_view.cancel()
  if game.city.simulation!=null:game.city.simulation.shutdown()
- # Real stations, line and trains: ground -> 3.5% trench -> portal -> tunnel under a road -> back up.
+ # Real stations, line and trains: keep the authored gentle 288m ramps around the tunnel.
  var city=load("res://core/city_model.gd").new(210,100,42)
  city.population_enabled=false;city.happiness_enabled=false;city.funds=1000000
  city.config.development_interval_seconds=.25 # At 12m/s each publication advances at most 3m, less than a car pitch.

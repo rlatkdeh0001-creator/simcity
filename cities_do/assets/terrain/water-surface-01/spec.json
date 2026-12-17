@@ -1,0 +1,41 @@
+{
+  "id": "water-surface-01",
+  "name": "물 표면",
+  "files": [
+    "water_shallow.png",
+    "water_deep.png"
+  ],
+  "period_m": 64,
+  "pixels_per_metre": 16,
+  "resolution": [
+    1024,
+    1024
+  ],
+  "projection": "top-down orthographic emission, no shadows; seamless in both axes",
+  "mean_color": {
+    "water_shallow.png": "438698",
+    "water_deep.png": "34718a"
+  },
+  "contrast_pct": 5.7702,
+  "peak_channel_contrast_pct": {
+    "water_shallow.png": 5.2712,
+    "water_deep.png": 5.7702
+  },
+  "wavelength_m": [
+    2,
+    8
+  ],
+  "opaque": true,
+  "reference": {
+    "file": "cities_do/assets/services/water-intake.png",
+    "open_water_pixels": 17988,
+    "mean_srgb8": [
+      67.06142984211697,
+      133.8421169668668,
+      151.62791861240828
+    ]
+  },
+  "triangles_per_plane": 2,
+  "status": "inspection_only",
+  "source": "assets/terrain/water-surface-01/water-surface-01.blend"
+}

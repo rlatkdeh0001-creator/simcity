@@ -409,8 +409,8 @@ static func continuous_roads(roads: Array, topology: Dictionary={}, blocked:Dict
 			visual.source_ids=source_ids;visual.piers=supports
 		var first_node: Dictionary=topology.nodes[preload("res://core/road_junctions.gd").merged_key(smooth[0],topology.nodes,heights[0])]
 		var last_node: Dictionary=topology.nodes[preload("res://core/road_junctions.gd").merged_key(smooth[-1],topology.nodes,heights[-1])]
-		visual.flat_start=first_node.arms.size()==1 or flat_points.any(func(p):return p.distance_to(smooth[0])<.0005)
-		visual.flat_end=last_node.arms.size()==1 or flat_points.any(func(p):return p.distance_to(smooth[-1])<.0005)
+		visual.flat_start=first_node.arms.size()==1 or first_node.get("street_fan",false) or flat_points.any(func(p):return p.distance_to(smooth[0])<.0005)
+		visual.flat_end=last_node.arms.size()==1 or last_node.get("street_fan",false) or flat_points.any(func(p):return p.distance_to(smooth[-1])<.0005)
 		if joins!=null and Height.raised(visual) and not join_keys.is_empty():joins[result.size()]=join_keys
 		result.append(visual)
 	for visual in result:
@@ -430,7 +430,10 @@ static func _trim_ramp(ramp:Dictionary,visuals:Array)->void:
 		if Height.off_ground(host) or (Profile.is_one_way_highway(host) and not host.has("ramp_pavement")):continue
 		if not bounds.intersects(Height.path_bounds(host.points).grow(host.width/2)):continue
 		var base:=pavement_ribbons(host)
-		if not Profile.is_one_way_highway(host) and not base.any(func(shape):return Geometry2D.is_point_in_polygon(ramp.points[0],shape) or Geometry2D.is_point_in_polygon(ramp.points[-1],shape)):continue
+		# The narrow connector owns the inside edge at the street fan even
+		# when the adjacent ramp's centre is just outside its pavement.
+		var connector:bool=host.kind=="highway" and host.lanes==2 and _adjacent_end(ramp,host)
+		if not connector and not Profile.is_one_way_highway(host) and not base.any(func(shape):return Geometry2D.is_point_in_polygon(ramp.points[0],shape) or Geometry2D.is_point_in_polygon(ramp.points[-1],shape)):continue
 		if not Profile.shoulder_offsets(host).is_empty():
 			if not host.has("ramp_openings"):host.ramp_openings=[]
 			host.ramp_openings.append_array(ribbons(ramp.points,ramp.width,true,true))
@@ -438,6 +441,12 @@ static func _trim_ramp(ramp:Dictionary,visuals:Array)->void:
 		asphalt=outside_regions(asphalt,asphalt_ribbons(host))
 	ramp.ramp_pavement=pavement
 	ramp.ramp_asphalt=asphalt
+
+static func _adjacent_end(a:Dictionary,b:Dictionary)->bool:
+	for i in [0,-1]:
+		for j in [0,-1]:
+			if a.points[i].distance_to(b.points[j])<(a.width+b.width)/2:return true
+	return false
 
 ## Adjoining pieces share cross-sections. At an outside corner the curb is
 ## rounded, so clipping a miter would cut away the stripe instead of turning it.

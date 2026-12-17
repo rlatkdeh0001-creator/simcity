@@ -110,7 +110,7 @@ func run():
 		check(Rect2(0,0,1920,game.dock.global_position.y).has_point(game.overview.screen(corner)),"corner "+str(corner))
 	var sea := overview.get_pixelv(Vector2i(game.overview.screen(Vector2(1250,2350))))
 	check(sea.b>sea.r,"sea visible")
-	check(near_color(sea,Color("518fa5").lerp(Color("142b37"),0.6)),"overview darkens water once")
+	check(near_color(sea,Color("34718a").lerp(Color("142b37"),0.6)),"overview darkens deep water once")
 	var marker: Rect2 = game.overview.camera_rect()
 	check(marker.has_point(game.overview.screen(game.world(Vector2(960,430)))),"camera marker at current position")
 	check(near_color(overview.get_pixelv(Vector2i(marker.position+Vector2(marker.size.x/2,0))),Color("36b7ff")),"camera outline")
@@ -150,6 +150,8 @@ func run():
 	game.refresh()
 	var view := await frame("03-bridge")
 	check_approaches(false,2)
+	for bridge:Dictionary in game.city.roads.slice(count-1):
+		check(bridge.points.size()>=3 and is_equal_approx(bridge.points[0].distance_to(bridge.points[1])*4,68.0) and absf(bridge.heights_m[1]-bridge.heights_m[0])==10,"bridge ramp changes height by 10m in 68m")
 	var water := view.get_pixelv(Vector2i(game.screen(Vector2(1265,1338))))
 	check(water.b>water.g and water.g>water.r,"river surface")
 	var deck := view.get_pixelv(Vector2i(game.screen(Vector2(1250,1338))-Vector2(0,10*metre()*game.map_zoom)))

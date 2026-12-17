@@ -434,7 +434,7 @@ static func reedit_profile(route:Dictionary,points:PackedVector2Array)->Dictiona
   distance=end
  return {"points":fitted,"heights_m":heights}
 
-## Drawing profile: ramp from the start height at the 3.5% minimum length, then hold the target.
+## Ramp over the shared rounded minimum length, then hold the target.
 static func height_profile(points:PackedVector2Array,start_m:float,target_m:float)->Dictionary:
  var result:=points.duplicate();var heights:=PackedFloat64Array()
  if points.size()<2:return {"points":result,"heights_m":heights}
