@@ -691,6 +691,34 @@
       ],
       "id": "train-express-car-01",
       "pixels_per_metre": 36.7097645733927
+    },
+    {
+      "id": "ambulance-01",
+      "pixels_per_metre": 38.708815815262646,
+      "angles_deg": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ]
+    },
+    {
+      "id": "garbage-truck-01",
+      "pixels_per_metre": 30.282786764133025,
+      "angles_deg": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ]
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "id": "ambulance-01",
+  "name": "구급차",
+  "category": "service",
+  "style": "ambulance",
+  "length_m": 6.02,
+  "width_m": 2.2,
+  "height_m": 2.6,
+  "dimensions_source": "user-made model; nominal body envelope excludes mirrors",
+  "frame_blender": {
+    "forward": "-Y",
+    "left": "+X",
+    "up": "+Z"
+  },
+  "frame_gltf": {
+    "forward": "+Z",
+    "left": "+X",
+    "up": "+Y"
+  },
+  "triangles": 3326,
+  "driver_side": "left",
+  "reconstruction": "user-made 2026-12-17 service asset, geometry unchanged",
+  "not_validated": [
+    "reference IoU",
+    "door opening",
+    "crash deformation",
+    "traffic AI",
+    "large-fleet performance"
+  ]
+}

@@ -7,8 +7,8 @@ const Frontage = preload("res://core/building_frontage.gd")
 const Regional = preload("res://core/regional_exchange.gd")
 const STEP = Traffic.FIXED_STEP
 const CURB_SPEED := 3.0
-const ASSET := {"fire": "fire-engine-01", "crime": "police-car-01", "corpse": "hearse-01", "waste": "truck-dump-07",
-	"illness": "car-minivan-08"} # Temporary until ambulance art is registered.
+const ASSET := {"fire": "fire-engine-01", "crime": "police-car-01", "corpse": "hearse-01", "waste": "garbage-truck-01",
+	"illness": "ambulance-01"}
 const TRANSPORT := ["illness", "corpse", "waste"]
 
 # The curb is partway along the last lane, not necessarily at a junction or dead end.

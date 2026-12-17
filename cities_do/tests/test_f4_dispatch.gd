@@ -42,7 +42,7 @@ func _facility(dispatch):
 	var home: Dictionary = city.buildings[0]
 	if not check(dispatch.start_waste(city, fleet, 7, depot, home), "private pickup round trip"): return
 	check(not dispatch.start_waste(city, fleet, 7, depot, home), "duplicate job rejected")
-	check(fleet[7].kind == "waste" and fleet[7].building_id == home.id and Dispatch.poses(fleet)[0].asset_id == "truck-dump-07", "dump truck registered with job")
+	check(fleet[7].kind == "waste" and fleet[7].building_id == home.id and Dispatch.poses(fleet)[0].asset_id == "garbage-truck-01", "garbage truck registered with job")
 	check(dispatch.advance(city, fleet, 8.017).is_empty() and fleet[7].stage == "drive", "no instant pickup")
 	var saved: Dictionary = bytes_to_var(var_to_bytes(fleet))
 	check(Dispatch.valid(saved), "moving truck checkpoint")
