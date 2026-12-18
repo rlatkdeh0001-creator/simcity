@@ -59,6 +59,9 @@ static func capture(city, view: Dictionary) -> Dictionary:
 		m.unlock_radius_m = maxf(m.unlock_radius_m, city.unlock_radius_m)
 		m.road_topology_revision = city.road_topology_revision
 		m.next_external_link_id = city.next_external_link_id
+		# F5c contracts settle on main; the worker copy and its funds lag main's payments.
+		m.trade = city.trade.duplicate(true)
+		m.funds = city.funds
 		# A create+remove pair can cancel out of the journal after consuming an ID.
 		m.next_id = city.next_id
 		if city.buildings.size() != m.buildings.size(): return {}
@@ -89,6 +92,7 @@ static func _valid_model(m: Dictionary) -> bool:
 	if not Model.validate_transit_lines(m.get("transit_lines",[])).is_empty(): return false
 	if m.has("progress") and not Model.Progress.valid(m.progress,m.get("transit_lines",[]),true): return false
 	if m.has("service_events") and not Model.ServiceEvents.valid(m.service_events):return false
+	if m.has("trade") and not Model.Trade.valid(m.trade):return false # F5b and older saves have no contracts
 	if not Model.TransitRoutes.snapshot_error(m.get("transit_routes",[]),m.width,m.height).is_empty(): return false
 	var transit: Dictionary = m.get("transit_state",{})
 	if not transit.get("seconds") is float or not is_finite(transit.seconds): return false

@@ -1,0 +1,23 @@
+{
+  "_note": "F5c 임시값. 기본 단가는 docs/concepts/f5-economy-20261217/mock/calc_layout.py(numbers.json)와 같고, 단가 = 기본가 × 계수(ECONOMY_LOOP_SPEC_KO.md 5-1: 싸게 팖 1.1, 보통 1.4, 이웃이 사는 물자 0.9). 수요·공급 계수는 기존 물자 시뮬레이션이 없어 둔 가장 단순한 비례값(달 = 게임 1일).",
+  "factors": {"cheap": 1.1, "normal": 1.4, "buys": 0.9},
+  "utility_goods": ["power", "water"],
+  "max_months": 24,
+  "default_months": 6,
+  "goods": [
+    {"id": "food", "label": "식량", "unit": "", "base": 4.0, "max_quantity": 1000, "step": 10, "default_quantity": 100, "demand_per_person": 0.1, "demand_per_building": 0.0, "supply_per_building": 2.0},
+    {"id": "coal", "label": "석탄", "unit": "", "base": 6.0, "max_quantity": 500, "step": 5, "default_quantity": 100, "demand_per_person": 0.0, "demand_per_building": 0.5, "supply_per_building": 1.0},
+    {"id": "oil", "label": "석유", "unit": "", "base": 9.0, "max_quantity": 500, "step": 5, "default_quantity": 100, "demand_per_person": 0.0, "demand_per_building": 0.5, "supply_per_building": 1.0},
+    {"id": "med", "label": "의료품", "unit": "", "base": 20.0, "max_quantity": 200, "step": 5, "default_quantity": 40, "demand_per_person": 0.01, "demand_per_building": 0.0, "supply_per_building": 0.2},
+    {"id": "appl", "label": "가전", "unit": "", "base": 35.0, "max_quantity": 200, "step": 5, "default_quantity": 40, "demand_per_person": 0.005, "demand_per_building": 0.1, "supply_per_building": 0.5},
+    {"id": "lux", "label": "사치품", "unit": "", "base": 60.0, "max_quantity": 100, "step": 5, "default_quantity": 20, "demand_per_person": 0.002, "demand_per_building": 0.05, "supply_per_building": 0.2},
+    {"id": "power", "label": "전기", "unit": "MWh", "base": 40.0, "max_quantity": 200, "step": 5, "default_quantity": 30, "demand_per_person": 0.01, "demand_per_building": 0.2, "supply_per_building": 1.0},
+    {"id": "water", "label": "물", "unit": "천m³", "base": 12.0, "max_quantity": 200, "step": 5, "default_quantity": 30, "demand_per_person": 0.01, "demand_per_building": 0.1, "supply_per_building": 1.0}
+  ],
+  "neighbors": {
+    "neighbor_advanced": {"cheap": ["med", "appl", "lux"], "normal": ["food"], "buys": ["food"]},
+    "neighbor_developed": {"cheap": ["appl", "med"], "normal": ["food", "lux"], "buys": ["food"]},
+    "neighbor_peer_a": {"cheap": ["food", "coal"], "normal": ["oil", "med"], "buys": ["appl"]},
+    "neighbor_peer_b": {"cheap": ["food", "oil"], "normal": ["coal", "med"], "buys": ["appl"]}
+  }
+}

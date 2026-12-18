@@ -1,0 +1,62 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5c_trade_capture.gd:37)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5c_trade_capture.gd:37)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5c_trade_capture.gd:37)
+LAYOUT (1920, 1080) panel=[P: (24.0, 20.0), S: (1872.0, 948.0)] heads=[[P: (338.0, 102.0), S: (273.0, 40.0)], [P: (619.0, 102.0), S: (273.0, 40.0)], [P: (900.0, 102.0), S: (272.0, 40.0)], [P: (1180.0, 102.0), S: (272.0, 40.0)]] last_row=[[P: (338.0, 630.0), S: (273.0, 56.0)], [P: (619.0, 630.0), S: (273.0, 56.0)], [P: (900.0, 630.0), S: (272.0, 56.0)], [P: (1180.0, 630.0), S: (272.0, 56.0)]] edit=[P: (206.0, 860.0), S: (1672.0, 94.0)] edit_right=[P: (1488.0, 863.0), S: (378.0, 88.0)] list=[P: (1488.0, 102.0), S: (390.0, 748.0)]
+CAPTURE D:/project/simcity-f4/artifacts/f5c-trade-20261218/trade-1920.png 1920x1080
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5c_trade_capture.gd:37)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5c_trade_capture.gd:37)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5c_trade_capture.gd:37)
+LAYOUT (1280, 820) panel=[P: (24.0, 20.0), S: (1232.0, 688.0)] heads=[[P: (338.0, 102.0), S: (124.0, 68.0)], [P: (470.0, 102.0), S: (123.0, 68.0)], [P: (601.0, 102.0), S: (123.0, 68.0)], [P: (732.0, 102.0), S: (123.0, 68.0)]] last_row=[[P: (338.0, 538.0), S: (124.0, 48.0)], [P: (470.0, 538.0), S: (123.0, 48.0)], [P: (601.0, 538.0), S: (123.0, 48.0)], [P: (732.0, 538.0), S: (123.0, 48.0)]] edit=[P: (206.0, 600.0), S: (1032.0, 94.0)] edit_right=[P: (891.0, 603.0), S: (335.0, 88.0)] list=[P: (891.0, 102.0), S: (347.0, 488.0)]
+CAPTURE D:/project/simcity-f4/artifacts/f5c-trade-20261218/trade-1280.png 1280x820
+F5C_CAPTURE checks=15 failed=0

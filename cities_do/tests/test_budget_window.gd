@@ -158,7 +158,7 @@ func run():
   var budget=game.budget_window
   check(budget.net.text==game.balance_label.text and budget.net.text=="—","unclosed ledger shares HUD em dash")
   check(budget.loan.editable and budget.values.loan.text==budget.amount(0),"T4 loan gauge starts with actual zero debt")
-  check(budget.tabs[1].disabled and budget.tabs[2].disabled and not budget.tabs[3].disabled,"only trade and materials remain disabled")
+  check(not budget.tabs[1].disabled and budget.tabs[2].disabled and not budget.tabs[3].disabled,"F5c: only materials remains disabled")
   await click(budget.tabs[3].get_global_rect().get_center())
   check(not budget.scroll.is_visible_in_tree() and budget.find_children("Policy_*","Button",true,false).size()==12,"policy tab replaces budget with all twelve cards")
   await check_policy_tab(budget)

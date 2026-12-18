@@ -9,7 +9,7 @@ const KEEP = {
 	"model": "difficulty city_name funds width height map_id unlock_radius_m progress service_events appearance_rng rng config clock population_enabled happiness_enabled " +
 		"buildings roads road_topology_revision zone_designations next_id next_road_id external_infrastructure next_external_link_id public_facilities " +
 		"transit_routes next_transit_route_id transit_lines next_transit_line_id transit_state population happiness commuting _commuting_generation society_elapsed development_elapsed development_cursor " +
-		"loans _treasury_recovered _tax_production _tax_day_economy economic_ledger _upkeep_day _upkeep_per_day power water utilities",
+		"loans _treasury_recovered _tax_production _tax_day_economy economic_ledger _upkeep_day _upkeep_per_day power water utilities trade",
 	"config": "size_weights score_threshold neighbor_chance max_chain road_access_distance road_width zoning_depth parcel_block_length parcel_turn_degrees parcel_max_deviation development_interval_seconds development_max_steps development_checks_per_step",
 	"clock": "game_seconds",
 	"public_facilities": "lots",

@@ -370,7 +370,28 @@ func _observe_treasury():
 func loan_status()->Dictionary:
 	return _loan_view if simulation!=null and not _loan_view.is_empty() else loans.status(int(population.stats().get("population",0)),progress.stage)
 func treasury_balance()->float:
-	return float(funds)+power.pending_doth+water.pending_doth+float(tax_status().get("carry",0.0))+loans.carry+service_events.state.get("waste",{}).get("carry",0.0)
+	return float(funds)+power.pending_doth+water.pending_doth+float(tax_status().get("carry",0.0))+loans.carry+service_events.state.get("waste",{}).get("carry",0.0)+trade.carry10/10.0
+## F5c: regular supply contracts. Main owns them (the detached worker never settles),
+## money moves through funds like main-side construction, so the worker sees it as meta.funds.
+const Trade=preload("res://core/trade_contracts.gd")
+var trade:Dictionary=Trade.initial()
+func _settle_trade(previous:int,current:int):
+	if _detached_worker:return
+	if Trade.settle(self,trade,previous,current):economic_changed.emit()
+func trade_contract_error(neighbor:String,good:String,side:String,quantity:Variant,months:Variant)->Dictionary:
+	return Trade.draft_error(self,trade,neighbor,good,side,quantity,months)
+func sign_trade_contract(neighbor:String,good:String,side:String,quantity:Variant,months:Variant)->Dictionary:
+	var result:=Trade.sign(self,trade,neighbor,good,side,quantity,months)
+	if result.ok:economic_changed.emit()
+	return result
+func cancel_trade_contract(id:int)->Dictionary:
+	var result:=Trade.cancel(self,trade,id)
+	if result.ok:
+		_observe_treasury()
+		economic_changed.emit()
+	return result
+## Last settled month in doth, the same record the budget rows read.
+func trade_month()->Dictionary:return Trade.month(trade)
 func set_loan_amount(target:Variant)->Dictionary:
 	if not (target is int or target is float) or not is_finite(float(target)) or target<0 or target>1000000000000:return {"ok":false,"code":"invalid_loan","reason":"잘못된 대출 금액"}
 	if loans.bankrupt:return {"ok":false,"code":"bankrupt","reason":"파산 · 게임 오버"}
@@ -390,7 +411,15 @@ var _tax_day_economy:Dictionary={}
 var economic_ledger=preload("res://core/economic_ledger.gd").new()
 var _upkeep_day:=0
 var _upkeep_per_day:=0.0
-func economic_status()->Dictionary:return economic_ledger.status(_tax_day_economy)
+func economic_status()->Dictionary:
+	var status:Dictionary=economic_ledger.status(_tax_day_economy)
+	var row:Dictionary=trade.days.get(int(status.get("day",-1)),{}) if status.available else {}
+	if row.is_empty():return status
+	status=status.duplicate(true)
+	for key in row:status["trade_"+key]=row[key]
+	status.daily_net+=Trade.net(row)
+	status.make_read_only()
+	return status
 func tax_status()->Dictionary:
 	return population.published_read_view().GetTaxStatus() if population.has_read_view() else population.core.GetTaxStatus()
 func enable_taxation()->Dictionary:
@@ -494,6 +523,7 @@ func _init(w: int = 40, h: int = 40, seed_value: int = 42):
 	water.geometry.bind_city(self)
 	public_facilities=PublicFacilities.new(self)
 	clock.day_changed.connect(public_facilities.bill_months)
+	clock.day_changed.connect(_settle_trade)
 	utilities=preload("res://core/utility_cadence.gd").new(self)
 	power.changed.connect(utilities.mark_power_dirty)
 	water.geometry.changed.connect(utilities.mark_water_dirty)

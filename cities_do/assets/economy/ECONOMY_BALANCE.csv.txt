@@ -345,3 +345,16 @@
 대출,loan.bankruptcy_days,bankruptcy_days,6,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.slider_step,slider_step,1000,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 도로,road.trench.flat_depth_factor,열린 트렌치 평탄부 비용 계수,2.00,배,R1 계수 적용,일반 양방향 도로 −5m,cities_do/core/road_height.gd,혼합 구간은 길이 가중·실제 과금 단계는 별도 (docs/design/TRENCH_ROAD_MINUS5_KO.md)
+교역,trade.price.food.base,식량 기본 단가,4,D/단위,임시 적용,food,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 정기 공급 계약 단가=기본가×계수(이웃 성향). cities_do/data/trade_goods.json
+교역,trade.price.coal.base,석탄 기본 단가,6,D/단위,임시 적용,coal,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.oil.base,석유 기본 단가,9,D/단위,임시 적용,oil,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.med.base,의료품 기본 단가,20,D/단위,임시 적용,med,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.appl.base,가전 기본 단가,35,D/단위,임시 적용,appl,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.lux.base,사치품 기본 단가,60,D/단위,임시 적용,lux,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.power.base,전기 기본 단가,40,D/MWh,임시 적용,power,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값. 전력망 수입·수출과는 아직 연결하지 않음
+교역,trade.price.water.base,물 기본 단가,12,D/천m3,임시 적용,water,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값. 상수도망과는 아직 연결하지 않음
+교역,trade.factor.cheap,이웃이 싸게 파는 물자 계수,1.1,배,임시 적용,사기,docs/design/ECONOMY_LOOP_SPEC_KO.md,5-1절
+교역,trade.factor.normal,보통 사기 계수,1.4,배,임시 적용,사기,docs/design/ECONOMY_LOOP_SPEC_KO.md,5-1절. 전기·물 사기는 네 이웃 모두 이 값
+교역,trade.factor.buys,이웃이 사는 물자 계수,0.9,배,임시 적용,팔기,docs/design/ECONOMY_LOOP_SPEC_KO.md,5-1절. 전기·물 팔기는 네 이웃 모두 이 값
+교역,trade.contract.penalty,계약 해지 위약금,1,달치 금액,확정,계약,docs/concepts/f5-economy-20261217/DECISION_KO.md,사용자 확정 2026-12-18. 한 번만 청구
+교역,trade.contract.max_months,계약 기간 최대,24,달,임시 적용,계약,cities_do/data/trade_goods.json,기간 슬라이더 1~24달(기본 6달)
