@@ -2,8 +2,9 @@ extends RefCounted
 ## F5a road/rail construction and upkeep (user-approved multipliers 2026-12-18,
 ## docs/design/COST_HEIGHT_DEPTH_KO.md 3.2). Money = flat price per 8m x length x
 ## height/depth factor. Flat prices are the balance-sheet rows (temporary values).
-## Only records built under this rule carry `priced`; map-authored roads and roads
-## restored from older saves stay free of upkeep and are never charged again.
+## Only records built under this rule carry `priced` (construction was charged). Monthly upkeep
+## applies to EVERY road and track (user 2026-12-18): map highways and roads from older saves too,
+## from the next month boundary on (loading never charges a lump sum). Station track stays 0.
 const Height=preload("res://core/road_height.gd")
 const Balance=preload("res://core/public_balance.gd")
 const PRICE_UNIT_M:=8.0
@@ -47,7 +48,7 @@ static func monthly_upkeep(roads:Array,transit_routes:Array,balance=null)->int:
  if balance==null:balance=Balance.new()
  var total:=0.0
  for record:Dictionary in roads:
-  if record.get(PRICED_KEY,false):total+=raw_amount(record,"upkeep",balance)
+  total+=raw_amount(record,"upkeep",balance)
  for record:Dictionary in transit_routes:
-  if record.get(PRICED_KEY,false) and not record.has("station_id"):total+=raw_amount(record,"upkeep",balance)
+  if not record.has("station_id"):total+=raw_amount(record,"upkeep",balance) # track inside a station is part of the station
  return int(roundf(total))

@@ -129,28 +129,33 @@ func test_rail_charging():
 
 func test_upkeep_save_and_legacy():
  var city=City.new(160,100)
+ # Authored (scenario/map) road: free to build, but pays monthly upkeep like every road (user 2026-12-18).
  city.add_road(PackedVector2Array([Vector2(10,10),Vector2(90,10)]))
  check(city.add_elevated_road(PackedVector2Array([Vector2(20,50),Vector2(52,50),Vector2(80,50)]),PackedFloat64Array([0,10,10])).ok,"priced +10m road")
  check(city.add_elevated_road(PackedVector2Array([Vector2(20,70),Vector2(52,70),Vector2(80,70)]),PackedFloat64Array([0,-10,-10])).ok,"priced -10m road")
  check(city.add_transit_route(PackedVector2Array([Vector2(20,30),Vector2(80,30)])).ok,"priced ground rail")
- # Raised 24+28, sunken 32+42, rail 240m x 2/8m = 60; authored road is free.
- check(city.infrastructure_upkeep()==186,"monthly upkeep applies the same factor: %d"%city.infrastructure_upkeep())
+ # Authored 320m x 1/8m = 40, raised 24+28, sunken 32+42, rail 240m x 2/8m = 60.
+ check(city.infrastructure_upkeep()==226,"monthly upkeep covers every road and track: %d"%city.infrastructure_upkeep())
+ var station:={"kind":"rail","points":PackedVector2Array([Vector2(0,0),Vector2(40,0)]),"station_id":7}
+ check(Cost.monthly_upkeep([],[station])==0 and Cost.monthly_upkeep([],[{"kind":"rail","points":station.points}])==40,"track inside a station stays 0, the same track outside pays")
  var funds:int=city.funds
  city.public_facilities.bill_months(0,1)
- check(city.funds==funds-186 and is_equal_approx(city._upkeep_per_day,186.0),"one month boundary bills 186 on the upkeep line")
+ check(city.funds==funds-226 and is_equal_approx(city._upkeep_per_day,226.0),"one month boundary bills 226 on the upkeep line")
  var path:=ProjectSettings.globalize_path("res://.godot/f5a-cost-%s.cdsave"%Crypto.new().generate_random_bytes(8).hex_encode())
  var saved:Dictionary=Save.save(city,path)
  var loaded:Dictionary=Save.load_game(path) if saved.ok else {"ok":false}
- check(loaded.ok and loaded.city.funds==city.funds and loaded.city.infrastructure_upkeep()==186,"save->load: no construction charge, same priced upkeep")
- # Legacy records (pre-F5a saves) have no priced mark: loading never charges and they carry no upkeep.
+ check(loaded.ok and loaded.city.funds==city.funds and loaded.city.infrastructure_upkeep()==226,"save->load: no construction charge, same upkeep")
+ # Legacy records (pre-F5a saves) have no priced mark: loading charges nothing at once, and
+ # from the next month boundary they pay upkeep like every other road and track.
  for road:Dictionary in city.roads:road.erase(Cost.PRICED_KEY)
  for route:Dictionary in city.transit_routes:route.erase(Cost.PRICED_KEY)
+ city.clock.game_seconds=5*86400.0+100.0 # a later month, so a lump sum on load would show
  saved=Save.save(city,path)
  loaded=Save.load_game(path) if saved.ok else {"ok":false}
- check(loaded.ok and loaded.city.funds==city.funds and loaded.city.infrastructure_upkeep()==0,"legacy save loads without any charge or upkeep")
+ check(loaded.ok and loaded.city.funds==city.funds and loaded.city.infrastructure_upkeep()==226,"legacy save loads without any lump charge, upkeep 226: %s vs %s"%[loaded.get("city",{}).get("funds") if loaded.ok else "-",city.funds])
  if loaded.ok:
   var legacy=loaded.city;var before:int=legacy.funds
-  legacy.public_facilities.bill_months(0,1)
-  check(legacy.funds==before,"legacy roads are not billed at the month boundary")
+  legacy.clock.game_seconds=6*86400.0+100.0
+  check(legacy.funds==before-226,"legacy roads and track pay at the next month boundary: %d"%(before-legacy.funds))
  for suffix in ["",".tmp",".bak"]:
   if FileAccess.file_exists(path+suffix):DirAccess.remove_absolute(path+suffix)

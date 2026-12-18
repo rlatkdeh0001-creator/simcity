@@ -390,7 +390,16 @@ func build_bottom_hud():
  bankruptcy.load_requested.connect(load_saved_city)
  bankruptcy.new_game_requested.connect(start_new_game)
  budget_window.closed.connect(refresh_status)
+ # F5d: neighbour town panel (s2-A revised), opened by pressing outside the map.
+ neighbor_panel=preload("res://core/neighbor_panel.gd").new()
+ root.add_child(neighbor_panel);neighbor_panel.dock=dock
+ neighbor_panel.closed.connect(func():if neighbor_view!=null:neighbor_view.selected="")
+ neighbor_panel.trade_requested.connect(open_neighbor_trade)
 
+func open_neighbor_trade(_id:String):
+ close_neighbor()
+ open_budget()
+ budget_window.show_tab("교역")
 func open_loan():
  open_budget()
  budget_window.show_policy(false)
@@ -411,12 +420,14 @@ func sync_bankruptcy():
  if bankruptcy.screen_visible():
   # Game over owns the screen: close every tool, drawer and modal that could still act.
   if budget_window.visible:budget_window.close()
+  close_neighbor()
   if drawer.visible:drawer.hide()
   if mode!="select":activate_tool("select")
   drawing=false;stroke.clear();panning=false;keyboard_camera.clear()
  if hud!=null and bankruptcy.showing():hud.visible=false
 
 func open_budget():
+ close_neighbor()
  activate_tool("select");cancel_demolition_drag();drawing=false;stroke.clear();panning=false
  keyboard_camera.clear();drawer.hide();road_modes.hide();hide_asset_info();clear_money_toast()
  if utility_popup.visible:utility_popup.hide()
@@ -1129,7 +1140,7 @@ func building_info_fits()->bool:
   return false
  var bounds:=info.get_global_rect()
  if not get_viewport_rect().encloses(bounds):return false
- for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices]:
+ for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices,neighbor_panel]:
   if panel!=null and panel.is_visible_in_tree() and panel.get_global_rect().intersects(bounds):return false
  return true
 
@@ -1171,6 +1182,8 @@ func _unhandled_key_input(event):
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+  if neighbor_panel!=null and neighbor_panel.visible:
+   close_neighbor();get_viewport().set_input_as_handled();return
   if route_overlay.visible:
    if not event.echo:cancel_route_overlay_action()
    get_viewport().set_input_as_handled();return

@@ -392,6 +392,12 @@ func cancel_trade_contract(id:int)->Dictionary:
 	return result
 ## Last settled month in doth, the same record the budget rows read.
 func trade_month()->Dictionary:return Trade.month(trade)
+## F5d: provisional neighbour town state (population/health/relation/warning), main-owned like trade.
+const NeighborTowns=preload("res://core/neighbor_towns.gd")
+var neighbor_towns:Dictionary={}
+func _settle_neighbor_towns(previous:int,current:int):
+	if _detached_worker:return
+	NeighborTowns.settle(self,neighbor_towns,previous,current)
 func set_loan_amount(target:Variant)->Dictionary:
 	if not (target is int or target is float) or not is_finite(float(target)) or target<0 or target>1000000000000:return {"ok":false,"code":"invalid_loan","reason":"잘못된 대출 금액"}
 	if loans.bankrupt:return {"ok":false,"code":"bankrupt","reason":"파산 · 게임 오버"}
@@ -524,6 +530,8 @@ func _init(w: int = 40, h: int = 40, seed_value: int = 42):
 	public_facilities=PublicFacilities.new(self)
 	clock.day_changed.connect(public_facilities.bill_months)
 	clock.day_changed.connect(_settle_trade)
+	neighbor_towns=NeighborTowns.initial(seed_value)
+	clock.day_changed.connect(_settle_neighbor_towns)
 	utilities=preload("res://core/utility_cadence.gd").new(self)
 	power.changed.connect(utilities.mark_power_dirty)
 	water.geometry.changed.connect(utilities.mark_water_dirty)

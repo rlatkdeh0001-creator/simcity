@@ -1,0 +1,202 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS fixture: ground road, ground station, bus stop, metro station, ground rail, road tunnel, E1 deck, metro, power plant: ["", "", "", "", "", "", "", "", "", "", "발전소를 설치했습니다"]
+PASS fixture: independent metro crosses the station silhouette: 
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/retaining-wall-01/wall.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:233)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:83)
+       [10] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/barrier_inner.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:234)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:83)
+       [10] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/deck_side.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:233)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:83)
+       [10] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_shaft.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:83)
+       [10] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_base.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:83)
+       [10] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_cap.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:83)
+       [10] run (res://tests/test_review_fix_underground_view.gd:122)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/tunnel-portal-01/portal.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] band (res://core/underground_road_renderer.gd:63)
+       [2] build_portal (res://core/underground_road_renderer.gd:336)
+       [3] build_trench (res://core/underground_road_renderer.gd:262)
+       [4] rebuild (res://core/underground_road_renderer.gd:98)
+       [5] sync_transit_structures (res://core/cached_world_renderer.gd:58)
+       [6] synchronize (res://core/transit_view.gd:60)
+       [7] attach (res://core/transit_view.gd:38)
+       [8] setup (res://core/cached_world_renderer.gd:332)
+       [9] _ready (res://main.gd:178)
+       [10] _ready (res://bottom_ui.gd:83)
+       [11] run (res://tests/test_review_fix_underground_view.gd:122)
+PASS road tool: the ground view shows the ground layers first: hidden=[]
+PASS road tool: PgDn steps below 0m: -5.0m
+FAIL road tool: the underground view is on
+FAIL road tool: ground layers are hidden: shown=["zoning colours", "zoning grid", "ground roads", "road marks", "ground rails", "WorldActors", "a building", "the building over the covered road", "an E1 deck piece", "a ground station part", "the bus stop", "the metro station entrance", "a catenary node", "power", "water"]
+FAIL road tool: the underground layer, trench, barrier, silhouette and terrain show: hidden=["the underground layer", "the metro station silhouette"]
+FAIL road tool: no catenary shows: 160
+FAIL road tool: the terrain is desaturated, not darker, and keeps 3:1 contrast with the 15181a bands: 7e9275 s=0.20/0.20 L=0.263/0.263 contrast=5.31
+PASS road tool: the ground view restores every layer and the terrain: changed=[] terrain=7e9275
+PASS rail tool: the ground view shows the ground layers first: hidden=[]
+PASS rail tool: PgDn steps below 0m: -5.0m
+PASS rail tool: the underground view is on
+PASS rail tool: ground layers are hidden: shown=[]
+PASS rail tool: the underground layer, trench, barrier, silhouette and terrain show: hidden=[]
+PASS rail tool: no catenary shows: 0
+PASS rail tool: the terrain is desaturated, not darker, and keeps 3:1 contrast with the 15181a bands: 9a9e97 s=0.04/0.20 L=0.336/0.263 contrast=6.55
+PASS rail tool: the ground view restores every layer and the terrain: changed=[] terrain=7e9275
+PASS metro tool: the ground view shows the ground layers first: hidden=[]
+PASS metro tool is active
+PASS metro tool: the underground view is on
+PASS metro tool: ground layers are hidden: shown=[]
+PASS metro tool: the underground layer, trench, barrier, silhouette and terrain show: hidden=[]
+PASS metro tool: no catenary shows: 0
+PASS metro tool: the terrain is desaturated, not darker, and keeps 3:1 contrast with the 15181a bands: 9a9e97 s=0.04/0.20 L=0.336/0.263 contrast=6.55
+PASS metro tool: the ground view restores every layer and the terrain: changed=[] terrain=7e9275
+PASS traffic builds the ground and tunnel lanes
+PASS a car on the ground road and one in the covered part: { "covered": 1, "ground": 2 }
+PASS bulldozer: the ground view shows the ground layers first: hidden=[]
+PASS ground view: the ground car shows, the car under cover does not
+PASS bulldozer: PgDn keeps the bulldozer
+PASS bulldozer: the underground view is on
+PASS bulldozer: ground layers are hidden: shown=[]
+PASS bulldozer: the underground layer, trench, barrier, silhouette and terrain show: hidden=[]
+PASS bulldozer: no catenary shows: 0
+PASS bulldozer: the terrain is desaturated, not darker, and keeps 3:1 contrast with the 15181a bands: 9a9e97 s=0.04/0.20 L=0.336/0.263 contrast=6.55
+PASS bulldozer: the car on the ground road is hidden
+PASS bulldozer: the car in the covered part shows in the underground layer at its depth
+PASS a building built in the underground view stays hidden
+PASS bulldozer: the ground view restores every layer and the terrain: changed=[] terrain=7e9275
+PASS the building built in the underground view shows in the ground view
+PASS ground view again: the ground car shows, the car under cover does not
+PASS the bulldozer starts in the ground view
+PASS ground view: a building: building#901
+PASS ground view: the building over the covered road: building#902
+PASS ground view: the ground train station: public_facility#1
+PASS ground view: the bus stop: public_facility#2
+PASS ground view: the metro station entrance on the ground: public_facility#3
+PASS ground view: the power plant: power_plant#1
+PASS ground view: the trench picks the road tunnel: road#1
+PASS ground view: the covered road where the underground view draws it is not picked: none
+PASS PgDn in the bulldozer shows the underground view
+PASS underground view: a building is not picked: none
+PASS underground view: the building over the covered road is not picked: none
+PASS underground view: the ground train station is not picked: none
+PASS underground view: the bus stop is not picked: none
+PASS underground view: the power plant is not picked: none
+PASS underground view: the ground road is not picked: none
+PASS underground view: the ground rail is not picked: none
+PASS underground view: the E1 deck where it is drawn (+10m) is not picked: none
+PASS underground view: the covered road where it is drawn (-10m) picks the road tunnel: road#1
+PASS underground view: under the building, the covered road where it is drawn (-10m) picks the road tunnel: road#1
+PASS underground view: metro where it is drawn (-12.7m) picks the metro: transit_route#5
+PASS underground view: a corner of the metro station silhouette picks the metro station: public_facility#3
+PASS underground view: the trench picks the road tunnel: road#1
+PASS underground view: clicking buildings, the ground station, the bus stop and the power plant removes nothing: 3/3 3/3 1/1 
+PASS the independent metro ribbon really lies under the station hit
+PASS hover outside the silhouette picks the independent metro ribbon
+PASS hover at the overlap highlights the station, not the independent ribbon
+PASS click inside the overlap removes only the station lot
+PASS the station's own platform is removed but both independent routes remain
+PASS PgUp returns the bulldozer to the ground view
+PASS ground after PgUp view: a building: building#901
+UNDERGROUND_VIEW checks=73 failed=5
