@@ -116,11 +116,13 @@ static func _valid_model(m: Dictionary) -> bool:
 	for b: Dictionary in m.buildings:
 		if not b.has_all(["id","level","x","y","size","zone"]) or b.zone not in ["residential","commercial","industrial"]: return false
 		if not b.id is int or b.id in used or b.id >= worker_id: return false
-		used[b.id] = true
+		used[b.id] = b
 	for lot in m.get("public_facilities",{}).get("lots",[]):
 		if not lot is Dictionary or not lot.has_all(["id","public_asset_id","position","polygon"]): return false
 		if not lot.id is int or lot.id in used or lot.id >= worker_id: return false
-		used[lot.id] = true
+		used[lot.id] = lot
+	var waste:Dictionary=m.get("service_events",{}).get("state",{}).get("waste",{})
+	if not waste.is_empty() and not Model.ServiceEvents.Waste.valid_lots(waste,used):return false
 	for grid in [m.get("power",{}),m.get("water",{}).get("geometry",{})]:
 		for wire in grid.get("wires",[]):
 			if not wire is Dictionary or not wire.get("samples") is Array: return false
@@ -135,6 +137,10 @@ static func _valid_cores(checkpoint: Dictionary) -> bool:
 	if not p.get("rng_seed") is int or not p.get("rng_state") is int: return false
 	if not h.has_all(["configuration","buildings","facilities","roads","states","assignments","elapsed","next_day","bucket","assigned","city_happiness"]): return false
 	if not h.states is Dictionary or not h.roads is PackedFloat64Array: return false
+	for row in h.states.values():
+		if not row is Dictionary:return false
+		var credit:Variant=row.get("garbage_credit",0.0)
+		if not Model.ServiceEvents.Waste.quantity(credit) or credit>Model.ServiceEvents.Waste.Rules.data.happiness_loss+1e-8:return false
 	# Import alone doesn't exercise the next day's loop or bucket lookup.
 	if not h.bucket is int or h.bucket < 0 or h.bucket >= 75: return false
 	if not h.elapsed is float or not is_finite(h.elapsed) or h.elapsed < 0.0: return false
@@ -220,6 +226,7 @@ static func restore(sections: Dictionary, restart_worker: bool) -> Dictionary:
 		if key.begins_with("road_") or key.begins_with("junction") or key.begins_with("zoning_") or key == "intersection_regions":
 			city.set(key,layout.get(key))
 	if not _restore_appearance(city): return _failed("같은 크기로 대체할 건물이 없습니다.")
+	city.public_facilities.sync_waste_power(Model.ServiceEvents.Waste.power(city.service_events.state.waste))
 	city.power.rebuild()
 	city.water.geometry.rebuild()
 	if city.utilities.started:

@@ -40,16 +40,22 @@ static func assign_trip(city,events,dispatch:Dispatch,e:Dictionary):
 		e.shortage=true
 		events._notice("shortage",e.building_id)
 
-static func advance(city,events,seconds:float)->bool:
-	var state:Dictionary=events.state
-	if state.active.is_empty():return false
+static func dispatcher(events)->Dispatch:
 	# Derived geometry lives outside the worker's recursive value snapshot.
 	if not events.has_meta(&"dispatch"):events.set_meta(&"dispatch",Dispatch.new())
-	var dispatch:Dispatch=events.get_meta(&"dispatch")
+	return events.get_meta(&"dispatch")
+
+static func advance(city,events,seconds:float)->bool:
+	var state:Dictionary=events.state
+	if state.active.is_empty() and state.fleet.is_empty():return false
+	var dispatch:=dispatcher(events)
 	for e:Dictionary in state.active.values():
 		if not state.fleet.has(e.id):assign_trip(city,events,dispatch,e)
 	var updates:=dispatch.advance(city,state.fleet,seconds)
 	for update:Dictionary in updates:
+		if state.waste.jobs.has(update.id):
+			events.Waste.update(city,state.waste,update)
+			continue
 		var e:Dictionary=state.active[update.id]
 		match update.phase:
 			"cancelled":e.picked_up=false

@@ -22,6 +22,8 @@ public partial class HappinessCore
     {
         internal bool Initialized,Pending;internal int Level;internal double Actual,Target,Housing;internal double? Since;
         internal OutageEpisode? Outage;
+        // Only the part of the penalty above the zero floor is refundable.
+        internal double GarbageCredit;
         // Late repair can end the outage while the home is still below retention.
         internal bool OutageRecovery;
         internal required D Factors;
@@ -238,7 +240,42 @@ public partial class HappinessCore
         var finance=_population?.FinanceFactors(b.Id)??(_goods,_tax);
         return new ScoreInputs(people.Eligible>0?(double)people.Employed/people.Eligible:0,
             Service(b,"health"),Service(b,"police"),Service(b,"fire"),education,
-            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,finance.Item1,finance.Item2,_incidentLoss.GetValueOrDefault(b.Id));
+            park?5:0,_states[b.Id].Housing,pollution,b.LandmarkBonus,finance.Item1,finance.Item2,_incidentLoss.GetValueOrDefault(b.Id),_fullGarbage.Contains(b.Id));
+    }
+    // The waste ledger can arrive before SetWorld or a building's first bucket.
+    private HashSet<long> _fullGarbage=new();
+    public long[] ApplyGarbage(long[] fullIds,bool restoring)
+    {
+        RequireBackgroundOwner();
+        if(_backgroundEnabled)throw new InvalidOperationException("Waste edits require synchronous or full-city worker ownership");
+        var previous=_fullGarbage;
+        _fullGarbage=new(fullIds);
+        if(restoring)return Array.Empty<long>();
+        previous.SymmetricExceptWith(_fullGarbage);
+        var changed=new List<long>();
+        foreach(long id in previous)
+        {
+            if(!_states.TryGetValue(id,out var s)||!s.Initialized)continue;
+            ApplyLocalLoss(_buildings[id],s,0);
+            changed.Add(id);
+        }
+        if(changed.Count>0)UpdateCityHappiness();
+        return changed.ToArray();
+    }
+    // Apply the incident shock to the score before garbage so collection can
+    // never undo incident damage, even when the combined losses reach zero.
+    private void ApplyLocalLoss(Building b,State s,double shock)
+    {
+        double clean=Math.Max(0,(s.Outage?.SavedActual??s.Actual)+s.GarbageCredit+shock);
+        s.GarbageCredit=_fullGarbage.Contains(b.Id)?Math.Min(clean,_garbage):0;
+        s.Actual=Math.Min(100,clean-s.GarbageCredit);
+        if(s.Outage is { } outage)
+        {
+            s.Outage=new(outage.Started,s.Actual);
+            s.Actual=s.Outage.Value.ActualAt(_elapsed);
+        }
+        Target(b,s);
+        ObserveGrowth(b,s);
     }
     // Derived from the incident ledger. Restoring a save must not repeat the initial shock.
     private readonly Dictionary<long,double> _incidentLoss=new();
@@ -255,11 +292,7 @@ public partial class HappinessCore
             if(next==prior)continue;
             if(next==0)_incidentLoss.Remove(id);else _incidentLoss[id]=next;
             if(restoring||!_states.TryGetValue(id,out var s)||!s.Initialized)continue;
-            double shock=Math.Min(0,next-prior);
-            s.Actual=Math.Max(0,s.Actual+shock);
-            if(s.Outage is { } outage)s.Outage=new(outage.Started,Math.Max(0,outage.SavedActual+shock));
-            Target(_buildings[id],s);
-            ObserveGrowth(_buildings[id],s);
+            ApplyLocalLoss(_buildings[id],s,Math.Min(0,next-prior));
             changed.Add(id);
         }
         if(changed.Count>0)UpdateCityHappiness();
@@ -302,6 +335,11 @@ public partial class HappinessCore
             if(s.Outage is not { } active)return false;
             bool late=_elapsed-active.Started>GameDaySeconds;
             s.Actual=late?active.ActualAt(_elapsed):active.SavedActual;
+            if(late&&s.GarbageCredit>0)
+            {
+                var clean=active with {SavedActual=active.SavedActual+s.GarbageCredit};
+                s.GarbageCredit=clean.ActualAt(_elapsed)-s.Actual;
+            }
             s.OutageRecovery=late&&s.Actual<active.SavedActual&&PopulationState.IsLowHousing(b.Level,s.Actual);
             s.Outage=null;
         }
@@ -404,12 +442,28 @@ public partial class HappinessCore
         foreach(var b in _buckets[_bucket])
         {
             var s=_states[b.Id];if(prepared==null)Target(b,s);else PublishTarget(b,s,prepared[preparedIndex++]);
-            if(!s.Initialized){s.Actual=s.Target;s.Initialized=true;}
+            if(!s.Initialized){AdvanceActual(b,s,true);s.Initialized=true;}
             ObserveGrowth(b,s);if(!s.Since.HasValue&&Qualifies(b,s))s.Since=_elapsed;
             if(s.Since.HasValue&&_elapsed-s.Since.Value>=GameDaySeconds-1e-8&&!s.Pending){s.Pending=true;upgrades.Add(b.Id);}
             WriteUpdate(updates,b.Id,s,keys);
         }
         _bucket=(_bucket+1)%75;UpdateCityHappiness();return new D {["upgrades"]=upgradeRows,["updates"]=updateRows,["city_happiness"]=_cityHappiness};
+    }
+    private void AdvanceActual(Building b,State s,bool initial)
+    {
+        // Smooth before flooring: a day of incident recovery cannot both add
+        // five visible points and replenish a clipped pickup credit.
+        double loss=b.Power&&b.Water&&_fullGarbage.Contains(b.Id)?_garbage:0;
+        double target=s.Target;
+        if(loss>0&&target==0)
+        {
+            foreach(var value in s.Factors.Values)target+=value.AsDouble();
+            target=Math.Max(-loss,target);
+        }
+        double prior=s.Actual>0?s.Actual:s.GarbageCredit-loss;
+        double next=initial?target:prior+Math.Clamp(target-prior,-5,5);
+        s.Actual=Math.Max(0,next);
+        s.GarbageCredit=Math.Max(0,loss+Math.Min(0,next));
     }
     private void AdvanceHappinessDay(D updates,HashSet<long>? repairedAtBoundary,InspectKeys keys)
     {
@@ -420,7 +474,7 @@ public partial class HappinessCore
             int neighbors=b.Zone=="residential"?HigherNeighbors(b):0;
             s.Housing+=Math.Sign(Math.Min(5,neighbors)-s.Housing);Target(b,s);
             if(s.Outage is { } active)s.Actual=active.ActualAt(_nextDay);
-            else if(b.Power&&b.Water&&(repairedAtBoundary==null||!repairedAtBoundary.Contains(b.Id)))s.Actual+=Math.Clamp(s.Target-s.Actual,-5,5);
+            else if(b.Power&&b.Water&&(repairedAtBoundary==null||!repairedAtBoundary.Contains(b.Id)))AdvanceActual(b,s,false);
             if(s.OutageRecovery&&!PopulationState.IsLowHousing(b.Level,s.Actual))s.OutageRecovery=false;
             ObserveGrowth(b,s);WriteUpdate(updates,b.Id,s,keys);
         }

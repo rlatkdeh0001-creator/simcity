@@ -1,6 +1,6 @@
 extends SceneTree
 
-const ROAD_CATEGORIES := {"bus":1,"taxi":1,"civilian":20,"industrial":16,"service":3}
+const ROAD_CATEGORIES := {"bus":1,"taxi":1,"civilian":20,"industrial":16,"service":5}
 const OTHER_CATEGORIES := {"rail_locomotive":3,"rail_passenger":2,"rail_freight":1,"rail_metro":1,"cargo":1}
 
 var checked := 0
@@ -18,7 +18,7 @@ func verify(condition: bool, detail: String):
 
 func run():
 	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://assets/vehicles/catalog.json"))
-	verify(doc is Dictionary and doc.vehicles.size() == 49, "catalog contains 41 road vehicles and eight rail/cargo assets")
+	verify(doc is Dictionary and doc.vehicles.size() == 51, "catalog contains 43 road vehicles and eight rail/cargo assets")
 	var road_categories := {}
 	var other_categories := {}
 	var imports := {}

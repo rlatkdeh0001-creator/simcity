@@ -62,7 +62,9 @@ func publish_boundary()->bool:
  return true
 func _init(city):
  owner=weakref(city)
- core.Configure(JSON.parse_string(FileAccess.get_file_as_string("res://core/happiness_config.json")))
+ var config:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://core/happiness_config.json"))
+ config.garbage=preload("res://data/waste.json").data.happiness_loss
+ core.Configure(config)
  core.BindPopulation(city.population.core);bound=city.population.core
 func mark_dirty():dirty=true
 func _shape(shape:PackedVector2Array)->PackedVector2Array:

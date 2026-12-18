@@ -49,7 +49,7 @@ func transport(city, kind: String):
 	check(dispatch.start(city, fleet, 9, kind, city.public_facilities.lots[0], city.buildings[0]), kind + " can reach and return")
 	if not fleet.has(9): return
 	var before: Dictionary = Dispatch.poses(fleet)[0]
-	check(before.get("asset_id") == ("hearse-01" if kind == "corpse" else "car-minivan-08"), kind + " transport sprite")
+	check(before.get("asset_id") == ({"corpse": "hearse-01", "illness": "ambulance-01", "waste": "garbage-truck-01"}[kind]), kind + " transport sprite")
 	var events := []
 	var continuous := true
 	for tick in 1200:

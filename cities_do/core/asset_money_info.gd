@@ -7,7 +7,7 @@ const CAPACITY_LABELS=[
  ["vehicles","차량 정원"],["vehicle_bays","차고"],["simultaneous_incidents","동시 대응"],
  ["population_capacity","수용 정원"],["visitors","이용 정원"],
  ["average_throughput","평균 처리량"],["rated_throughput","정격 처리량"],["storage","보관 용량"],
- ["throughput_t_day","처리량"],["recovery_percent","회수율"],["residue_percent","잔재율"]]
+ ["waste_day","처리량"],["rated_generation_kw","최대 발전량"],["material_day","최대 자재 생산량"]]
 static func rows(city,id: String) -> Array[Dictionary]:
  var result: Array[Dictionary]=[]
  if not city.public_facilities.entries.has(id):return result

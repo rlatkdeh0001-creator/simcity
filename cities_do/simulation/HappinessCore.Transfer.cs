@@ -43,6 +43,7 @@ public partial class HappinessCore
             var s=pair.Value;var row=WithOutage(new D {["initialized"]=s.Initialized,["pending"]=s.Pending,["level"]=s.Level,["actual"]=s.Actual,["target"]=s.Target,
                 ["housing"]=s.Housing,["since"]=s.Since.HasValue?Variant.From(s.Since.Value):default,["factors"]=s.Factors.Duplicate(true)},s.Outage);
             if(s.OutageRecovery)row["outage_recovery"]=true;
+            if(s.GarbageCredit>0)row["garbage_credit"]=s.GarbageCredit;
             states[pair.Key]=row;
         }
         foreach(var p in _assignments)assignments.Add(new D {["building"]=p.Key.Building,["kind"]=p.Key.Kind,["school"]=p.Key.School,["facility"]=p.Value});
@@ -59,7 +60,12 @@ public partial class HappinessCore
     public void ImportCityCheckpoint(D checkpoint)
     {
         if(_backgroundEnabled)throw new InvalidOperationException("Import requires a fresh synchronous core");
+        // The city has already loaded the live waste rule. Pre-F4 saves stored
+        // a zero placeholder; the waste ledger rebinds membership after import.
+        double liveLoss=_garbage;
         Configure(checkpoint["configuration"].AsGodotDictionary());
+        if(liveLoss>0)_garbage=liveLoss;
+        _fullGarbage.Clear();
         SetWorld(checkpoint["buildings"].AsGodotArray(),checkpoint["facilities"].AsGodotArray(),checkpoint["roads"].AsFloat64Array());
         _priorWorldSupplies=null;
         if(checkpoint.TryGetValue("prior_world_supplies",out var pending))
@@ -84,6 +90,7 @@ public partial class HappinessCore
                 Actual=d["actual"].AsDouble(),Target=d["target"].AsDouble(),Housing=d["housing"].AsDouble(),
                 Since=d["since"].VariantType==Variant.Type.Nil?null:d["since"].AsDouble(),Factors=d["factors"].AsGodotDictionary().Duplicate(true),
                 OutageRecovery=Flag(d,"outage_recovery"),
+                GarbageCredit=Number(d,"garbage_credit"),
                 Outage=d.TryGetValue("outage_since",out var started)&&d.TryGetValue("pre_outage_actual",out var saved)?new(started.AsDouble(),saved.AsDouble()):null};
         }
         _assignments.Clear();foreach(var item in checkpoint["assignments"].AsGodotArray())

@@ -94,7 +94,10 @@ func check_utilities():
   var city=town();var p=city.public_facilities;var e: Dictionary=p.entries[id]
   var result: Dictionary=p.place(id,Vector2(12,38-float(e.depth)/2))
   verify(result.ok and not result.record.capacity.is_empty(),id+" places and stores approved capacity data")
-  verify(city.power.plants.is_empty() and city.water.facilities.is_empty(),id+" creates no infinite water or unfuelled generation/processing")
+  if id=="waste-incinerator":
+   verify(city.power.plants.size()==1 and city.power.plants[0].public_lot_id==result.record.id and city.power.plants[0].output_kw==0 and city.water.facilities.is_empty(),"incinerator is connectable but generates nothing before processing")
+  else:
+   verify(city.power.plants.is_empty() and city.water.facilities.is_empty(),id+" creates no infinite water or unfuelled generation/processing")
 func check_diagonal():
  var city=preload("res://core/city_model.gd").new(100,100,42)
  city.evaluate_milestones(1000)

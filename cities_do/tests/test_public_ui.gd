@@ -9,6 +9,9 @@ func _initialize():run.call_deferred()
 func run():
  root.size=Vector2i(1920,1080)
  var scene=load("res://main.tscn").instantiate();scene.paused=true
+ verify(not scene.city.public_facilities.locked_reason("fire-station").is_empty() and not scene.city.public_facilities.locked_reason("waste-incinerator").is_empty(),"standard station and incinerator start locked")
+ scene.city.evaluate_milestones(10000)
+ scene.city.funds=50000 # Restore the placement budget after one-time grants.
  scene.city.add_road(PackedVector2Array([Vector2(2,40),Vector2(90,40)]),"local",true,4)
  root.add_child(scene)
  await process_frame
@@ -49,6 +52,10 @@ func check_input(scene):
  verify(scene.city.public_facilities.lots.size()==1 and scene.city.funds==30000,"actual world click places and charges once")
  scene.toggle_demolition();await mouse(position)
  verify(scene.city.public_facilities.lots.is_empty() and scene.city.funds==30000,"existing bulldozer removes public building without invented refund")
+ controller.begin("waste-incinerator");await move(scene.screen(Vector2(12,34)))
+ verify(controller.asset_id=="waste-incinerator" and controller.preview().ok,"unlocked incinerator has a valid street ghost")
+ await key(KEY_ESCAPE)
+ verify(scene.city.power.plants.is_empty() and scene.city.funds==30000,"cancelled waste preview has no generator or charge")
  scene.city.funds=0;controller.begin("fire-station");await move(position)
  var previous_message: String=scene.message
  verify(not controller.preview().ok and controller.preview().code=="insufficient_funds","cash shortage is recorded in validation, not a new HUD explanation")

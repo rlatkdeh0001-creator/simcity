@@ -84,6 +84,8 @@
 유지비,waste.recycling.upkeep,재활용센터 월 유지비,150,doth/게임월,임시 승인 2026-11-11,시설 1개,docs/PRICE_PROPOSALS_KO.md,1B 실제 배치 건설비/게임 하루(=1달) 경계 유지비 적용. 서비스/저장/쓰레기 효과는 별도 승인 범위.
 건설비,waste.incinerator.construction,소각장 건설비,25000,doth/시설,임시 승인 2026-11-11,시설 1개,docs/PRICE_PROPOSALS_KO.md,1B 실제 배치 건설비/게임 하루(=1달) 경계 유지비 적용. 서비스/저장/쓰레기 효과는 별도 승인 범위.
 유지비,waste.incinerator.upkeep,소각장 월 유지비,350,doth/게임월,임시 승인 2026-11-11,시설 1개,docs/PRICE_PROPOSALS_KO.md,1B 실제 배치 건설비/게임 하루(=1달) 경계 유지비 적용. 서비스/저장/쓰레기 효과는 별도 승인 범위.
+수입,waste.recycling.price,재활용 자재 판매,3,doth/자재,임시 적용 F4,시설당 하루 최대 125단위,cities_do/data/waste.json,이웃 마을에 판매
+지출,waste.export.price,쓰레기 반출,5,doth/쓰레기,임시 적용 F4,시설 부재 시 도시 전체 2대,cities_do/data/waste.json,가장자리 도로로 귀환 시 지출
 건설비,fire.small.construction,소형소방서 건설비,8000,doth/시설,임시 승인 2026-11-11,시설 1개,docs/PRICE_PROPOSALS_KO.md,1B 실제 배치 건설비/게임 하루(=1달) 경계 유지비 적용. 서비스/저장/쓰레기 효과는 별도 승인 범위.
 유지비,fire.small.upkeep,소형소방서 월 유지비,120,doth/게임월,임시 승인 2026-11-11,시설 1개,docs/PRICE_PROPOSALS_KO.md,1B 실제 배치 건설비/게임 하루(=1달) 경계 유지비 적용. 서비스/저장/쓰레기 효과는 별도 승인 범위.
 건설비,fire.standard.construction,소방서 건설비,20000,doth/시설,임시 승인 2026-11-11,시설 1개,docs/PRICE_PROPOSALS_KO.md,1B 실제 배치 건설비/게임 하루(=1달) 경계 유지비 적용. 서비스/저장/쓰레기 효과는 별도 승인 범위.
@@ -257,13 +259,17 @@
 공공시설 용량,public.water-water-tower.capacity.inflow_m3_day,water-water-tower inflow_m3_day,500,m³/게임일,임시 승인 2026-11-11,water-water-tower,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
 공공시설 용량,public.water-water-tower.capacity.outflow_m3_day,water-water-tower outflow_m3_day,500,m³/게임일,임시 승인 2026-11-11,water-water-tower,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
 공공시설 용량,public.water-water-tower.capacity.own_power_kw,water-water-tower own_power_kw,2,kW,임시 승인 2026-11-11,water-water-tower,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-incinerator.capacity.throughput_t_day,waste-incinerator throughput_t_day,20,톤/게임일,임시 승인 2026-11-11,waste-incinerator,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-incinerator.capacity.rated_generation_kw,waste-incinerator rated_generation_kw,200,kW,임시 승인 2026-11-11,waste-incinerator,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-incinerator.capacity.residue_percent,waste-incinerator residue_percent,15,%,임시 승인 2026-11-11,waste-incinerator,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-recycling-center.capacity.throughput_t_day,waste-recycling-center throughput_t_day,8,톤/게임일,임시 승인 2026-11-11,waste-recycling-center,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-recycling-center.capacity.recovery_percent,waste-recycling-center recovery_percent,60,%,임시 승인 2026-11-11,waste-recycling-center,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-recycling-center.capacity.residue_percent,waste-recycling-center residue_percent,40,%,임시 승인 2026-11-11,waste-recycling-center,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
-공공시설 용량,public.waste-recycling-center.capacity.own_power_kw,waste-recycling-center own_power_kw,25,kW,임시 승인 2026-11-11,waste-recycling-center,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
+공공시설 용량,public.waste-incinerator.capacity.waste_day,소각장 처리량,400,단위/일,임시 적용 F4,waste-incinerator,cities_do/data/waste.json,시설당 하루 한도
+공공시설 용량,public.waste-incinerator.capacity.rated_generation_kw,소각장 최대 발전량,1500,kW,임시 적용 F4,waste-incinerator,cities_do/data/waste.json,최근 24시간 소각량에 비례
+공공시설 용량,public.waste-incinerator.capacity.vehicle_bays,소각장 쓰레기차,8,대,임시 적용 F4,waste-incinerator,cities_do/data/waste.json,왕복 중인 차량 포함
+공공시설 용량,public.waste-recycling-center.capacity.waste_day,재활용센터 처리량,250,단위/일,임시 적용 F4,waste-recycling-center,cities_do/data/waste.json,시설당 하루 한도
+공공시설 용량,public.waste-recycling-center.capacity.material_day,재활용 자재 생산 한도,125,단위/일,임시 적용 F4,waste-recycling-center,cities_do/data/waste.json,정책과 무관하게 상한 유지
+공공시설 용량,public.waste-recycling-center.capacity.vehicle_bays,재활용센터 쓰레기차,6,대,임시 적용 F4,waste-recycling-center,cities_do/data/waste.json,왕복 중인 차량 포함
+쓰레기,waste.recycling.waste_per_material,자재당 쓰레기,2,단위/자재,임시 적용 F4,재활용센터,cities_do/data/waste.json,정책 적용 전 기준
+쓰레기,waste.storage_days,보관 한도,2,일,임시 적용 F4,건물별,cities_do/data/waste.json,정책 적용 전 생산량 기준
+쓰레기,waste.units_per_day,하루 생산량,1,단위/일,임시 적용 F4,4칸당,cities_do/data/waste.json,공공시설 포함
+쓰레기,waste.happiness_loss,가득 찬 건물 행복도 감점,10,점,임시 적용 F4,건물별,cities_do/data/waste.json,수거 시 해제
+쓰레기,waste.export.trucks,이웃 마을 쓰레기차,2,대,임시 적용 F4,도시 전체,cities_do/data/waste.json,처리 시설이 없을 때만 출동
 공공시설 용량,public.park-pocket-2x2.capacity.visitors,park-pocket-2x2 visitors,12,명,임시 승인 2026-11-11,park-pocket-2x2,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
 공공시설 용량,public.park-pocket-2x2.capacity.own_power_kw,park-pocket-2x2 own_power_kw,0.2,kW,임시 승인 2026-11-11,park-pocket-2x2,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
 공공시설 용량,public.park-garden-2x2.capacity.visitors,park-garden-2x2 visitors,20,명,임시 승인 2026-11-11,park-garden-2x2,docs/CAPACITY_PROPOSALS_KO.md,1B: 발전5/취수/하수2만 기존 공급 엔진 적용; 그 외는 용량 데이터 등록만. 무한 급수/무연료 소각 발전 금지.
@@ -318,7 +324,9 @@
 정책,policy.upkeep,카드별 월 유지비,"[500,400,400,1200,800,300,2500,2500,1200,600,1000,500]",D/월,임시값·F2,카드별,cities_do/data/policy_cards.json,POLICY_CARDS_KO 표 순서·활성 카드만 부과
 정책,policy.enterprise,기업 감세,"[1.2,0.85]",배,임시값·F2 적용,상업·공업,cities_do/data/policy_cards.json,신축 수요 및 승급 속도·세액
 정책,policy.trade,무역 개방,0.85,배,임시값·F2 적용,전기·상수 수입 단가,cities_do/data/policy_cards.json,하수 위탁 제외
-정책,policy.recycling,재활용 의무화,-2,점,임시값·F4 대기,행복도,cities_do/data/policy_cards.json,쓰레기·재활용 장점 연결 전 선택·과금·감점 없음
+정책,policy.recycling,재활용 의무화,-2,점,임시 적용 F4,행복도,cities_do/data/policy_cards.json,월 유지비 1200 doth
+정책,waste.policy.waste,재활용 의무화 발생량,0.7,배,임시 적용 F4,쓰레기 생산,cities_do/data/waste.json,발생량 30% 감소
+정책,waste.policy.recycled_material,재활용 의무화 자재 산출,1.5,배,임시 적용 F4,재활용센터,cities_do/data/waste.json,자재 생산량 50% 증가
 정책,policy.green,친환경 산업,0.6,배,임시값·F2 적용,오염·소음,cities_do/data/policy_cards.json,공업 생산량 대기
 정책,policy.power,절전 캠페인,0.8,배,임시값·F2 적용,전력 수요,cities_do/data/policy_cards.json,매출 대기
 정책,policy.education,무상 교육,1.25,배,임시값·F2 적용,학교 정원,cities_do/data/policy_cards.json,교육

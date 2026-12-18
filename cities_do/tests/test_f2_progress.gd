@@ -21,6 +21,7 @@ func _run():
 		if check(c.has_method("set_policy_card"),"policy card edits available"):
 			_cards()
 			_benefit_gate()
+			_recycling()
 			_policy_boundary()
 			_tax_worker()
 		if check(Save.capture_sections(c).model.has("progress"),"S1 classifies progression"): _round_trip()
@@ -136,26 +137,40 @@ func _benefit_gate():
 	c.evaluate_milestones(2500)
 	var catalog:Dictionary=c.policy_catalog()
 	for id in catalog:
-		var held:bool=id in ["local","transit","recycling"]
+		var held:bool=id in ["local","transit"]
 		check(catalog[id].blocked.is_empty()!=held,"benefit availability "+id)
 		if not held: continue
 		var original:Array=c.progress.slots.duplicate(true)
 		check(not c.set_policy_card(0,id).ok and c.progress.slots==original and c.policy_modifiers().upkeep==0,"blocked without fee or slot edit "+id)
-	for id in ["recycling"]:
-		var old=City.new()
-		old.evaluate_milestones(2500)
-		var sections:=Save.capture_sections(old)
+		var sections:=Save.capture_sections(c)
 		var slot:Dictionary={"id":id,"active":true,"remaining":2}
 		sections.model.progress.slots[0]=slot
 		check(City.Progress.modifiers([slot])=={"upkeep":0},"no orphan penalties or upkeep "+id)
 		var result:=preload("res://core/save_state.gd").restore(sections,false)
-		if not check(result.ok,"old F2 save still loads "+id):continue
+		check(not result.ok and slot.active,"invalid active pending policy rejected without changing input "+id)
+
+func _recycling():
+	var c=City.new()
+	c.evaluate_milestones(2500)
+	var card:Dictionary=c.policy_catalog().recycling
+	var effects:={"waste":0.7,"recycled_material":1.5,"happiness":-2.0}
+	check(card.status=="연결" and card.pending.is_empty() and card.effects==effects,"recycling catalog shows both benefits and penalty")
+	var enabled:=effects.merged({"upkeep":1200})
+	check(c.set_policy_card(0,"recycling").ok and c.policy_modifiers()==enabled,"enable recycling with benefits, penalty and upkeep")
+	check(c.set_policy_card(0,"").ok and c.policy_modifiers()=={"upkeep":0},"recycling off removes all effects immediately")
+	for active in [true,false]:
+		var sections:=Save.capture_sections(c)
+		var slot:={"id":"recycling","active":active,"remaining":2}
+		sections.model.progress.slots[0]=slot.duplicate()
+		var result:=preload("res://core/save_state.gd").restore(sections,false)
+		if not check(result.ok,"saved recycling slot still loads"):continue
 		var loaded=result.city
-		check(slot.active and not loaded.progress.slots[0].active and loaded.progress.slots[0].remaining==2,"disable old slot without changing input or cooldown "+id)
+		check(loaded.progress.slots[0]==slot and sections.model.progress.slots[0]==slot,"keep recycling state and cooldown without changing input")
+		check(loaded.policy_modifiers()==(enabled if active else {"upkeep":0}),"restored recycling effects follow saved state")
 		var funds:int=loaded.funds
 		loaded.clock.game_seconds=86400
 		loaded._assess_loan_boundary()
-		check(loaded.funds==funds and loaded.policy_modifiers()=={"upkeep":0},"old slot has no charge at month end "+id)
+		check(funds-loaded.funds==(1200 if active else 0),"charge only active recycling at month end")
 
 func _policy_boundary():
 	var c=City.new(100,100)

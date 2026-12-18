@@ -2,6 +2,7 @@ extends RefCounted
 ## Index 0 describes the initial settlement, not a payable milestone.
 const Milestones = preload("res://data/milestones.json")
 const Policies = preload("res://data/policy_cards.json")
+const Waste = preload("res://data/waste.json")
 
 static func initial() -> Dictionary:
 	return {"stage":0, "paid":[], "slots":[]}
@@ -49,18 +50,28 @@ static func has_benefit(card:Dictionary) -> bool:
 		if is_benefit(key,card.effects[key]): return true
 	return false
 
+static func _card(id:String) -> Dictionary:
+	# The UI and detached city share the JSON resources, never their mutable copies.
+	var card:Dictionary = Policies.data.cards.get(id,{}).duplicate(true)
+	if id=="recycling" and not card.is_empty():
+		card.effects.merge(Waste.data.policy)
+	return card
+
 static func eligibility(id:String,lines:Array) -> String:
-	var card:Dictionary = Policies.data.cards.get(id,{})
+	return _blocked(_card(id),lines)
+
+static func _blocked(card:Dictionary,lines:Array) -> String:
 	if card.is_empty(): return "unknown_policy"
 	if card.get("passenger_service",false) and not has_passengers(lines): return "requires_transit"
 	return "" if has_benefit(card) else "pending"
 
 static func catalog(lines:Array) -> Dictionary:
-	var cards:Dictionary = Policies.data.cards.duplicate(true)
-	for id:String in cards:
-		var card:Dictionary = cards[id]
-		card.blocked = eligibility(id,lines)
+	var cards := {}
+	for id:String in Policies.data.cards:
+		var card := _card(id)
+		card.blocked = _blocked(card,lines)
 		card.status = "대기" if not has_benefit(card) else ("연결" if card.pending.is_empty() else "일부 대기")
+		cards[id] = card
 	return cards
 
 static func edit(slots:Array,index:int,id:String,lines:Array) -> Dictionary:
@@ -85,7 +96,7 @@ static func modifiers(slots:Array) -> Dictionary:
 	var result := {"upkeep":0}
 	for slot:Dictionary in slots:
 		if not slot.active: continue
-		var card:Dictionary = Policies.data.cards[slot.id]
+		var card := _card(slot.id)
 		if not has_benefit(card): continue
 		result.upkeep += int(card.upkeep)
 		for key:String in card.effects:

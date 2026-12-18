@@ -358,7 +358,7 @@ func _observe_treasury():
 func loan_status()->Dictionary:
 	return _loan_view if simulation!=null and not _loan_view.is_empty() else loans.status(int(population.stats().get("population",0)),progress.stage)
 func treasury_balance()->float:
-	return float(funds)+power.pending_doth+water.pending_doth+float(tax_status().get("carry",0.0))+loans.carry
+	return float(funds)+power.pending_doth+water.pending_doth+float(tax_status().get("carry",0.0))+loans.carry+service_events.state.get("waste",{}).get("carry",0.0)
 func set_loan_amount(target:Variant)->Dictionary:
 	if not (target is int or target is float) or not is_finite(float(target)) or target<0 or target>1000000000000:return {"ok":false,"code":"invalid_loan","reason":"잘못된 대출 금액"}
 	if loans.bankrupt:return {"ok":false,"code":"bankrupt","reason":"파산 · 게임 오버"}
@@ -436,6 +436,7 @@ func _assess_tax_boundary():
 	if int(result.days)<=0:return
 	funds+=int(result.posted)
 	_tax_day_economy={"day":int(result.last_day),"days":int(result.days),"tax_assessed":float(result.assessed)/float(result.days),"tax_collected":float(result.collected)/float(result.days),"facility_upkeep":_upkeep_per_day if _upkeep_day==int(result.last_day) else 0.0,"interest":0.0}
+	ServiceEvents.Waste.close_period(service_events.state.waste,_tax_day_economy)
 	economic_changed.emit()
 var _labor_world_dirty:=true
 var _commuting_generation:=0
@@ -1190,6 +1191,7 @@ func demolish(kind: String, id: int) -> Dictionary:
 		"water_facility": removed=water.remove_facility(id)
 		"water_pipe": removed=water.remove_pipe(id)
 	if removed:
+		if kind=="building":service_events.lot_removed(self,id)
 		population.sync(buildings)
 		utilities.mark_dirty()
 	return {"ok":removed,"reason":"철거 완료" if removed else "철거할 대상을 선택하세요"}
@@ -1417,6 +1419,7 @@ func _upgrade(b: Dictionary) -> bool:
 				b.x = pos.x
 				b.y = pos.y
 				b.size = size
+				service_events.lot_expanded(self,b)
 				b.level += 1
 				orient_building(b)
 				catalog.assign(b, appearance_rng)
@@ -1617,6 +1620,7 @@ func _upgrade_parcel_building(b: Dictionary,preferred: int) -> bool:
 			if b.get("automatically_developed",false) and not zoned_lot_matches(b.frame,candidate.x,candidate.y,size,b.zone):continue
 			if not cleanup.is_empty() and ServiceEvents.Fire.reserved(cleanup, Parcels.polygon(b.frame,candidate.x,candidate.y,size)):continue
 			b.u=candidate.x;b.v=candidate.y;b.size=size;b.level+=1
+			service_events.lot_expanded(self,b)
 			var origin: Vector2=Parcels.polygon(b.frame,b.u,b.v)[0]
 			b.x=origin.x;b.y=origin.y
 			orient_building(b)

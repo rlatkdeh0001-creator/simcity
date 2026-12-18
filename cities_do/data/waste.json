@@ -1,0 +1,8 @@
+{
+  "units_per_day": 1.0, "cells_per_unit": 4.0, "storage_days": 2.0, "happiness_loss": 10.0,
+  "production_steps_per_day": 24, "pickup_fraction": 0.5, "scan_seconds": 10.0, "probes_per_queue": 32,
+  "incinerator": {"asset":"waste-incinerator", "trucks":8, "daily_limit":400.0, "max_kw":1500.0},
+  "recycling": {"asset":"waste-recycling-center", "trucks":6, "daily_limit":250.0, "waste_per_material":2.0, "material_cap":125.0, "price":3.0},
+  "export": {"trucks":2, "price":5.0},
+  "policy": {"waste":0.7, "recycled_material":1.5}
+}

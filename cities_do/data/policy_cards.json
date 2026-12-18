@@ -4,7 +4,7 @@
     "enterprise":{"name":"기업 감세","upkeep":500,"effects":{"business_growth":1.2,"business_tax":0.85},"pending":{}},
     "local":{"name":"지역 생산 장려","upkeep":400,"effects":{},"pending":{"local_first":true,"material_price":1.1}},
     "trade":{"name":"무역 개방","upkeep":400,"effects":{"import_price":0.85},"pending":{"dependency_threshold":0.45}},
-    "recycling":{"name":"재활용 의무화","upkeep":1200,"effects":{"happiness":-2},"pending":{"waste":0.7,"recycled_material":1.5}},
+    "recycling":{"name":"재활용 의무화","upkeep":1200,"effects":{"happiness":-2},"pending":{}},
     "green":{"name":"친환경 산업","upkeep":800,"effects":{"pollution":0.6},"pending":{"industrial_production":0.85}},
     "power":{"name":"절전 캠페인","upkeep":300,"effects":{"power":0.8},"pending":{"commercial_sales":0.95}},
     "education":{"name":"무상 교육","upkeep":2500,"effects":{"school_capacity":1.25},"pending":{}},
