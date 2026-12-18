@@ -227,7 +227,8 @@ func bill_months(previous: int,current: int):
  if city.simulation!=null:return # Worker clock already bills; public clock is display only.
  var crossed:=maxi(0,current-previous)
  if crossed>0:
-  var charge:=monthly_upkeep()
+  # F5a: priced roads/track share the facility upkeep line (no new budget row).
+  var charge:int=monthly_upkeep()+int(city.infrastructure_upkeep())
   city._upkeep_day=current;city._upkeep_per_day=float(charge)
   city.funds-=crossed*charge
 func remove(id: int) -> bool:

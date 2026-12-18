@@ -278,13 +278,13 @@ func test_traffic_levels():
 func test_cost_placeholder():
  var city=City.new(100,100)
  var config:Dictionary=Height.config.get("depth_cost",{})
- check(not config.is_empty() and config.get("enabled",true)==false and str(config.get("approval_status","")).contains("pending"),"depth cost is a disabled, pending reversible placeholder")
+ check(not config.is_empty() and config.get("enabled",false)==true and str(config.get("approval_status","")).contains("approved"),"depth cost uses the user-approved F5a rule")
  var factors:Array=[]
  for depth in [0,-10,-20]:
   var result:Dictionary=city.add_elevated_road(path([Vector2(20,50),Vector2(80,50)]),heights([depth,depth]),"local",false)
   factors.append(float(result.get("depth_cost_factor",-1)))
- check(is_equal_approx(factors[0],1.0) and factors[1]>factors[0] and factors[2]>factors[1],"placeholder factor grows non-linearly with depth: "+str(factors))
- check(factors[2]-factors[1]>factors[1]-factors[0],"deeper steps cost more than shallower steps")
+ check(is_equal_approx(factors[0],1.0) and is_equal_approx(factors[1],3.0) and is_equal_approx(factors[2],5.0),"approved depth factor adds 1.0 per 5m: "+str(factors))
+ check(is_equal_approx(factors[2]-factors[1],factors[1]-factors[0]),"every 10m step adds the same amount")
 func test_grid_off_points():
  var city=City.new(100,100)
  var points:=path([Vector2(20.37,40.11),Vector2(52.37,40.11),Vector2(80.91,40.73)])

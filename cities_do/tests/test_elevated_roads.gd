@@ -217,13 +217,16 @@ func test_unchanged_junction_legacy_lot():
   check(city.Parcels.overlap(shape,patch_before),"legacy lot really conflicts with the existing emitted patch")
   if public:city.public_facilities.lots.append({"id":71,"public_asset_id":"medical-clinic","polygon":shape})
   else:city.buildings.append(building)
-  var existing:=var_to_bytes([city.roads.slice(0,2),city.buildings,city.public_facilities.lots,city.funds])
+  var existing:=var_to_bytes([city.roads.slice(0,2),city.buildings,city.public_facilities.lots])
+  var funds_before:int=city.funds
   var stroke:=PackedVector2Array([Vector2(25,15),Vector2(65,15)])
   var preview:Dictionary=city.add_elevated_road(stroke,PackedFloat64Array([10,10]),"local",false)
   check(preview.ok and not preview.get("warning",true) and preview.get("demolish_ids",[71]).is_empty(),"unrelated stroke preview ignores unchanged patch; public="+str(public)+" result="+str(preview.get("reason",""))+" IDs="+str(preview.get("demolish_ids",[])))
   var result:Dictionary=city.add_elevated_road(stroke,PackedFloat64Array([10,10]))
   check(result.ok and city.roads.size()==3 and city.roads[-1].points==stroke,"unrelated stroke commits exact geometry; public="+str(public))
-  check(var_to_bytes([city.roads.slice(0,2),city.buildings,city.public_facilities.lots,city.funds])==existing and city.RoadJunctions.analyze(city.roads).junctions[0].footprint==patch_before,"existing records and emitted legacy patch remain untouched")
+  # F5a: only the new +10m stroke is paid for (160m x 10/m x 2.00).
+  check(city.funds==funds_before-3200 and result.get("construction_cost",-1)==3200,"F5a charges only the new elevated stroke: %s"%result.get("construction_cost"))
+  check(var_to_bytes([city.roads.slice(0,2),city.buildings,city.public_facilities.lots])==existing and city.RoadJunctions.analyze(city.roads).junctions[0].footprint==patch_before,"existing records and emitted legacy patch remain untouched")
 
 func test_topology_and_parcels():
  var city=City.new(100,100)

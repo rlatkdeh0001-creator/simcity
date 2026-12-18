@@ -128,20 +128,31 @@ static func surface_ribbons(road:Dictionary)->Array[PackedVector2Array]:
  return result
 static func _flat_trench_span(a:float,b:float)->bool:
  return absf(a-TRENCH_M)<=EPS and absf(b-TRENCH_M)<=EPS and absf(a-b)<=EPS
-## R1 fixes the flat trench factor only. Other spans retain the unpriced placeholder.
-static func depth_cost_factor(road:Dictionary)->float:
- var settings:Dictionary=config.get("depth_cost",{})
- var reference:float=maxf(EPS,float(settings.get("reference_depth_m",10.0)))
- var exponent:float=float(settings.get("exponent",2.0))
+## F5a (user-approved 2026-12-18, COST_HEIGHT_DEPTH_KO.md 3.2): raised +0.5 per 5m,
+## sunken +1.0 per 5m. Each span uses the mean of its end heights (a span that
+## crosses 0m is split there), weighted by length. Construction and upkeep share it.
+static func _level_factor(level:float,raise_settings:Dictionary,depth_settings:Dictionary)->float:
+ var deep:=level<0.0
+ var settings:Dictionary=depth_settings if deep else raise_settings
+ if not settings.get("enabled",false):return 1.0
+ var reference:float=maxf(EPS,float(settings.get("reference_depth_m" if deep else "reference_height_m",10.0)))
+ return 1.0+pow(absf(level)/reference,float(settings.get("exponent",1.0)))
+static func weighted_cost_factor(road:Dictionary,raise_key:String,depth_key:String)->float:
+ var raise_settings:Dictionary=config.get(raise_key,{});var depth_settings:Dictionary=config.get(depth_key,{})
  var heights:PackedFloat64Array=road.get("heights_m",PackedFloat64Array())
  if heights.size()!=road.points.size():return 1.0
  var total:=0.0;var weighted:=0.0
  for i in range(1,heights.size()):
   var length:float=road.points[i-1].distance_to(road.points[i])
-  var depth:=maxf(0.0,-(heights[i-1]+heights[i])/2)
-  var factor:=2.0 if _flat_trench_span(heights[i-1],heights[i]) else 1.0+pow(depth/reference,exponent)
-  weighted+=length*factor;total+=length
+  var a:float=heights[i-1];var b:float=heights[i]
+  if a*b<0.0:
+   var t:=a/(a-b)
+   weighted+=length*t*_level_factor(a/2,raise_settings,depth_settings)+length*(1.0-t)*_level_factor(b/2,raise_settings,depth_settings)
+  else:weighted+=length*_level_factor((a+b)/2,raise_settings,depth_settings)
+  total+=length
  return weighted/total if total>EPS else 1.0
+## Roads: raised and sunken spans (flat -5m trench = 2.00 follows from the same rule).
+static func depth_cost_factor(road:Dictionary)->float:return weighted_cost_factor(road,"height_cost","depth_cost")
 static func usable_under_deck(road:Dictionary,polygon:PackedVector2Array)->bool:
  # Parks may use open space, never the earth-filled part below the +5m abutment.
  var points:PackedVector2Array=road.points
@@ -193,22 +204,8 @@ static func retaining_section(first:float,last:float)->bool:
 static func grade_for(_kind:String)->float:return 0.15
 static func minimum_ramp_m(rise:float,kind:String)->float:
  return ceilf(absf(rise)/grade_for(kind)/4.0-EPS)*4.0
-## Reversible placeholder relation only (config rail_height_cost / rail_depth_cost are disabled and unpriced).
-static func height_cost_factor(road:Dictionary)->float:
- var settings:Dictionary=config.get("rail_height_cost",{})
- # E3b: a tunnel uses its own disabled rail_depth_cost placeholder (never mixed with a viaduct).
- var deep:=sunken(road)
- if deep:settings=config.get("rail_depth_cost",settings)
- var reference:float=maxf(EPS,float(settings.get("reference_depth_m" if deep else "reference_height_m",10.0)))
- var exponent:float=float(settings.get("exponent",2.0))
- var heights:PackedFloat64Array=road.get("heights_m",PackedFloat64Array())
- if heights.size()!=road.points.size():return 1.0
- var total:=0.0;var weighted:=0.0
- for i in range(1,heights.size()):
-  var length:float=road.points[i-1].distance_to(road.points[i])
-  var lift:=maxf(0.0,(-1.0 if deep else 1.0)*(heights[i-1]+heights[i])/2)
-  weighted+=length*(1.0+pow(lift/reference,exponent));total+=length
- return weighted/total if total>EPS else 1.0
+## Rail: viaducts use rail_height_cost, trenches/tunnels rail_depth_cost (F5a, same rule as roads).
+static func height_cost_factor(road:Dictionary)->float:return weighted_cost_factor(road,"rail_height_cost","rail_depth_cost")
 static func same_level_contact(a:Dictionary,b:Dictionary)->bool:
  var plane:=height_at(a,a.points[0]);var flat:=true
  for road:Dictionary in [a,b]:

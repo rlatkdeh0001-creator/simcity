@@ -427,6 +427,7 @@ func frontage_and_stops() -> void:
 			else:
 				ok_berth=ok_berth and net.lanes.size()==2 and net.lanes[0].index==0 and net.route(0,lane.id).is_empty() and net.lanes[0].length>200
 			verify(ok_berth,"6m pocket bypass or 8m independent inner through lane, no wrong-way edge")
+			city.funds=50000 # F5a: the control road is paid for; the stop above spent the fixture budget.
 			var other := path(Vector2(20,70),Vector2(80,70))
 			verify(normal(city,other,2,0).ok,"unrelated demolition control road")
 			var saved: Dictionary=city.roads[1].duplicate(true)

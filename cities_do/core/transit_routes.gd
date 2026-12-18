@@ -298,7 +298,7 @@ static func plan(city,points:PackedVector2Array,kind:String,ignore_id:int=-1,hei
    if not error.is_empty():return failure("vertical_clearance",error)
    error=level_joint_error(route,existing)
    if not error.is_empty():return failure("height_joint",error)
- var result:={"ok":true,"route":route,"points":points.duplicate(),"reason":"","demolish_ids":demolition,"warning":not demolition.is_empty(),"height_cost_factor":Height.height_cost_factor(route),"height_cost_pending":true}
+ var result:={"ok":true,"route":route,"points":points.duplicate(),"reason":"","demolish_ids":demolition,"warning":not demolition.is_empty(),"height_cost_factor":Height.height_cost_factor(route)}
  if is_raised:
   route.heights_m=route.heights_m.duplicate()
   var deck:=structure(route);deck.rail_route_id=ignore_id

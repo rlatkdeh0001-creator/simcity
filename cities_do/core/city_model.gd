@@ -275,12 +275,18 @@ func add_transit_route(points:PackedVector2Array,kind:String="rail",commit:bool=
 	var result:=TransitRoutes.plan(self,points,kind,-1,heights_m)
 	if not result.ok:return result
 	result.route.id=next_transit_route_id
+	# F5a: flat track price x viaduct/tunnel factor; checked before any demolition.
+	result.construction_cost=infrastructure_cost([result.route])
+	var funds_error:=construction_funds_error(result.construction_cost)
+	if not funds_error.is_empty():result.ok=false;result.code="insufficient_funds";result.reason=funds_error;return result
 	var demolition:Array=result.get("demolish_ids",[])
 	if commit and not demolition.is_empty() and not confirmed:result.ok=false;result.reason="이미 지어진 건물이 파괴됩니다";return result
 	if commit and confirmed and approved_demolition!=null and demolition!=approved_demolition:result.ok=false;result.reason="철거 대상을 다시 확인하세요";return result
 	if commit:
 		for id:int in demolition:demolish("building",id)
+		result.route[InfrastructureCost.PRICED_KEY]=true
 		transit_routes.append(result.route.duplicate(true));next_transit_route_id+=1
+		funds-=int(result.construction_cost)
 		_transit_routes_changed()
 		if TransitRoutes.off_ground(result.route):_update_zoning_for_road({})
 	return result
@@ -296,8 +302,14 @@ func update_transit_route(id:int,points:PackedVector2Array,commit:bool=true)->Di
 	if not result.ok:return result
 	if not result.get("demolish_ids",[]).is_empty():return TransitRoutes.failure("demolition","이미 지어진 건물이 파괴됩니다")
 	result.route.id=id
+	# F5a: a re-edit pays only for added track value; shortening refunds nothing (no refund rule).
+	result.construction_cost=maxi(0,infrastructure_cost([result.route])-infrastructure_cost([original]))
+	var funds_error:=construction_funds_error(result.construction_cost)
+	if not funds_error.is_empty():result.ok=false;result.code="insufficient_funds";result.reason=funds_error;return result
+	if original.get(InfrastructureCost.PRICED_KEY,false):result.route[InfrastructureCost.PRICED_KEY]=true
 	if commit:
 		transit_routes[index]=result.route.duplicate(true)
+		funds-=int(result.construction_cost)
 		_transit_routes_changed()
 		if was_raised or TransitRoutes.off_ground(result.route):_update_zoning_for_road({})
 	return result
@@ -856,6 +868,11 @@ func add_road(points: PackedVector2Array, kind: String = "local", commit: bool =
 			if _polygon_road_distance(power_plant_footprint(facility),candidate)<-0.0005:return {"ok":false,"reason":"상하수도 시설과 충돌합니다"}
 	var visual_error:=_visual_retaining_error(new_roads)
 	if not visual_error.is_empty():return {"ok":false,"reason":visual_error}
+	# F5a: player strokes pay; authored/restored scenarios keep their free geometry.
+	var charged:=connect_ends or enforce_units or travel_dir!=0
+	plan.construction_cost=infrastructure_cost(new_roads) if charged else 0
+	var funds_error:=construction_funds_error(plan.construction_cost)
+	if not funds_error.is_empty():return {"ok":false,"code":"insufficient_funds","reason":funds_error,"construction_cost":plan.construction_cost}
 	var occupied := []
 	for building in buildings: occupied.append(footprint(building))
 	for record: Dictionary in public_facilities.lots:occupied.append(record.polygon)
@@ -871,8 +888,10 @@ func add_road(points: PackedVector2Array, kind: String = "local", commit: bool =
 	if commit:
 		for candidate: Dictionary in new_roads:
 			candidate.parcel_id=next_road_id
+			if charged:candidate[InfrastructureCost.PRICED_KEY]=true
 			next_road_id+=1
 			roads.append(candidate)
+		funds-=int(plan.construction_cost)
 		road_topology_revision+=1
 		_update_zoning_for_road(road)
 		for building in buildings:orient_building(building)
@@ -975,7 +994,7 @@ func _add_height_road(points: PackedVector2Array, heights_m: PackedFloat64Array,
 		var supports:Dictionary=preload("res://core/road_height.gd").supports(self,addition)
 		if not supports.ok:return supports
 		addition.piers=supports.piers
-	var result:Dictionary={"ok":true,"reason":"","new_roads":additions,"piers":support_plan.piers,"height_cost_pending":true,"depth_cost_factor":preload("res://core/road_height.gd").depth_cost_factor(road)}
+	var result:Dictionary={"ok":true,"reason":"","new_roads":additions,"piers":support_plan.piers,"depth_cost_factor":preload("res://core/road_height.gd").depth_cost_factor(road)}
 	return _finish_height_roads(result,commit,confirmed,approved_demolition,not raised and not sunken)
 
 func _finish_height_roads(result:Dictionary,commit:bool,confirmed:bool,approved_demolition:Variant,reorient:bool)->Dictionary:
@@ -1007,6 +1026,10 @@ func _finish_height_roads(result:Dictionary,commit:bool,confirmed:bool,approved_
 		if _road_ribbon_overlap(shape,final_ribbons) or final_patches.any(func(j):return Parcels.overlap(shape,RoadJunctions.patch(j))):return {"ok":false,"reason":"공공시설과 겹침"}
 	demolition.sort()
 	result.demolish_ids=demolition
+	# F5a: charge only the new pieces (overdrawn spans are retained, not rebuilt).
+	result.construction_cost=infrastructure_cost(additions)
+	var funds_error:=construction_funds_error(result.construction_cost)
+	if not funds_error.is_empty():result.ok=false;result.code="insufficient_funds";result.reason=funds_error;return result
 	result.warning=not demolition.is_empty()
 	if commit and not demolition.is_empty() and not confirmed:result.ok=false;result.reason="이미 지어진 건물이 파괴됩니다";return result
 	if commit and confirmed and approved_demolition!=null and demolition!=approved_demolition:result.ok=false;result.reason="철거 대상을 다시 확인하세요";return result
@@ -1014,9 +1037,10 @@ func _finish_height_roads(result:Dictionary,commit:bool,confirmed:bool,approved_
 		for id:int in demolition:demolish("building",id)
 		for addition:Dictionary in additions:
 			addition.parcel_id=next_road_id
-
+			addition[InfrastructureCost.PRICED_KEY]=true
 			next_road_id+=1
 			roads.append(addition)
+		funds-=int(result.construction_cost)
 		road_topology_revision+=1
 		_update_zoning_for_road({})
 		if reorient:
@@ -1254,6 +1278,18 @@ func power_consumers() -> Array:
 
 func utility_balance() -> float:
 	return maxf(0,treasury_balance()-(simulation.loan_reservation if simulation!=null else 0.0))
+
+const InfrastructureCost=preload("res://core/infrastructure_cost.gd")
+## F5a: same admission as public facilities (LOAN_RULES_KO: no paid action below 0 funds).
+func construction_funds_error(cost:int) -> String:
+	if cost<=0:return ""
+	if loans.bankrupt:return "파산 · 게임 오버"
+	if utility_balance()<cost:return "자금 부족"
+	return ""
+func infrastructure_cost(records:Array) -> int:
+	return InfrastructureCost.construction_cost(records,public_facilities.balance)
+func infrastructure_upkeep() -> int:
+	return InfrastructureCost.monthly_upkeep(roads,transit_routes,public_facilities.balance)
 
 func power_state() -> Dictionary:
 	utilities.invalidate_power_loads()
