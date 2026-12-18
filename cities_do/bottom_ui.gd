@@ -1,6 +1,7 @@
 extends "res://main.gd"
 ## Shared main/preview bottom HUD. No city fixture or service placement logic.
 var budget_window
+var bankruptcy
 var economy_button: Button
 var dock: PanelContainer
 var drawer: PanelContainer
@@ -381,14 +382,51 @@ func build_bottom_hud():
   if economy_button.is_inside_tree():economy_button.grab_focus())
  milestone_notice=preload("res://core/milestone_notice.gd").new(self)
  root.add_child(milestone_notice)
+ # F5b: deficit warning band + bankruptcy face (own layer above the dock so its shade covers it).
+ bankruptcy=preload("res://core/bankruptcy_screen.gd").new()
+ add_child(bankruptcy)
+ bankruptcy.budget_requested.connect(open_budget)
+ bankruptcy.loan_requested.connect(open_loan)
+ bankruptcy.load_requested.connect(load_saved_city)
+ bankruptcy.new_game_requested.connect(start_new_game)
+ budget_window.closed.connect(refresh_status)
+
+func open_loan():
+ open_budget()
+ budget_window.show_policy(false)
+ if budget_window.loan.is_visible_in_tree():budget_window.loan.grab_focus()
+
+func load_saved_city(path:String):
+ if not DevSave.open_slot(self,path):bankruptcy.show_error(message)
+
+func start_new_game():
+ if get_tree().change_scene_to_file("res://new_game.tscn")!=OK:bankruptcy.show_error("새 게임을 시작하지 못했습니다.")
+
+func bankruptcy_blocking()->bool:
+ return bankruptcy!=null and bankruptcy.screen_visible()
+
+func sync_bankruptcy():
+ if bankruptcy==null or city==null:return
+ bankruptcy.sync(city,monthly_balance,budget_window!=null and budget_window.visible)
+ if bankruptcy.screen_visible():
+  # Game over owns the screen: close every tool, drawer and modal that could still act.
+  if budget_window.visible:budget_window.close()
+  if drawer.visible:drawer.hide()
+  if mode!="select":activate_tool("select")
+  drawing=false;stroke.clear();panning=false;keyboard_camera.clear()
+ if hud!=null and bankruptcy.showing():hud.visible=false
 
 func open_budget():
  activate_tool("select");cancel_demolition_drag();drawing=false;stroke.clear();panning=false
  keyboard_camera.clear();drawer.hide();road_modes.hide();hide_asset_info();clear_money_toast()
  if utility_popup.visible:utility_popup.hide()
  budget_window.open(city)
+ sync_bankruptcy()
 
 func _input(event):
+ if bankruptcy_blocking():
+  # Only the bankruptcy face takes input: no dev save keys, shortcuts, camera or tools.
+  keyboard_camera.clear();return
  if milestone_notice!=null and milestone_notice.visible:return
  if overview!=null and overview.visible:
   if event is InputEventMouse and map_button.get_global_rect().has_point(event.position):return
@@ -681,6 +719,7 @@ func refresh_status():
   var economic:Dictionary=city.economic_status()
   monthly_balance=roundi(economic.daily_net) if economic.available else null
  var stats: Dictionary=city.population.stats()
+ sync_bankruptcy()
  var demand: Dictionary=city.population.demand(city.buildings)
  var snapshot: Dictionary={"name":city.city_name,"funds":city.funds,"available":city.utility_balance(),"date":city.clock.caption(),"stats":stats,"demand":demand,"balance":monthly_balance,"happiness":city.happiness.average_value()}
  snapshot.stage=city.progress.stage
@@ -1078,7 +1117,7 @@ func _process(delta: float):
  super._process(simulated_delta)
  event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
 
- hud.visible=not message.is_empty()
+ hud.visible=not message.is_empty() and not (bankruptcy!=null and bankruptcy.showing())
  info.visible=building_info_fits()
  elapsed+=delta
  if capture_path!="" and elapsed>3 and not capture_pending:
@@ -1103,6 +1142,8 @@ func capture():
  get_tree().quit(0 if error==OK else 1)
 
 func _unhandled_input(event):
+ if bankruptcy_blocking():
+  get_viewport().set_input_as_handled();return
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
  if overview!=null and overview.visible:
@@ -1125,6 +1166,8 @@ func _unhandled_input(event):
  super._unhandled_input(event)
 
 func _unhandled_key_input(event):
+ if bankruptcy_blocking():
+  get_viewport().set_input_as_handled();return
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:

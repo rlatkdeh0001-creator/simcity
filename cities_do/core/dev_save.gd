@@ -13,11 +13,16 @@ static func handle(game, code: Key) -> void:
 		game.message = "" if result.ok else result.error
 		game.refresh()
 		return
-	var loaded: Dictionary = Save.load_game(SLOT, true)
+	open_slot(game, SLOT)
+
+## F9 and the bankruptcy face (F5b) share this path. Returns false when the save could not be opened.
+static func open_slot(game, path: String) -> bool:
+	var tree: SceneTree = game.get_tree()
+	var loaded: Dictionary = Save.load_game(path, true)
 	if not loaded.ok:
 		game.message = loaded.error
 		game.refresh()
-		return
+		return false
 	# Reuse the construction-session path: suppress fit_preview, bind every controller
 	# to the validated model and let the outgoing main's _exit_tree join its worker.
 	tree.set_meta("construction_session", {"city":loaded.city, "map_zoom":loaded.view.map_zoom,
@@ -27,6 +32,8 @@ static func handle(game, code: Key) -> void:
 		loaded.city.simulation.shutdown()
 		game.message = "저장한 도시를 열지 못했습니다."
 		game.refresh()
+		return false
+	return true
 
 static func restore_playback(game, speed: float, recovered: bool) -> void:
 	# The subclass creates these controls after main._ready, before the first frame.

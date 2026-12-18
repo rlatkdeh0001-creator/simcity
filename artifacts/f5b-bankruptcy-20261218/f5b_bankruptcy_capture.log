@@ -1,0 +1,52 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5b_bankruptcy_capture.gd:38)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5b_bankruptcy_capture.gd:38)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5b_bankruptcy_capture.gd:38)
+CAPTURE D:/project/simcity-f4/artifacts/f5b-bankruptcy-20261218/warning-1920.png 1920x1080
+FACE (1920, 1080) [P: (1320.0, 0.0), S: (600.0, 1080.0)] new_game=[P: (1348.0, 992.0), S: (544.0, 60.0)] saves=[[P: (1348.0, 284.0), S: (544.0, 76.0)], [P: (1348.0, 372.0), S: (544.0, 76.0)]]
+CAPTURE D:/project/simcity-f4/artifacts/f5b-bankruptcy-20261218/bankrupt-1920.png 1920x1080
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5b_bankruptcy_capture.gd:38)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5b_bankruptcy_capture.gd:38)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:160)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5b_bankruptcy_capture.gd:38)
+CAPTURE D:/project/simcity-f4/artifacts/f5b-bankruptcy-20261218/warning-1280.png 1280x820
+FACE (1280, 820) [P: (740.0, 0.0), S: (540.0, 820.0)] new_game=[P: (768.0, 732.0), S: (484.0, 60.0)] saves=[[P: (768.0, 284.0), S: (484.0, 76.0)], [P: (768.0, 372.0), S: (484.0, 76.0)]]
+CAPTURE D:/project/simcity-f4/artifacts/f5b-bankruptcy-20261218/bankrupt-1280.png 1280x820
+F5B_CAPTURE checks=11 failed=0
