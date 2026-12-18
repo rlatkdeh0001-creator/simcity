@@ -1,0 +1,3 @@
+/* The game has no bundled UI font file; Godot falls back to the system font (Malgun Gothic on Korean Windows). */
+@font-face{font-family:"GameKR";src:local("Malgun Gothic"),local("MalgunGothic");font-weight:400}
+@font-face{font-family:"GameKR";src:local("Malgun Gothic Bold"),local("MalgunGothicBold");font-weight:700}

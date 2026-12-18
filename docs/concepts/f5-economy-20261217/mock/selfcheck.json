@@ -1,0 +1,302 @@
+{
+ "1920-s1-A": {
+  "v": "A",
+  "s": "1",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s1-1920.png",
+   "panel": [
+    204,
+    30,
+    1675,
+    922
+   ],
+   "red_uses": 13
+  }
+ },
+ "1920-s1-B": {
+  "v": "B",
+  "s": "1",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s1-1920.png",
+   "panel": [
+    204,
+    30,
+    1675,
+    922
+   ],
+   "red_uses": 5
+  }
+ },
+ "1920-s1-C": {
+  "v": "C",
+  "s": "1",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s1-1920.png",
+   "panel": [
+    204,
+    30,
+    1675,
+    922
+   ],
+   "red_uses": 5
+  }
+ },
+ "1920-s2-A": {
+  "v": "A",
+  "s": "2",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s2a-1920.png",
+   "panel": [
+    1404,
+    16,
+    500,
+    856
+   ],
+   "map_cover_pct": 25.2,
+   "red_uses": 2
+  }
+ },
+ "1920-s2-B": {
+  "v": "B",
+  "s": "2",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s2-1920.png",
+   "panel": [
+    300,
+    250,
+    560,
+    470
+   ],
+   "map_cover_pct": 15.5,
+   "red_uses": 5
+  }
+ },
+ "1920-s2-C": {
+  "v": "C",
+  "s": "2",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s2-1920.png",
+   "panel": [
+    16,
+    572,
+    1888,
+    300
+   ],
+   "map_cover_pct": 33.4,
+   "red_uses": 5
+  }
+ },
+ "1920-s3-A": {
+  "v": "A",
+  "s": "3",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s3dim-1920.png",
+   "panel": [
+    630,
+    305,
+    660,
+    470
+   ],
+   "screen_cover_pct": 15,
+   "red_uses": 14
+  }
+ },
+ "1920-s3-B": {
+  "v": "B",
+  "s": "3",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s3dim-1920.png",
+   "panel": [
+    1320,
+    0,
+    600,
+    1080
+   ],
+   "screen_cover_pct": 31.3,
+   "red_uses": 11
+  }
+ },
+ "1920-s3-C": {
+  "v": "C",
+  "s": "3",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-s3dim-1920.png",
+   "panel": [
+    0,
+    700,
+    1920,
+    380
+   ],
+   "screen_cover_pct": 35.2,
+   "red_uses": 13
+  }
+ },
+ "1280-s1-A": {
+  "v": "A",
+  "s": "1",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s1-1280.png",
+   "panel": [
+    204,
+    30,
+    1035,
+    662
+   ],
+   "red_uses": 13
+  }
+ },
+ "1280-s1-B": {
+  "v": "B",
+  "s": "1",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s1-1280.png",
+   "panel": [
+    204,
+    30,
+    1035,
+    662
+   ],
+   "red_uses": 5
+  }
+ },
+ "1280-s1-C": {
+  "v": "C",
+  "s": "1",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s1-1280.png",
+   "panel": [
+    204,
+    30,
+    1035,
+    662
+   ],
+   "red_uses": 5
+  }
+ },
+ "1280-s2-A": {
+  "v": "A",
+  "s": "2",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s2a-1280.png",
+   "panel": [
+    824,
+    16,
+    440,
+    596
+   ],
+   "map_cover_pct": 32.8,
+   "red_uses": 2
+  }
+ },
+ "1280-s2-B": {
+  "v": "B",
+  "s": "2",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s2-1280.png",
+   "panel": [
+    240,
+    136,
+    520,
+    470
+   ],
+   "map_cover_pct": 30.6,
+   "red_uses": 5
+  }
+ },
+ "1280-s2-C": {
+  "v": "C",
+  "s": "2",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s2-1280.png",
+   "panel": [
+    16,
+    282,
+    1248,
+    330
+   ],
+   "map_cover_pct": 51.6,
+   "red_uses": 5
+  }
+ },
+ "1280-s3-A": {
+  "v": "A",
+  "s": "3",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s3dim-1280.png",
+   "panel": [
+    310,
+    215,
+    660,
+    470
+   ],
+   "screen_cover_pct": 29.6,
+   "red_uses": 14
+  }
+ },
+ "1280-s3-B": {
+  "v": "B",
+  "s": "3",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s3dim-1280.png",
+   "panel": [
+    740,
+    0,
+    540,
+    820
+   ],
+   "screen_cover_pct": 42.2,
+   "red_uses": 11
+  }
+ },
+ "1280-s3-C": {
+  "v": "C",
+  "s": "3",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-s3dim-1280.png",
+   "panel": [
+    0,
+    440,
+    1280,
+    380
+   ],
+   "screen_cover_pct": 46.3,
+   "red_uses": 13
+  }
+ }
+}
