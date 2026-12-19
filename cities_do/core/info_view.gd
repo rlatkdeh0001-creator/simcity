@@ -425,7 +425,9 @@ func _build_service_paint()->void:
 		var slab:=PackedVector2Array([e.p0+direction*from+normal*half,e.p0+direction*to+normal*half,e.p0+direction*to-normal*half,e.p0+direction*from-normal*half])
 		for ribbon:PackedVector2Array in ribbons[index]:
 			for shape:PackedVector2Array in Geometry2D.intersect_polygons(ribbon,slab):
-				if shape.size()>=3:_service_paint.append([renderer.project(shape),piece[3]])
+				# Clipping can leave hairline slivers the canvas cannot triangulate (engine error spam): skip them.
+				var projected:PackedVector2Array=renderer.project(shape) if shape.size()>=3 else PackedVector2Array()
+				if projected.size()>=3 and not Geometry2D.triangulate_polygon(projected).is_empty():_service_paint.append([projected,piece[3]])
 	# Junction boxes take the level of the graph node they sit on (DECISION_KO.md B3-2 s6 교차로).
 	var cells:={}
 	for n in range(service.positions.size()):

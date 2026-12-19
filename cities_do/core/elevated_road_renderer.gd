@@ -44,10 +44,20 @@ var manifest:Dictionary={}
 func _init(owner):owner_reference=weakref(owner)
 func texture(path:String)->Texture2D:
  if not textures.has(path):
-  var image:=Image.load_from_file("res://assets/structures/"+path)
+  var image:=imported_image("res://assets/structures/"+path)
   if image==null or image.is_empty():return null
   image.generate_mipmaps();textures[path]=ImageTexture.create_from_image(image)
  return textures[path]
+## The approved PNGs are imported lossless without mipmaps: read the imported texture (an
+## exported game only ships the import); the raw file only when the import gives no pixels.
+static func imported_image(path:String)->Image:
+ var image:Image=null
+ if ResourceLoader.exists(path):
+  var source:=load(path) as Texture2D
+  if source!=null:image=source.get_image()
+ if (image==null or image.is_empty()) and FileAccess.file_exists(path):image=Image.load_from_file(path)
+ if image!=null and image.is_compressed() and image.decompress()!=OK:return null
+ return image
 func project(point:Vector2,height_m:float)->Vector2:
  return renderer.iso(point)-Vector2(0,height_m*renderer.view.tile.x/4*sqrt(1.5))
 func projected(polygon:PackedVector2Array,road:Dictionary,extra:float=0)->PackedVector2Array:

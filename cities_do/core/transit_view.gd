@@ -48,8 +48,8 @@ func synchronize():
  # Loaded before geometry so E3a deck pieces can use the same strips.
  for name:String in ["strip","strip_end","strip_rails"]:
   var path:="res://assets/rail/rail-track-01/"+name+".png"
-  if not textures.has(name) and FileAccess.file_exists(path):
-   var image:=Image.load_from_file(path)
+  if not textures.has(name) and ResourceLoader.exists(path):
+   var image:=preload("res://core/elevated_road_renderer.gd").imported_image(path)
    if image!=null and not image.is_empty():
     image.generate_mipmaps();textures[name]=ImageTexture.create_from_image(image);rail_layer.queue_redraw()
  var key:=hash([view.city.get_instance_id(),view.city.transit_routes,view.city.roads,view.city.public_facilities.lots,terminals,view.city.width,view.city.height])
