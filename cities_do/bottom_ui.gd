@@ -461,9 +461,15 @@ func pause_menu_open()->bool:
 func menu_session_active()->bool:
  return SaveSlots.menu_session and not showcase_view and pause_menu!=null
 
-## Esc cancels first (tools, drawer, placement, drags, open panels); the menu opens only
-## when none of these has anything to cancel.
+## Esc cancels first (tools, drawer, placement, drags, open panels), then closes an F6 info
+## view; the menu opens only when none of these has anything to cancel.
 func esc_has_work()->bool:
+ return esc_has_cancel() or info_view_on()
+
+func info_view_on()->bool:
+ return info_view!=null and info_view.current!=""
+
+func esc_has_cancel()->bool:
  if mode!="select" or drawing or zoning_drag or not demolition_press.is_empty():return true
  if drawer!=null and drawer.visible:return true
  if public_controller!=null and public_controller.asset_id!="":return true
@@ -1297,6 +1303,10 @@ func _unhandled_key_input(event):
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
   if not event.echo and menu_session_active() and not esc_has_work():
    open_pause_menu();get_viewport().set_input_as_handled();return
+  # F6/F7a: an open info view closes only once no tool, drawer or panel is left to cancel.
+  if info_view_on() and not esc_has_cancel():
+   if not event.echo:toggle_info_view(info_view.current)
+   get_viewport().set_input_as_handled();return
   if neighbor_panel!=null and neighbor_panel.visible:
    close_neighbor();get_viewport().set_input_as_handled();return
   if route_overlay.visible:

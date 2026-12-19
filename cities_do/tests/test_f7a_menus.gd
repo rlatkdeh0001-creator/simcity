@@ -173,6 +173,38 @@ func run():
  check(game.pause_menu_open(),"Esc reopens it")
  await press(game.pause_menu.resume_button)
  check(not game.pause_menu_open(),"계속 closes the menu")
+ # --- F6 views and notices under Esc (F9 base: F7 menus + F6 views) ---
+ game.toggle_info_view("traffic");await frames(2)
+ check(game.info_view.current=="traffic" and game.esc_has_work(),"an open info view counts as something to cancel")
+ game.activate_tool("road");await frames(2)
+ await key(KEY_ESCAPE)
+ check(game.mode=="select" and game.info_view.current=="traffic" and not game.pause_menu_open(),"Esc cancels the tool first and keeps the view (mode=%s view=%s)"%[game.mode,game.info_view.current])
+ var cancels:=0
+ while game.esc_has_cancel() and cancels<3:
+  await key(KEY_ESCAPE);cancels+=1
+ await key(KEY_ESCAPE)
+ check(game.info_view.current=="" and not game.pause_menu_open(),"next Esc closes the view without opening the menu")
+ check(not game.esc_has_work(),"nothing left to cancel after the view closes")
+ game.toggle_info_view("traffic");await frames(2)
+ var alerts=game.problem_alerts
+ alerts.auto=false;alerts._add("deficit",[]);alerts.visible=true;alerts.layout();await frames(2)
+ game.open_pause_menu();await frames(2)
+ check(game.pause_menu_open() and game.info_view.current=="traffic","the menu can open over a view")
+ await click(game.info_bar.buttons["happiness"].get_global_rect().get_center());await frames(2)
+ check(game.info_view.current=="traffic","view bar click is blocked under the Esc menu")
+ await click(alerts.alerts["deficit"].row.get_global_rect().get_center());await frames(2)
+ check(not game.budget_window.visible and alerts.selected=="","notice click is blocked under the Esc menu")
+ await key(KEY_ESCAPE)
+ check(not game.pause_menu_open() and game.info_view.current=="traffic","Esc closes the menu and leaves the view on")
+ await press(game.info_bar.buttons["happiness"])
+ check(game.info_view.current=="happiness","without the menu the same view bar click switches the view")
+ await press(alerts.alerts["deficit"].row)
+ check(game.budget_window.visible and alerts.selected=="deficit","without the menu the same notice click opens the budget")
+ await key(KEY_ESCAPE)
+ check(not game.budget_window.visible and game.info_view.current=="happiness" and not game.pause_menu_open(),"Esc closes the budget first")
+ alerts.dismiss("deficit");alerts.auto=true
+ await key(KEY_ESCAPE)
+ check(game.info_view.current=="" and not game.pause_menu_open(),"then Esc closes the view")
  # --- save card: save new, overwrite, rename, delete ---
  await key(KEY_ESCAPE)
  await press(game.pause_menu.save_button)
