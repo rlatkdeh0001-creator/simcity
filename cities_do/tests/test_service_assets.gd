@@ -31,8 +31,12 @@ func run() -> void:
  var gallery=load("res://service_assets_showcase.tscn").instantiate()
  root.add_child(gallery)
  await process_frame
- verify(gallery.rigs.size()==4 and gallery.entries.size()==4,"dedicated gallery loads all four actual GLB assets")
- verify(gallery.entries.slice(0,3).all(func(e):return e.category=="service"),"public vehicles have separate service category")
+ # The service vehicle list grows with the catalog (ambulance and garbage truck joined on 3bf7219),
+ # so the expected count is read from it: every service vehicle plus the crematorium.
+ var service_count:=(JSON.parse_string(FileAccess.get_file_as_string("res://assets/vehicles/catalog.json")).vehicles as Array).filter(func(v):return v.get("category","")=="service").size()
+ var loaded: Array=gallery.rigs.filter(func(r):return not r.find_children("*","MeshInstance3D",true,false).is_empty())
+ verify(service_count>=3 and gallery.entries.size()==service_count+1 and gallery.rigs.size()==gallery.entries.size() and loaded.size()==gallery.rigs.size(),"dedicated gallery loads every actual service GLB asset: entries=%d rigs=%d with meshes=%d, catalog service vehicles=%d" % [gallery.entries.size(),gallery.rigs.size(),loaded.size(),service_count])
+ verify(gallery.entries.slice(0,service_count).all(func(e):return e.category=="service") and gallery.entries[-1].id=="crematorium-4x4","public vehicles have separate service category")
  gallery.same_scale=true
  gallery.update_scale()
  verify(gallery.cameras.all(func(c):return is_equal_approx(c.size,30)),"same metre scale accommodates the full facility lot")

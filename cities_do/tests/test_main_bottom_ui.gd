@@ -80,7 +80,14 @@ func run():
    verify(slots.size()==7,"seven confirmed slots exist")
    var expected := {"fire":["fire.small","fire.standard","fire.regional"],"police":["police.small","police.standard","police.headquarters","police.prison"]}
    var before := JSON.stringify(game.city.buildings)+JSON.stringify(game.city.roads)+str(game.city.funds)+str(game.city.clock.game_seconds)
+   # F2 milestone gates (3bd113e, data/milestones.json) lock facility cards above the city's stage:
+   # a new city opens only the small fire/police stations. Check that lock, then inspect at the top stage.
+   var start_stage: int=game.city.progress.stage
    for category in expected:
+    game.select_category(category)
+    var locked_cards: Array=game.drawer_box.get_children().filter(func(n):return n is Button and n.name.begins_with("Slot_"))
+    verify(not locked_cards.is_empty() and locked_cards.all(func(b):return b.disabled==(game.city.facility_stage(str(b.get_meta("thumbnail_asset_id","")))>start_stage)),category+" cards above the starting milestone are locked and the rest are open")
+    game.city.progress.stage=game.city.Progress.Milestones.data.size()-1
     game.select_category(category)
     var buttons: Array= game.drawer_box.get_children().filter(func(n):return n is Button and n.name.begins_with("Slot_"))
     verify(buttons.size()==expected[category].size(),category+" has exact slot count")
@@ -92,6 +99,7 @@ func run():
      if match_buttons.size()==1:
       verify(match_buttons[0].has_meta("thumbnail_asset_id") and match_buttons[0].get_node_or_null("NameBand/AssetName")!=null,id+" uses the real PNG C card and name band")
      verify(not game.slot_asset(matches[0]).is_empty(),id+" resolves real geometry metadata")
+    game.city.progress.stage=start_stage
    var after := JSON.stringify(game.city.buildings)+JSON.stringify(game.city.roads)+str(game.city.funds)+str(game.city.clock.game_seconds)
    verify(before==after,"asset browsing preserves city, funds and clock")
    verify(game.slot_asset({"status":"pending_asset","asset":slots[0].asset}).is_empty(),"pending status remains fail-closed even with a populated path")

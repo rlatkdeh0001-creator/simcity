@@ -40,6 +40,13 @@ func run():
  var saved_city=preview.city
  var slots: Array=preview.service_slots()
  verify(slots.size()==7,"preview shares all seven data-driven service slots with main")
+ # F2 milestone gates (3bd113e, data/milestones.json) lock cards above the city's stage. The preview
+ # city starts at stage 0, so check the lock first and then inspect every card at the top stage.
+ var start_stage: int=preview.city.progress.stage
+ preview.select_category("fire")
+ var gated: Array=preview.drawer_box.get_children().filter(func(n):return n is Button and n.name.begins_with("Slot_"))
+ verify(gated.any(func(b):return b.disabled) and gated.all(func(b):return b.disabled==(preview.city.facility_stage(str(b.get_meta("thumbnail_asset_id","")))>start_stage)),"fire cards above the starting milestone are locked and the rest are open")
+ preview.city.progress.stage=preview.city.Progress.Milestones.data.size()-1
  for key in ["fire","police"]:
   preview.select_category(key)
   var slot_buttons: Array=preview.drawer_box.get_children().filter(func(n):return n is Button and n.name.begins_with("Slot_"))
@@ -69,6 +76,7 @@ func run():
    if not windows.is_empty(): windows[0].close_requested.emit()
    await process_frame
    verify(preview.city==saved_city and preview.city.buildings.size()==34,"inspector preserves city")
+ preview.city.progress.stage=start_stage
  preview.select_category("education")
  preview.categories[-1].grab_focus()
  verify(preview.categories[-1].focus_neighbor_right==preview.categories[0].get_path(),"keyboard navigation wraps across new category count")
