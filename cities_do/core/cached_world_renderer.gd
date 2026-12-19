@@ -231,7 +231,7 @@ var transit_cars:Dictionary={}
 var transit_snapshot_signature:Variant=null
 const Dispatch=preload("res://core/service_dispatch.gd")
 func sync_transit_cars():
- if view.traffic==null:return
+ if view.traffic==null or vehicles_hidden():return
  var snapshot:Array=view.city.transit_state.get("visible",[])
  if not view.city.service_events.state.fleet.is_empty():
   snapshot=snapshot+Dispatch.poses(view.city.service_events.state.fleet)
@@ -661,6 +661,16 @@ func fallback(canvas:CanvasItem,b:Dictionary,anchor:Vector2):
  var side:=Vector2(-front.y,front.x)*.15;var a:=iso(middle-side)-anchor;var z:=iso(middle+side)-anchor
  var height:=Vector2(0,minf(lift*.8,2.2*view.tile.x/4*sqrt(1.5)))
  canvas.draw_colored_polygon(PackedVector2Array([a,z,z-height,a-height]),Color("293c46"))
+## F6a (DECISION_KO.md): an open information view draws no vehicles at any zoom: road traffic,
+## transit and service vehicles alike. Their simulation keeps running.
+func vehicles_hidden()->bool:
+ var info=view.get("info_view") if view!=null else null
+ return info!=null and info.hides_vehicles()
+func restore_vehicles():
+ transit_snapshot_signature=null
+ sync_transit_cars()
+ if underground!=null:
+  for sprite:Sprite2D in transit_cars.values():underground.sync_train_visibility(sprite)
 static func display_eligible(vehicle:Dictionary)->bool:
  # Existing synthetic fleet entries are already display samples. Never sample them twice.
  return not vehicle.has("trip_ordinal") or int(vehicle.trip_ordinal)%DISPLAY_STRIDE==0
@@ -693,7 +703,7 @@ func _process(_delta:float):
  var screen_bounds:=Rect2(Vector2.ZERO,view.get_viewport_rect().size)
  building_visibility.update(screen_bounds,view.origin,view.map_zoom,view.tile)
  var active:Dictionary={}
- if view.traffic!=null and view.traffic.running and view.traffic.simulation!=null:
+ if view.traffic!=null and view.traffic.running and view.traffic.simulation!=null and not vehicles_hidden():
   var ppm:float=view.tile.x/4*sqrt(2.0)
   var lanes:Array=view.traffic.simulation.network.lanes
   var directories:Dictionary
@@ -724,6 +734,8 @@ func _process(_delta:float):
    underground.place_vehicle(sprite,road,point,height)
  for id in cars:
   if not active.has(id):cars[id].visible=false
+ if vehicles_hidden():
+  for sprite:Sprite2D in transit_cars.values():sprite.visible=false
  # The loop just restored ground anchors and positioned deck/trench cars.
  # Keep the full pass for transit, including cargo offsets and lifted trains.
  if catenary_nodes.is_empty() and view.city.transit_state.get("visible",[]).is_empty():

@@ -1,0 +1,137 @@
+{
+  "stage": "F6a information views (B2 bar + B3-2 paint)",
+  "branch": "feature/f6-views",
+  "spec": "docs/concepts/info-views-20261209/DECISION_KO.md",
+  "tests": [
+    "test_f6a_views exit=0 F6A_VIEWS checks=135 failures=0",
+    "test_bottom_ui exit=1 RESULT 43/48 bottom UI checks passed",
+    "test_main_bottom_ui exit=1 RESULT 144/149 main bottom UI checks passed",
+    "test_review_fix_underground_view exit=1 UNDERGROUND_VIEW checks=73 failed=5",
+    "test_power exit=0 RESULT 41/41 power checks passed",
+    "test_water exit=0 RESULT 80/80 water checks passed",
+    "test_cached_world_render exit=0 RESULT 26/26 cached world render checks passed",
+    "test_road_mode_ui exit=0 RESULT 14/14 road mode UI checks passed",
+    "test_road_lane_cards exit=0 RESULT 74/74 road lane card checks passed",
+    "test_demolition exit=0 RESULT 48/48 demolition checks passed"
+  ],
+  "capture": [
+    "F6A_CAPTURE checks=71 failed=0"
+  ],
+  "baseline_failures_unchanged": {
+    "test_bottom_ui": "43/48",
+    "test_main_bottom_ui": "144/149",
+    "test_review_fix_underground_view": "68/73"
+  },
+  "files": [
+    {
+      "file": "f6a_views_capture.log",
+      "bytes": 5951,
+      "sha256": "93c6774c050d4347f832b02e4a97114db9c56ce1cd530522d0a161b6c3fc3051"
+    },
+    {
+      "file": "happiness-1280.png",
+      "bytes": 120698,
+      "sha256": "4ca502896f3d99ec4dee4547903fea3b35a83053e84a9b95ea60ec06189d1d9e"
+    },
+    {
+      "file": "happiness-1920.png",
+      "bytes": 164361,
+      "sha256": "ac837ed400d78187da761bd0363fc11d3c7c592c471c2e01094e91437268c718"
+    },
+    {
+      "file": "pollution-1280.png",
+      "bytes": 119352,
+      "sha256": "c8ef98d2d1a9ac5d7148fa62b0a91138722c17ef96d3c2b0c33918750dfe1de6"
+    },
+    {
+      "file": "pollution-1920.png",
+      "bytes": 165236,
+      "sha256": "df8ca99229846462cedec0e021da5b84744c5b0136aae17ff310ac143e7672d1"
+    },
+    {
+      "file": "REVIEW_NOTES.md",
+      "bytes": 5702,
+      "sha256": "4af15acce72c5450f2ab4e61cdd7fc8fcfbe7d6c21433349b574bce2e10f6038"
+    },
+    {
+      "file": "road-drawer-traffic-1280.png",
+      "bytes": 194608,
+      "sha256": "0039c90da74f3214282e43534419ddf00fc099fec16b756e2c4150f39e2eb58d"
+    },
+    {
+      "file": "test_bottom_ui.log",
+      "bytes": 5765,
+      "sha256": "f5917171171873fad39f8dfc3dca45c40d90dd4cb24dc3d1a75d3c7d17f843aa"
+    },
+    {
+      "file": "test_cached_world_render.log",
+      "bytes": 3532,
+      "sha256": "e7462841d9d4446dd8f314a3497f10786cc5d8cf1f078963eb490eecb19d7f1e"
+    },
+    {
+      "file": "test_demolition.log",
+      "bytes": 4709,
+      "sha256": "4b9a43289bb6ab3aa724e2bc0a76df8fac2fc748b218725c0e4c4c98e78a945d"
+    },
+    {
+      "file": "test_f6a_views.log",
+      "bytes": 4302,
+      "sha256": "107e2dd7eb3e35e31a91fa380a81fd202c98aab81440af2c6c629270f0ffe3c9"
+    },
+    {
+      "file": "test_main_bottom_ui.log",
+      "bytes": 10852,
+      "sha256": "06069b7a319613baa724ee62ec38b228a4f1bd8e05596ab75567383653f578e0"
+    },
+    {
+      "file": "test_power.log",
+      "bytes": 4404,
+      "sha256": "1ea03b611221649aced8558e779d6a1694df84c4f97567935f2d1d29a00842ef"
+    },
+    {
+      "file": "test_review_fix_underground_view.log",
+      "bytes": 14522,
+      "sha256": "c7b4e169e2273de8ba181341450d9c3f6c23ca4d6c3c50160b4e435464bcf426"
+    },
+    {
+      "file": "test_road_lane_cards.log",
+      "bytes": 7121,
+      "sha256": "6533ce26dddfb631f3479009a782361acec71dc96ecf7b4e80252b5890719860"
+    },
+    {
+      "file": "test_road_mode_ui.log",
+      "bytes": 2743,
+      "sha256": "e88a8615ff465de6506c30d51f0cb9f6101d76679046757d77ebe5dc83f13753"
+    },
+    {
+      "file": "test_water.log",
+      "bytes": 8709,
+      "sha256": "45ff5736f2e11e65b93f658e73686a605a226820f0abc1cd1582d2d683a3cb33"
+    },
+    {
+      "file": "tests_summary.txt",
+      "bytes": 642,
+      "sha256": "1c77be30c1f65bf5d7b1d214794feab9c2330858453696fc9af830f53ffa1803"
+    },
+    {
+      "file": "traffic-1280.png",
+      "bytes": 115439,
+      "sha256": "4a2aa2d73d1fd70a64f8080a64a4be81e459cc214b1daf5119012e35f17dd47c"
+    },
+    {
+      "file": "traffic-1920.png",
+      "bytes": 162651,
+      "sha256": "a863baa5bd30ba8e8636f36f81c860afe2d26b2356cb7e5aec2bced8a301ca42"
+    },
+    {
+      "file": "waste-1280.png",
+      "bytes": 119700,
+      "sha256": "2035eda49fc45975698c5860a03757df63bdc38e6a814c870ef8aa868bbd1c99"
+    },
+    {
+      "file": "waste-1920.png",
+      "bytes": 163985,
+      "sha256": "03646936a1146646396a3cc38f8a22ee529584505ce34113dffc5c9308ac4999"
+    }
+  ]
+}
