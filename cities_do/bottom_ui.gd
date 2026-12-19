@@ -2,6 +2,9 @@ extends "res://main.gd"
 ## Shared main/preview bottom HUD. No city fixture or service placement logic.
 var budget_window
 var bankruptcy
+var pause_menu
+var autosave_elapsed := 0.0
+const SaveSlots = preload("res://core/save_slots.gd")
 var economy_button: Button
 var dock: PanelContainer
 var drawer: PanelContainer
@@ -389,6 +392,10 @@ func build_bottom_hud():
  bankruptcy.loan_requested.connect(open_loan)
  bankruptcy.load_requested.connect(load_saved_city)
  bankruptcy.new_game_requested.connect(start_new_game)
+ bankruptcy.save_dir=SaveSlots.directory
+ # F7a: Esc menu (own layer above the bankruptcy face).
+ pause_menu=preload("res://core/pause_menu.gd").new()
+ add_child(pause_menu)
  budget_window.closed.connect(refresh_status)
  # F5d: neighbour town panel (s2-A revised), opened by pressing outside the map.
  neighbor_panel=preload("res://core/neighbor_panel.gd").new()
@@ -414,6 +421,61 @@ func start_new_game():
 func bankruptcy_blocking()->bool:
  return bankruptcy!=null and bankruptcy.screen_visible()
 
+## F7a: the Esc menu and autosave only run in a session started from the main menu.
+func pause_menu_open()->bool:
+ return pause_menu!=null and pause_menu.is_open()
+
+func menu_session_active()->bool:
+ return SaveSlots.menu_session and not showcase_view and pause_menu!=null
+
+## Esc cancels first (tools, drawer, placement, drags, open panels); the menu opens only
+## when none of these has anything to cancel.
+func esc_has_work()->bool:
+ if mode!="select" or drawing or zoning_drag or not demolition_press.is_empty():return true
+ if drawer!=null and drawer.visible:return true
+ if public_controller!=null and public_controller.asset_id!="":return true
+ if asset_info!=null and asset_info.visible:return true
+ if neighbor_panel!=null and neighbor_panel.visible:return true
+ if route_overlay!=null and route_overlay.visible:return true
+ if road_drawer!=null and not road_drawer.anchors.is_empty():return true
+ return false
+
+func open_pause_menu():
+ if not menu_session_active() or pause_menu_open():return
+ drawing=false;panning=false;keyboard_camera.clear();hide_asset_info();clear_money_toast()
+ pause_menu.open(self)
+
+func game_view()->Dictionary:
+ return {"map_zoom":map_zoom,"origin":origin,"simulation_speed":simulation_speed}
+
+func thumbnail_bottom()->float:
+ return dock.global_position.y if dock!=null and dock.is_visible_in_tree() else 0.0
+
+## Rotating autosave (3 slots). Deferred while a road is being drawn or a window edits values.
+func autosave_ready()->bool:
+ if drawing or zoning_drag or editing_city_name or not demolition_press.is_empty():return false
+ if road_drawer!=null and not road_drawer.anchors.is_empty():return false
+ return not (budget_window!=null and budget_window.visible) and not route_warning_open()
+
+func autosave_now()->Dictionary:
+ var result:Dictionary=SaveSlots.save(city,game_view(),SaveSlots.next_auto_slot(),city.city_name,SaveSlots.capture_image(get_viewport(),thumbnail_bottom()))
+ autosave_elapsed=0.0 if result.ok else SaveSlots.AUTOSAVE_SECONDS-30.0
+ return result
+
+## Leaving the game (Esc menu or window close) writes the 이어하기 slot first.
+func write_exit_save()->Dictionary:
+ if not menu_session_active() or city==null:return {"ok":false}
+ var frame:Image=pause_menu.image if pause_menu_open() and pause_menu.image!=null else SaveSlots.capture_image(get_viewport(),thumbnail_bottom())
+ return SaveSlots.save(city,game_view(),SaveSlots.EXIT_SLOT,city.city_name,frame)
+
+func leave_game(quit:bool):
+ write_exit_save()
+ if quit:get_tree().quit()
+ elif get_tree().change_scene_to_file("res://main_menu.tscn")!=OK:pause_menu.close()
+
+func _notification(what):
+ if what==NOTIFICATION_WM_CLOSE_REQUEST and get_tree()!=null and get_tree().current_scene==self:write_exit_save()
+
 func sync_bankruptcy():
  if bankruptcy==null or city==null:return
  bankruptcy.sync(city,monthly_balance,budget_window!=null and budget_window.visible)
@@ -435,9 +497,19 @@ func open_budget():
  sync_bankruptcy()
 
 func _input(event):
+ if pause_menu_open():
+  # The Esc menu owns input: no dev save keys, shortcuts, camera or tools.
+  keyboard_camera.clear()
+  if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+   pause_menu.back();get_viewport().set_input_as_handled()
+  return
  if bankruptcy_blocking():
   # Only the bankruptcy face takes input: no dev save keys, shortcuts, camera or tools.
-  keyboard_camera.clear();return
+  # F7a: Esc opens the Esc menu over it (메인 메뉴로 / 불러오기 / 종료); the face is unchanged.
+  keyboard_camera.clear()
+  if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE and menu_session_active():
+   open_pause_menu();get_viewport().set_input_as_handled()
+  return
  if milestone_notice!=null and milestone_notice.visible:return
  if overview!=null and overview.visible:
   if event is InputEventMouse and map_button.get_global_rect().has_point(event.position):return
@@ -1124,7 +1196,11 @@ func _process(delta: float):
   event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
   return
  bulldozer.set_pressed_no_signal(mode=="demolish")
- var simulated_delta := 0.0 if paused else delta*simulation_speed
+ # F7a: the Esc menu stops time like the pause button; autosave counts real play time.
+ var simulated_delta := 0.0 if paused or pause_menu_open() else delta*simulation_speed
+ if menu_session_active() and not pause_menu_open() and not bankruptcy_blocking() and get_tree().current_scene==self:
+  autosave_elapsed+=delta
+  if autosave_elapsed>=SaveSlots.AUTOSAVE_SECONDS and autosave_ready():autosave_now()
  super._process(simulated_delta)
  event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
 
@@ -1153,7 +1229,7 @@ func capture():
  get_tree().quit(0 if error==OK else 1)
 
 func _unhandled_input(event):
- if bankruptcy_blocking():
+ if bankruptcy_blocking() or pause_menu_open():
   get_viewport().set_input_as_handled();return
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
@@ -1177,11 +1253,13 @@ func _unhandled_input(event):
  super._unhandled_input(event)
 
 func _unhandled_key_input(event):
- if bankruptcy_blocking():
+ if bankruptcy_blocking() or pause_menu_open():
   get_viewport().set_input_as_handled();return
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+  if not event.echo and menu_session_active() and not esc_has_work():
+   open_pause_menu();get_viewport().set_input_as_handled();return
   if neighbor_panel!=null and neighbor_panel.visible:
    close_neighbor();get_viewport().set_input_as_handled();return
   if route_overlay.visible:

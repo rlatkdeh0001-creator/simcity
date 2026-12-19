@@ -21,7 +21,7 @@ func check_end_faces(road:Dictionary,center:Vector2):
 func run():
 	if DisplayServer.get_name()=="headless":quit(1);return
 	root.size=Vector2i(1920,1080)
-	game=load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	game=load("res://new_game.tscn").instantiate() # F7a: start scene is the main menu; 새 도시 = new_game.tscn
 	game.paused=true
 	root.add_child(game);current_scene=game
 	await settle()
