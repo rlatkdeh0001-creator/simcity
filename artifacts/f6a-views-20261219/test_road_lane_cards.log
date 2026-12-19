@@ -1,0 +1,104 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS normal road accepts approved total lane count 2
+PASS actual traffic graph has exactly 2 lanes
+PASS default major side follows drawing direction
+PASS real road renderer includes every non-median lane separator
+PASS normal road accepts approved total lane count 3
+PASS actual traffic graph has exactly 3 lanes
+PASS default major side follows drawing direction
+PASS stored major_side reverses odd allocation without a new UI
+PASS real road renderer includes every non-median lane separator
+PASS normal road accepts approved total lane count 4
+PASS actual traffic graph has exactly 4 lanes
+PASS default major side follows drawing direction
+PASS real road renderer includes every non-median lane separator
+PASS normal road accepts approved total lane count 5
+PASS actual traffic graph has exactly 5 lanes
+PASS default major side follows drawing direction
+PASS stored major_side reverses odd allocation without a new UI
+PASS real road renderer includes every non-median lane separator
+PASS normal road accepts approved total lane count 6
+PASS actual traffic graph has exactly 6 lanes
+PASS default major side follows drawing direction
+PASS real road renderer includes every non-median lane separator
+PASS normal road accepts approved total lane count 7
+PASS actual traffic graph has exactly 7 lanes
+PASS default major side follows drawing direction
+PASS stored major_side reverses odd allocation without a new UI
+PASS real road renderer includes every non-median lane separator
+PASS normal road accepts approved total lane count 8
+PASS actual traffic graph has exactly 8 lanes
+PASS default major side follows drawing direction
+PASS real road renderer includes every non-median lane separator
+PASS highway lane policy stays unchanged
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:85)
+       [5] run (res://tests/test_road_lane_cards.gd:30)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:85)
+       [5] run (res://tests/test_road_lane_cards.gd:30)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:85)
+       [5] run (res://tests/test_road_lane_cards.gd:30)
+PASS approved lane cards replace the old selector
+PASS fourteen approved lane cards in order and no old OptionButton
+PASS grid icon defaults on
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS original lane card retains its rendered PNG and readable name band
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS one card activation selects and arms its exact lane count, direction and family
+PASS added tool uses a readable thumbnail caption or its approved temporary text
+PASS grid toggle turns off without changing modes
+PASS grid choice survives category changes
+PASS each tab has exact card count and ordered nonoverlapping rectangles (1920, 1080): 양방향
+PASS each tab has exact card count and ordered nonoverlapping rectangles (1920, 1080): 편도
+PASS each tab has exact card count and ordered nonoverlapping rectangles (1920, 1080): 중앙분리
+PASS each tab has exact card count and ordered nonoverlapping rectangles (1280, 820): 양방향
+PASS each tab has exact card count and ordered nonoverlapping rectangles (1280, 820): 편도
+PASS each tab has exact card count and ordered nonoverlapping rectangles (1280, 820): 중앙분리
+PASS each tab has exact card count and ordered nonoverlapping rectangles (960, 640): 양방향
+PASS each tab has exact card count and ordered nonoverlapping rectangles (960, 640): 편도
+PASS each tab has exact card count and ordered nonoverlapping rectangles (960, 640): 중앙분리
+RESULT 74/74 road lane card checks passed
