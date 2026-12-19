@@ -17,20 +17,12 @@ static func handle(game, code: Key) -> void:
 
 ## F9 and the bankruptcy face (F5b) share this path. Returns false when the save could not be opened.
 static func open_slot(game, path: String) -> bool:
-	var tree: SceneTree = game.get_tree()
-	var loaded: Dictionary = Save.load_game(path, true)
-	if not loaded.ok:
-		game.message = loaded.error
-		game.refresh()
-		return false
-	# Reuse the construction-session path: suppress fit_preview, bind every controller
-	# to the validated model and let the outgoing main's _exit_tree join its worker.
-	tree.set_meta("construction_session", {"city":loaded.city, "map_zoom":loaded.view.map_zoom,
-		"origin":loaded.view.origin, "simulation_speed":loaded.view.simulation_speed, "recovered":loaded.recovered})
-	if tree.change_scene_to_file("res://main.tscn") != OK:
-		tree.remove_meta("construction_session")
-		loaded.city.simulation.shutdown()
-		game.message = "저장한 도시를 열지 못했습니다."
+	# Reuse the construction-session path (save_slots.gd open, shared with the F7a menus):
+	# suppress fit_preview, bind every controller to the validated model and let the
+	# outgoing main's _exit_tree join its worker.
+	var opened: Dictionary = preload("res://core/save_slots.gd").open(game.get_tree(), path)
+	if not opened.ok:
+		game.message = opened.error
 		game.refresh()
 		return false
 	return true

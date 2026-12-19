@@ -1,0 +1,282 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+STAGE main menu errors=0
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/retaining-wall-01/wall.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:233)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/barrier_inner.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:234)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/deck_side.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:233)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_shaft.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_base.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_cap.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+START funds=50000 month=0 roads=30 upkeep_roads=8720
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/retaining-wall-01/wall.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/barrier_inner.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/deck_side.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_shaft.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_base.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [new city] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_cap.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+FAIL stage 'new city': no engine errors/warnings (9)
+STAGE new city errors=9
+DEBUG stub tip (500.0, 1066.0) dir (0.0, 1.0) toward-centre 0.24 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (500.0, 1034.0) dir (0.0, -1.0) toward-centre -0.28 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (1250.0, 1072.0) dir (0.0, 1.0) toward-centre 1.00 dry-run true
+DEBUG stub tip (1250.0, 1070.0) dir (0.0, -1.0) toward-centre -1.00 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (2000.0, 1066.0) dir (0.0, 1.0) toward-centre 0.24 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (2000.0, 1034.0) dir (0.0, -1.0) toward-centre -0.28 dry-run 아직 해금되지 않은 지역입니다
+DEBUG town start (1250.0, 1072.0) dir (0.0, 1.0)
+DEBUG road plan cost 11600
+SPEND roads 11600 (funds now 38400)
+STAGE step 1 roads errors=0
+SPEND zones 0 (funds now 38400)
+STAGE steps 2-3 zones errors=0
+SPEND power-solar 12000 (funds now 26400)
+DEBUG wire dry true
+DEBUG wire true
+SPEND power wire 0 (funds now 26400)
+STAGE step 4 power errors=0
+SPEND water-intake 8000 (funds now 18400)
+SPEND water-sewage-outfall 6000 (funds now 12400)
+DEBUG pipe true
+DEBUG outfall pipe true
+SPEND pipes 0 (funds now 12400)
+BUILT funds=12400 spent={"pipes":0,"power wire":0,"power-solar":12000,"roads":11600,"water-intake":8000,"water-sewage-outfall":6000,"zones":0} row={"balance":null,"buildings":14,"com":3,"funds":12400,"ind":2,"month":0,"people":116,"powered":14,"res":9,"stage":0,"upkeep_public":270,"upkeep_roads":8865,"watered":14}
+STAGE step 5 water errors=0
+MONTH {"balance":-4765,"buildings":42,"com":8,"funds":7635,"ind":6,"month":1,"people":424,"powered":42,"res":28,"stage":0,"upkeep_public":270,"upkeep_roads":8865,"watered":42}
+GROW reached=true months=1 real_s=994 people=500 funds=12635
+STAGE grow to 500 errors=0
+DEBUG trade neighbor_advanced food sell -> true
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727)
+   GDScript backtrace (most recent call first):
+       [0] _draw_ground (res://core/info_view.gd:460)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727)
+   GDScript backtrace (most recent call first):
+       [0] _draw_ground (res://core/info_view.gd:460)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727)
+   GDScript backtrace (most recent call first):
+       [0] _draw_ground (res://core/info_view.gd:460)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727)
+   GDScript backtrace (most recent call first):
+       [0] _draw_ground (res://core/info_view.gd:460)
+ENGINE_LOG [trade, views, neighbour] ERROR canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727) Condition "indices.is_empty()" is true. Invalid polygon data, triangulation failed.
+ENGINE_LOG [trade, views, neighbour] ERROR canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727) Condition "indices.is_empty()" is true. Invalid polygon data, triangulation failed.
+ENGINE_LOG [trade, views, neighbour] ERROR canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727) Condition "indices.is_empty()" is true. Invalid polygon data, triangulation failed.
+ENGINE_LOG [trade, views, neighbour] ERROR canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1727) Condition "indices.is_empty()" is true. Invalid polygon data, triangulation failed.
+FAIL stage 'trade, views, neighbour': no engine errors/warnings (4)
+STAGE trade, views, neighbour errors=4
+STAGE save and menu errors=0
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/retaining-wall-01/wall.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:233)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/barrier_inner.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:234)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/deck_side.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] side (res://core/elevated_road_renderer.gd:83)
+       [2] build_road (res://core/elevated_road_renderer.gd:233)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_shaft.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_base.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_cap.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] texture (res://core/elevated_road_renderer.gd:47)
+       [1] build_pier (res://core/elevated_road_renderer.gd:281)
+       [2] build_road (res://core/elevated_road_renderer.gd:248)
+       [3] rebuild (res://core/elevated_road_renderer.gd:96)
+       [4] sync_transit_structures (res://core/cached_world_renderer.gd:56)
+       [5] synchronize (res://core/transit_view.gd:60)
+       [6] attach (res://core/transit_view.gd:38)
+       [7] setup (res://core/cached_world_renderer.gd:332)
+       [8] _ready (res://main.gd:178)
+       [9] _ready (res://bottom_ui.gd:91)
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/retaining-wall-01/wall.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/barrier_inner.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-side-01/deck_side.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_shaft.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_base.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+ENGINE_LOG [continue] WARNING load_from_file (core/io/image.cpp:2766) Loaded resource as image file, this will not work on export: 'res://assets/structures/viaduct-pier-01/pier_cap.png'. Instead, import the image file as an Image resource and load it normally as a resource. 
+FAIL stage 'continue': no engine errors/warnings (9)
+STAGE continue errors=9
+Owned toolchain process exceeded its 1500.0-second limit

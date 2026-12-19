@@ -1,0 +1,11 @@
+test_f6a_views exit=0 F6A_VIEWS checks=135 failures=0
+test_bottom_ui exit=1 RESULT 43/48 bottom UI checks passed
+test_main_bottom_ui exit=1 RESULT 144/149 main bottom UI checks passed
+test_review_fix_underground_view exit=1 UNDERGROUND_VIEW checks=73 failed=5
+test_power exit=0 RESULT 41/41 power checks passed
+test_water exit=0 RESULT 80/80 water checks passed
+test_cached_world_render exit=0 RESULT 26/26 cached world render checks passed
+DONE
+test_road_mode_ui exit=0 RESULT 14/14 road mode UI checks passed
+test_road_lane_cards exit=0 RESULT 74/74 road lane card checks passed
+test_demolition exit=0 RESULT 48/48 demolition checks passed

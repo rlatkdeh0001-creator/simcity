@@ -1,0 +1,201 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:86)
+       [5] run (res://tests/test_main_bottom_ui.gd:68)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:86)
+       [5] run (res://tests/test_main_bottom_ui.gd:68)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:86)
+       [5] run (res://tests/test_main_bottom_ui.gd:68)
+PASS default main scene provides the shared bottom HUD
+PASS main has eleven categories
+PASS main preserves empty starting city instead of preview fixture
+PASS main starts with placement grid hidden before choosing a category
+PASS service slots are loaded from separate data
+PASS seven confirmed slots exist
+PASS fire has exact slot count
+PASS fire.small is ready with a real spec path
+PASS fire.small inspector button is enabled
+PASS fire.small uses the real PNG C card and name band
+PASS fire.small resolves real geometry metadata
+PASS fire.standard is ready with a real spec path
+ERROR: FAIL fire.standard inspector button is enabled
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/test_main_bottom_ui.gd:13)
+       [1] run (res://tests/test_main_bottom_ui.gd:91)
+PASS fire.standard uses the real PNG C card and name band
+PASS fire.standard resolves real geometry metadata
+PASS fire.regional is ready with a real spec path
+ERROR: FAIL fire.regional inspector button is enabled
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/test_main_bottom_ui.gd:13)
+       [1] run (res://tests/test_main_bottom_ui.gd:91)
+PASS fire.regional uses the real PNG C card and name band
+PASS fire.regional resolves real geometry metadata
+PASS police has exact slot count
+PASS police.small is ready with a real spec path
+PASS police.small inspector button is enabled
+PASS police.small uses the real PNG C card and name band
+PASS police.small resolves real geometry metadata
+PASS police.standard is ready with a real spec path
+ERROR: FAIL police.standard inspector button is enabled
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/test_main_bottom_ui.gd:13)
+       [1] run (res://tests/test_main_bottom_ui.gd:91)
+PASS police.standard uses the real PNG C card and name band
+PASS police.standard resolves real geometry metadata
+PASS police.headquarters is ready with a real spec path
+ERROR: FAIL police.headquarters inspector button is enabled
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/test_main_bottom_ui.gd:13)
+       [1] run (res://tests/test_main_bottom_ui.gd:91)
+PASS police.headquarters uses the real PNG C card and name band
+PASS police.headquarters resolves real geometry metadata
+PASS police.prison is ready with a real spec path
+ERROR: FAIL police.prison inspector button is enabled
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/test_main_bottom_ui.gd:13)
+       [1] run (res://tests/test_main_bottom_ui.gd:91)
+PASS police.prison uses the real PNG C card and name band
+PASS police.prison resolves real geometry metadata
+PASS asset browsing preserves city, funds and clock
+PASS pending status remains fail-closed even with a populated path
+PASS road drawer shows seven original, four one-way and three central cards in order, with the grid toggle and no old selector
+PASS tab changes never reset the player camera
+PASS city reset button removed without removing reset logic
+PASS manual building growth button removed without removing growth logic
+PASS main never creates the legacy side buttons
+PASS main dock anchored at (1920, 1080)
+PASS rightmost bulldozer remains inside (1920, 1080)
+PASS build drawer fits (1920, 1080)
+PASS road drawer fits (1920, 1080)
+PASS power drawer fits (1920, 1080)
+PASS water drawer fits (1920, 1080)
+PASS environment drawer fits (1920, 1080)
+PASS park drawer fits (1920, 1080)
+PASS transport drawer fits (1920, 1080)
+PASS health drawer fits (1920, 1080)
+PASS education drawer fits (1920, 1080)
+PASS fire drawer fits (1920, 1080)
+PASS police drawer fits (1920, 1080)
+PASS 일시정지 / 재개 remains reachable at (1920, 1080)
+PASS 도시 전체 보기 remains reachable at (1920, 1080)
+PASS 도구 모음 접기 / 펼치기 remains reachable at (1920, 1080)
+PASS keyboard traverses category 0 at (1920, 1080)
+PASS keyboard traverses category 1 at (1920, 1080)
+PASS keyboard traverses category 2 at (1920, 1080)
+PASS keyboard traverses category 3 at (1920, 1080)
+PASS keyboard traverses category 4 at (1920, 1080)
+PASS keyboard traverses category 5 at (1920, 1080)
+PASS keyboard traverses category 6 at (1920, 1080)
+PASS keyboard traverses category 7 at (1920, 1080)
+PASS keyboard traverses category 8 at (1920, 1080)
+PASS keyboard traverses category 9 at (1920, 1080)
+PASS keyboard traverses category 10 at (1920, 1080)
+PASS keyboard wraps eleven categories at (1920, 1080)
+PASS main dock anchored at (1280, 820)
+PASS rightmost bulldozer remains inside (1280, 820)
+PASS build drawer fits (1280, 820)
+PASS road drawer fits (1280, 820)
+PASS power drawer fits (1280, 820)
+PASS water drawer fits (1280, 820)
+PASS environment drawer fits (1280, 820)
+PASS park drawer fits (1280, 820)
+PASS transport drawer fits (1280, 820)
+PASS health drawer fits (1280, 820)
+PASS education drawer fits (1280, 820)
+PASS fire drawer fits (1280, 820)
+PASS police drawer fits (1280, 820)
+PASS 일시정지 / 재개 remains reachable at (1280, 820)
+PASS 도시 전체 보기 remains reachable at (1280, 820)
+PASS 도구 모음 접기 / 펼치기 remains reachable at (1280, 820)
+PASS keyboard traverses category 0 at (1280, 820)
+PASS keyboard traverses category 1 at (1280, 820)
+PASS keyboard traverses category 2 at (1280, 820)
+PASS keyboard traverses category 3 at (1280, 820)
+PASS keyboard traverses category 4 at (1280, 820)
+PASS keyboard traverses category 5 at (1280, 820)
+PASS keyboard traverses category 6 at (1280, 820)
+PASS keyboard traverses category 7 at (1280, 820)
+PASS keyboard traverses category 8 at (1280, 820)
+PASS keyboard traverses category 9 at (1280, 820)
+PASS keyboard traverses category 10 at (1280, 820)
+PASS keyboard wraps eleven categories at (1280, 820)
+PASS main dock anchored at (960, 640)
+PASS rightmost bulldozer remains inside (960, 640)
+PASS build drawer fits (960, 640)
+PASS road drawer fits (960, 640)
+PASS power drawer fits (960, 640)
+PASS water drawer fits (960, 640)
+PASS environment drawer fits (960, 640)
+PASS park drawer fits (960, 640)
+PASS transport drawer fits (960, 640)
+PASS health drawer fits (960, 640)
+PASS education drawer fits (960, 640)
+PASS fire drawer fits (960, 640)
+PASS police drawer fits (960, 640)
+PASS 일시정지 / 재개 remains reachable at (960, 640)
+PASS 도시 전체 보기 remains reachable at (960, 640)
+PASS 도구 모음 접기 / 펼치기 remains reachable at (960, 640)
+PASS keyboard traverses category 0 at (960, 640)
+PASS keyboard traverses category 1 at (960, 640)
+PASS keyboard traverses category 2 at (960, 640)
+PASS keyboard traverses category 3 at (960, 640)
+PASS keyboard traverses category 4 at (960, 640)
+PASS keyboard traverses category 5 at (960, 640)
+PASS keyboard traverses category 6 at (960, 640)
+PASS keyboard traverses category 7 at (960, 640)
+PASS keyboard traverses category 8 at (960, 640)
+PASS keyboard traverses category 9 at (960, 640)
+PASS keyboard traverses category 10 at (960, 640)
+PASS keyboard wraps eleven categories at (960, 640)
+PASS changing tabs cancels an unfinished road before release
+PASS power settings button absent from player HUD
+PASS power internal settings helper preserved
+PASS power internal helper still owns actual capacity input
+PASS power internal close restores hidden control owner
+PASS water settings button absent from player HUD
+PASS water internal settings helper preserved
+PASS water internal helper still owns actual capacity input
+PASS water internal close restores hidden control owner
+PASS main Escape collapses drawer
+PASS main worker is ready for playback: 
+PASS main pause freezes the unified clock and submits no tick
+PASS 2x does not submit before one real second
+PASS 2x submits one held tick without advancing unpublished time
+PASS 2x completed the active frame window without a worker fault: 
+PASS 2x normal frames published 4 ticks and 192 game seconds (expected 4 ticks)
+PASS 2x clock matches the absolute rate to within one fixed tick
+PLAYBACK speed=2x active_seconds=4.140411 published_ticks=4 game_seconds=192
+PASS 3x completed the active frame window without a worker fault: 
+PASS 3x normal frames published 6 ticks and 288 game seconds (expected 6 ticks)
+PASS 3x clock matches the absolute rate to within one fixed tick
+PLAYBACK speed=3x active_seconds=4.125001 published_ticks=6 game_seconds=288
+PASS 3x publishes exactly 1.5x the 2x game time over the same active-frame window
+PASS main status exposes actual population and date
+RESULT 144/149 main bottom UI checks passed

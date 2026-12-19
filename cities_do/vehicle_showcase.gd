@@ -52,8 +52,8 @@ func _ready():
 	title.add_theme_font_size_override("font_size", 32)
 	column.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "시내버스 1 · 택시 1 · 시민차 20 · 산업차 16 · 공공차 3    |    실제 GLB · 미터 단위 · 우측통행"
-	if service_only: subtitle.text="소방차 · 경찰차 · 운구차 · 화장터    |    애셋"
+	subtitle.text = "시내버스 1 · 택시 1 · 시민차 20 · 산업차 16 · 공공차 5    |    실제 GLB · 미터 단위 · 우측통행"
+	if service_only: subtitle.text="소방차 · 경찰차 · 운구차 · 구급차 · 청소차 · 화장터    |    애셋"
 	if not facility_group.is_empty(): subtitle.text="초등학교 · 고등학교 · 전문대 · 대학교 / 진료소 · 병원 · 대형병원"
 	if facility_group=="commercial_industrial": subtitle.text="업종 메타데이터 · 실제 GLB · 미터 단위 · 보기 전용"
 	subtitle.add_theme_color_override("font_color", Color("b3c8c8"))

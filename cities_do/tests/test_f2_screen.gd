@@ -15,7 +15,7 @@ func run():
 		printerr("F2_SCREEN needs a native window and a new capture directory")
 		quit(1); return
 	root.size = SIZE
-	game = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	game = load("res://new_game.tscn").instantiate() # F7a: start scene is the main menu; 새 도시 = new_game.tscn
 	root.add_child(game); current_scene = game
 	game.toggle_pause()
 	var city = game.city

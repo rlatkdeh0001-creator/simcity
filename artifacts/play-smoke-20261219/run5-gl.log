@@ -1,0 +1,66 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+CAPTURE D:/project/simcity-f7/artifacts/play-smoke-20261219/01-menu-1920.png 1920x1080
+STAGE main menu errors=0
+START funds=50000 month=0 roads=30 upkeep_roads=1663
+STAGE new city errors=0
+DEBUG stub tip (500.0, 1066.0) dir (0.0, 1.0) toward-centre 0.24 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (500.0, 1034.0) dir (0.0, -1.0) toward-centre -0.28 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (1250.0, 1072.0) dir (0.0, 1.0) toward-centre 1.00 dry-run true
+DEBUG stub tip (1250.0, 1070.0) dir (0.0, -1.0) toward-centre -1.00 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (2000.0, 1066.0) dir (0.0, 1.0) toward-centre 0.24 dry-run 아직 해금되지 않은 지역입니다
+DEBUG stub tip (2000.0, 1034.0) dir (0.0, -1.0) toward-centre -0.28 dry-run 아직 해금되지 않은 지역입니다
+DEBUG town start (1250.0, 1072.0) dir (0.0, 1.0)
+DEBUG road plan cost 11600
+SPEND roads 11600 (funds now 38400)
+STAGE step 1 roads errors=0
+SPEND zones 0 (funds now 38400)
+STAGE steps 2-3 zones errors=0
+SPEND power-solar 12000 (funds now 26400)
+DEBUG wire dry true
+DEBUG wire true
+SPEND power wire 0 (funds now 26400)
+CAPTURE D:/project/simcity-f7/artifacts/play-smoke-20261219/02-step4-1920.png 1920x1080
+STAGE step 4 power errors=0
+SPEND water-intake 8000 (funds now 18400)
+SPEND water-sewage-outfall 6000 (funds now 12400)
+DEBUG pipe true
+DEBUG outfall pipe true
+SPEND pipes 0 (funds now 12400)
+BUILT funds=12400 spent={"pipes":0,"power wire":0,"power-solar":12000,"roads":11600,"water-intake":8000,"water-sewage-outfall":6000,"zones":0} row={"balance":null,"buildings":4,"com":1,"funds":12400,"ind":1,"month":0,"people":8,"powered":4,"res":2,"stage":0,"upkeep_public":270,"upkeep_roads":1808,"watered":4}
+STAGE step 5 water errors=0
+MONTH {"balance":-1626,"buildings":4,"com":1,"fps":141.0,"frozen":181,"funds":10774,"ind":1,"month":1,"people":32,"powered":4,"real_s":50.5,"res":2,"stage":0,"upkeep_public":270,"upkeep_roads":1808,"watered":4}
+MONTH {"balance":2097,"buildings":41,"com":8,"fps":135.0,"frozen":1123,"funds":12872,"ind":6,"month":2,"people":424,"powered":41,"real_s":629.9,"res":27,"stage":0,"upkeep_public":270,"upkeep_roads":1808,"watered":41}
+GROW reached=true months=2 real_s=739 people=500 funds=17872
+BALANCE month 1: -1626 (upkeep roads 1808, public 270, people 32)
+BALANCE month 2: 2097 (upkeep roads 1808, public 270, people 424)
+CAPTURE D:/project/simcity-f7/artifacts/play-smoke-20261219/03-pop500-1920.png 1920x1080
+STAGE grow to 500 errors=0
+DEBUG trade neighbor_advanced food sell -> true
+STAGE view happiness errors=0
+STAGE view police errors=0
+STAGE view fire errors=0
+STAGE view health errors=0
+STAGE view education errors=0
+STAGE view traffic errors=0
+STAGE view waste errors=0
+STAGE view pollution errors=0
+STAGE view power errors=0
+STAGE view water errors=0
+STAGE trade, views, neighbour errors=0
+VIEWS new city boxes_at_once=0 boxes_after_render=0 buildings=43 waited_ms=31
+CAPTURE D:/project/simcity-f7/artifacts/play-smoke-20261219/03b-before-save-1920.png 1920x1080
+STAGE building art (new city) errors=0
+STAGE save and menu errors=0
+CAPTURE D:/project/simcity-f7/artifacts/play-smoke-20261219/04-continue-1920.png 1920x1080
+VIEWS continue boxes_at_once=18 boxes_after_render=0 buildings=43 waited_ms=631
+CAPTURE D:/project/simcity-f7/artifacts/play-smoke-20261219/05-continue-rendered-1920.png 1920x1080
+STAGE continue errors=0
+MONTH {"balance":3050,"buildings":46,"com":8,"fps":135.0,"frozen":794,"funds":20921,"ind":11,"month":3,"people":723,"powered":46,"real_s":487.1,"res":27,"stage":1,"upkeep_public":270,"upkeep_roads":1808,"watered":46}
+AFTER funds=20921 people=723 month=3 balance=3050
+STAGE month after continue errors=0
+STAGE finish errors=0
+REPORT [{"errors":0,"stage":"main menu"},{"errors":0,"stage":"new city"},{"errors":0,"stage":"step 1 roads"},{"errors":0,"stage":"steps 2-3 zones"},{"errors":0,"stage":"step 4 power"},{"errors":0,"stage":"step 5 water"},{"errors":0,"stage":"grow to 500"},{"errors":0,"stage":"view happiness"},{"errors":0,"stage":"view police"},{"errors":0,"stage":"view fire"},{"errors":0,"stage":"view health"},{"errors":0,"stage":"view education"},{"errors":0,"stage":"view traffic"},{"errors":0,"stage":"view waste"},{"errors":0,"stage":"view pollution"},{"errors":0,"stage":"view power"},{"errors":0,"stage":"view water"},{"errors":0,"stage":"trade, views, neighbour"},{"errors":0,"stage":"building art (new city)"},{"errors":0,"stage":"save and menu"},{"errors":0,"stage":"continue"},{"errors":0,"stage":"month after continue"},{"errors":0,"stage":"finish"}]
+SPENT {"pipes":0,"power wire":0,"power-solar":12000,"roads":11600,"water-intake":8000,"water-sewage-outfall":6000,"zones":0}
+PLAY_SMOKE checks=96 failed=0 native_click_misses=0 engine_errors=0

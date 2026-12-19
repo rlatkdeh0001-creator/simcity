@@ -65,7 +65,7 @@ func water_stroke():
 func run():
 	if DisplayServer.get_name() == "headless": quit(1); return
 	root.size = Vector2i(1280, 820)
-	game = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	game = load("res://new_game.tscn").instantiate() # F7a: start scene is the main menu; 새 도시 = new_game.tscn
 	root.add_child(game)
 	current_scene = game
 	game.activate_tool("road")

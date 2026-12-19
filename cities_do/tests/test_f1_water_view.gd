@@ -5,7 +5,7 @@ func pixel(image: Image, point: Vector2) -> Color:
 
 func run():
 	root.size = Vector2i(1920,1080)
-	game = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	game = load("res://new_game.tscn").instantiate() # F7a: start scene is the main menu; 새 도시 = new_game.tscn
 	game.paused = true
 	root.add_child(game); current_scene = game
 	await settle()

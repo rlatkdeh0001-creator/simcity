@@ -2,6 +2,10 @@ extends "res://main.gd"
 ## Shared main/preview bottom HUD. No city fixture or service placement logic.
 var budget_window
 var bankruptcy
+var pause_menu
+var autosave_elapsed := 0.0
+const SaveSlots = preload("res://core/save_slots.gd")
+const GameSettings = preload("res://core/game_settings.gd")
 var economy_button: Button
 var dock: PanelContainer
 var drawer: PanelContainer
@@ -56,6 +60,10 @@ var money_toast_timer: Timer
 var rejected_card: WeakRef
 var asset_info: PanelContainer
 var hovered_card: WeakRef
+var info_view # F6a: core/info_view.gd (map paint) and core/info_view_bar.gd (B2 bar + legend)
+var problem_alerts # F6b: core/problem_alerts.gd
+var tutorial_goals # F9: core/tutorial_goals.gd
+var info_bar
 const NAMES := {"build":"구획","road":"도로","power":"전력","water":"수도","environment":"환경","park":"공원","transport":"교통","health":"보건","education":"교육","fire":"소방","police":"경찰"}
 const INK := Color("e4eef1")
 const BLUE := Color("39b7ff")
@@ -389,12 +397,50 @@ func build_bottom_hud():
  bankruptcy.loan_requested.connect(open_loan)
  bankruptcy.load_requested.connect(load_saved_city)
  bankruptcy.new_game_requested.connect(start_new_game)
+ bankruptcy.save_dir=SaveSlots.directory
+ # F7a: Esc menu (own layer above the bankruptcy face).
+ pause_menu=preload("res://core/pause_menu.gd").new()
+ add_child(pause_menu)
  budget_window.closed.connect(refresh_status)
  # F5d: neighbour town panel (s2-A revised), opened by pressing outside the map.
  neighbor_panel=preload("res://core/neighbor_panel.gd").new()
  root.add_child(neighbor_panel);neighbor_panel.dock=dock
  neighbor_panel.closed.connect(func():if neighbor_view!=null:neighbor_view.selected="")
  neighbor_panel.trade_requested.connect(open_neighbor_trade)
+ # F6a: B2 view bar on the right and the map paint under it (DECISION_KO.md).
+ info_view=preload("res://core/info_view.gd").new()
+ info_view.setup(self,world_renderer)
+ info_bar=preload("res://core/info_view_bar.gd").new()
+ root.add_child(info_bar);info_bar.setup(self);info_bar.attach_legend(root)
+ info_view.changed.connect(_info_view_changed)
+ # F6b: problem notices, top-left column (DECISION_KO.md 장면 3, B2).
+ problem_alerts=preload("res://core/problem_alerts.gd").new(self)
+ root.add_child(problem_alerts);problem_alerts.attach_ring(world_renderer)
+ # F9: first goals card under the notice column + its blue ring; both under the budget window and
+ # the milestone notice (and the bankruptcy / Esc menu layers), which may cover them.
+ tutorial_goals=preload("res://core/tutorial_goals.gd").new(self)
+ root.add_child(tutorial_goals);root.move_child(tutorial_goals,budget_window.get_index())
+ tutorial_goals.attach_highlight(root,budget_window.get_index())
+
+## One view at a time. The info views and the underground view never show together: opening a view
+## leaves the underground view, and entering the underground view closes the info view (_process).
+func toggle_info_view(id:String):
+ if info_view==null or bankruptcy_blocking():return
+ var next:="" if info_view.current==id else id
+ if next!="":
+  if transit_view!=null and transit_view.underground:
+   if mode=="demolish":set_demolition_view(false)
+   else:activate_tool("select")
+   transit_view.underground=false;transit_view.cancel();transit_view.sync_visibility()
+  # The power/water drawer shows its own range view; switching to another view closes that drawer.
+  if drawer.visible and chosen in ["power","water"] and next!=chosen:drawer.hide()
+ info_view.set_view(next)
+
+func _info_view_changed(id:String):
+ info_bar.sync(id)
+ sync_utility_visibility()
+ if id=="" and world_renderer!=null:world_renderer.restore_vehicles()
+ queue_redraw()
 
 func open_neighbor_trade(_id:String):
  close_neighbor()
@@ -413,6 +459,67 @@ func start_new_game():
 
 func bankruptcy_blocking()->bool:
  return bankruptcy!=null and bankruptcy.screen_visible()
+
+## F7a: the Esc menu and autosave only run in a session started from the main menu.
+func pause_menu_open()->bool:
+ return pause_menu!=null and pause_menu.is_open()
+
+func menu_session_active()->bool:
+ return SaveSlots.menu_session and not showcase_view and pause_menu!=null
+
+## Esc cancels first (tools, drawer, placement, drags, open panels), then closes an F6 info
+## view; the menu opens only when none of these has anything to cancel.
+func esc_has_work()->bool:
+ return esc_has_cancel() or info_view_on()
+
+func info_view_on()->bool:
+ return info_view!=null and info_view.current!=""
+
+func esc_has_cancel()->bool:
+ if mode!="select" or drawing or zoning_drag or not demolition_press.is_empty():return true
+ if drawer!=null and drawer.visible:return true
+ if public_controller!=null and public_controller.asset_id!="":return true
+ if asset_info!=null and asset_info.visible:return true
+ if neighbor_panel!=null and neighbor_panel.visible:return true
+ if route_overlay!=null and route_overlay.visible:return true
+ if road_drawer!=null and not road_drawer.anchors.is_empty():return true
+ return false
+
+func open_pause_menu():
+ if not menu_session_active() or pause_menu_open():return
+ drawing=false;panning=false;keyboard_camera.clear();hide_asset_info();clear_money_toast()
+ pause_menu.open(self)
+
+func game_view()->Dictionary:
+ return {"map_zoom":map_zoom,"origin":origin,"simulation_speed":simulation_speed}
+
+func thumbnail_bottom()->float:
+ return dock.global_position.y if dock!=null and dock.is_visible_in_tree() else 0.0
+
+## Rotating autosave (3 slots). Deferred while a road is being drawn or a window edits values.
+func autosave_ready()->bool:
+ if drawing or zoning_drag or editing_city_name or not demolition_press.is_empty():return false
+ if road_drawer!=null and not road_drawer.anchors.is_empty():return false
+ return not (budget_window!=null and budget_window.visible) and not route_warning_open()
+
+func autosave_now()->Dictionary:
+ var result:Dictionary=SaveSlots.save(city,game_view(),SaveSlots.next_auto_slot(),city.city_name,SaveSlots.capture_image(get_viewport(),thumbnail_bottom()))
+ autosave_elapsed=0.0 if result.ok else maxf(GameSettings.autosave_seconds()-30.0,0.0)
+ return result
+
+## Leaving the game (Esc menu or window close) writes the 이어하기 slot first.
+func write_exit_save()->Dictionary:
+ if not menu_session_active() or city==null:return {"ok":false}
+ var frame:Image=pause_menu.image if pause_menu_open() and pause_menu.image!=null else SaveSlots.capture_image(get_viewport(),thumbnail_bottom())
+ return SaveSlots.save(city,game_view(),SaveSlots.EXIT_SLOT,city.city_name,frame)
+
+func leave_game(quit:bool):
+ write_exit_save()
+ if quit:get_tree().quit()
+ elif get_tree().change_scene_to_file("res://main_menu.tscn")!=OK:pause_menu.close()
+
+func _notification(what):
+ if what==NOTIFICATION_WM_CLOSE_REQUEST and get_tree()!=null and get_tree().current_scene==self:write_exit_save()
 
 func sync_bankruptcy():
  if bankruptcy==null or city==null:return
@@ -435,9 +542,19 @@ func open_budget():
  sync_bankruptcy()
 
 func _input(event):
+ if pause_menu_open():
+  # The Esc menu owns input: no dev save keys, shortcuts, camera or tools.
+  keyboard_camera.clear()
+  if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+   pause_menu.back();get_viewport().set_input_as_handled()
+  return
  if bankruptcy_blocking():
   # Only the bankruptcy face takes input: no dev save keys, shortcuts, camera or tools.
-  keyboard_camera.clear();return
+  # F7a: Esc opens the Esc menu over it (메인 메뉴로 / 불러오기 / 종료); the face is unchanged.
+  keyboard_camera.clear()
+  if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE and menu_session_active():
+   open_pause_menu();get_viewport().set_input_as_handled()
+  return
  if milestone_notice!=null and milestone_notice.visible:return
  if overview!=null and overview.visible:
   if event is InputEventMouse and map_button.get_global_rect().has_point(event.position):return
@@ -475,7 +592,7 @@ func sync_utility_visibility():
  if transit_view!=null:transit_view.sync_visibility()
  for pair in [["power",power_overlay],["water",water_overlay]]:
   var overlay=pair[1]
-  var active: bool=tray_open and chosen==pair[0]
+  var active: bool=(tray_open and chosen==pair[0]) or (info_view!=null and info_view.current==pair[0])
   overlay.tab_open=active
   overlay.show_ranges=active
   if not active:
@@ -701,6 +818,8 @@ func bind_status_events():
   milestone_notice.reset()
   event_markers.sync([])
   event_notices.reset()
+  if problem_alerts!=null:problem_alerts.reset()
+  if tutorial_goals!=null:tutorial_goals.reset()
   for event in ["funds_changed","society_changed","city_name_changed","economic_changed"]:
    if observed_city.is_connected(event,refresh_status):observed_city.disconnect(event,refresh_status)
   if observed_city.clock.minute_changed.is_connected(refresh_status):observed_city.clock.minute_changed.disconnect(refresh_status)
@@ -716,6 +835,9 @@ func bind_status_events():
 
 func on_milestone_reached(stage:int,_title:String,_grant:int):
  milestone_notice.enqueue(stage)
+ # F9 card: judge at once so it reads 6/6 and 500/500 under the notice, not the residents of
+ # the last once-a-second check (play smoke 2026-12-19 showed '490 / 500' beside the notice).
+ if tutorial_goals!=null:tutorial_goals.sync(Time.get_ticks_msec(),true)
  refresh_status()
 
 func refresh_status():
@@ -1124,11 +1246,18 @@ func _process(delta: float):
   event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
   return
  bulldozer.set_pressed_no_signal(mode=="demolish")
- var simulated_delta := 0.0 if paused else delta*simulation_speed
+ # F7a: the Esc menu stops time like the pause button; autosave counts real play time.
+ var simulated_delta := 0.0 if paused or pause_menu_open() else delta*simulation_speed
+ if menu_session_active() and not pause_menu_open() and not bankruptcy_blocking() and get_tree().current_scene==self:
+  autosave_elapsed+=delta
+  # F7b: interval from the applied settings (끔 = 0 never saves).
+  var interval:float=GameSettings.autosave_seconds()
+  if interval>0.0 and autosave_elapsed>=interval and autosave_ready():autosave_now()
  super._process(simulated_delta)
  event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
 
  hud.visible=not message.is_empty() and not (bankruptcy!=null and bankruptcy.showing())
+ if info_view!=null and labor_panel!=null:labor_panel.position.x=maxf(8,info_bar.position.x-12-labor_panel.size.x)
  info.visible=building_info_fits()
  elapsed+=delta
  if capture_path!="" and elapsed>3 and not capture_pending:
@@ -1140,7 +1269,7 @@ func building_info_fits()->bool:
   return false
  var bounds:=info.get_global_rect()
  if not get_viewport_rect().encloses(bounds):return false
- for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices,neighbor_panel]:
+ for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices,problem_alerts,neighbor_panel,info_bar,info_bar.legend if info_bar!=null else null]:
   if panel!=null and panel.is_visible_in_tree() and panel.get_global_rect().intersects(bounds):return false
  return true
 
@@ -1153,7 +1282,7 @@ func capture():
  get_tree().quit(0 if error==OK else 1)
 
 func _unhandled_input(event):
- if bankruptcy_blocking():
+ if bankruptcy_blocking() or pause_menu_open():
   get_viewport().set_input_as_handled();return
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
@@ -1177,11 +1306,17 @@ func _unhandled_input(event):
  super._unhandled_input(event)
 
 func _unhandled_key_input(event):
- if bankruptcy_blocking():
+ if bankruptcy_blocking() or pause_menu_open():
   get_viewport().set_input_as_handled();return
  if milestone_notice!=null and milestone_notice.visible:
   get_viewport().set_input_as_handled();return
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+  if not event.echo and menu_session_active() and not esc_has_work():
+   open_pause_menu();get_viewport().set_input_as_handled();return
+  # F6/F7a: an open info view closes only once no tool, drawer or panel is left to cancel.
+  if info_view_on() and not esc_has_cancel():
+   if not event.echo:toggle_info_view(info_view.current)
+   get_viewport().set_input_as_handled();return
   if neighbor_panel!=null and neighbor_panel.visible:
    close_neighbor();get_viewport().set_input_as_handled();return
   if route_overlay.visible:
@@ -1412,6 +1547,7 @@ func layout_bottom_hud():
   var card=hovered_card.get_ref()
   if is_instance_valid(card):show_asset_info.call_deferred(card)
  position_money_toast.call_deferred()
+ if info_bar!=null:info_bar.layout()
  queue_redraw()
 
 func select_road_lanes(count: int,travel_dir:int=0,center:bool=false):

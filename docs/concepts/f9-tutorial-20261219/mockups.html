@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>F9 시안 — 첫 30분 목표 목록 상자 (2026-12-19)</title>
+<link rel="stylesheet" href="mock/fonts.css">
+<script src="mock/layout.js"></script>
+<style>
+:root{--bg:#142b37;--line:#38515e;--ink:#edf4f5;--acc:#36b7ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg)}
+body{font-family:"GameKR","Malgun Gothic",sans-serif;color:var(--ink);font-size:20px}
+#stage{position:absolute;left:0;top:0;background-position:left top;background-repeat:no-repeat}
+#ui{position:absolute;left:0;top:0}
+.abs{position:absolute}
+.panel{position:absolute;background:var(--bg);border:2px solid var(--line);border-radius:8px}
+.row{display:flex;flex-direction:row;align-items:center}
+.colm{display:flex;flex-direction:column}
+.fill{flex:1 1 0;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--line);border-radius:7px;white-space:nowrap;overflow:hidden;color:var(--ink);flex:none;padding:0}
+.chip{display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;height:40px;background:var(--bg);border:2px solid var(--line);border-radius:20px;white-space:nowrap;flex:none}
+.chip.cur{border:3px solid var(--acc);padding:0 12px 0 5px}
+.ic{flex:none;display:block}
+.t18{font-size:18px;line-height:24px;white-space:nowrap}
+.t20{font-size:20px;line-height:26px;white-space:nowrap}
+.b20{font-size:20px;line-height:26px;font-weight:700;white-space:nowrap}
+.b22{font-size:22px;line-height:28px;font-weight:700;white-space:nowrap}
+.acc{color:var(--acc)}
+.hr{height:2px;background:var(--line);flex:none;align-self:stretch}
+.num{flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--line);font-size:18px;line-height:18px;font-weight:700}
+.num.cur{border:3px solid var(--acc);color:var(--acc)}
+.tag{position:absolute;padding:4px 12px;border:1px dashed var(--ink);border-radius:6px;background:var(--bg);font-size:18px;line-height:24px;white-space:nowrap}
+.tag b{color:var(--acc);margin-right:10px}
+.hl{position:absolute;border:4px solid var(--acc);border-radius:9px;background:transparent}
+#selfcheck{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui"></div>
+<pre id="selfcheck"></pre>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var v=(q.get('v')||'A').toUpperCase();if(['A','B','C'].indexOf(v)<0)v='A';
+var W=window.innerWidth,H=window.innerHeight,key=W+'x'+H;
+if(!LAYOUT.sizes[key]){key='1920x1080';W=1920;H=1080}
+var L=LAYOUT.sizes[key],SM=L.small,S=LAYOUT.steps,CUR=LAYOUT.scene.current;
+var ACC='#36b7ff',INK='#edf4f5',BG='#142b37',LINE='#38515e';
+var VN={A:'A 왼쪽 세로 목록 · 6단계 모두',B:'B 작은 카드 · 지금 단계 1개 + 진행 점',C:'C 아래 가로 띠 · 메뉴 버튼 파란 테두리'};
+var st0=document.getElementById('stage');st0.style.width=W+'px';st0.style.height=H+'px';
+var BGF='mock/bg-'+W+'.png';st0.style.backgroundImage='url('+BGF+')';
+var ui=document.getElementById('ui');ui.style.width=W+'px';ui.style.height=H+'px';
+function st(r){return 'left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px'+(r[3]?';height:'+r[3]+'px':'')}
+function el(cls,r,inner,id,extra){return '<div class="'+cls+'" data-top="'+id+'" style="'+st(r)+(extra?';'+extra:'')+'">'+inner+'</div>'}
+// glyphs: dock menu icons redrawn as plain vectors (bottom_ui icon set: road/build/power/water), people = bottom bar population
+var IC={road:'<path d="M7 2h3.2L9 22H3zm6.8 0H17l4 20h-6zM11 3h2v4h-2zm0 7h2v4h-2zm0 7h2v4h-2z"/>',
+ build:'<path d="M12 2 1.5 11H5v11h5.5v-6h3v6H19V11h3.5z"/>',
+ power:'<path d="M14.5 1 4 14h7l-2.5 9L20 9.5h-7.2z"/>',
+ water:'<path d="M12 1.5C8.2 7.4 5 11 5 15.2a7 7 0 0 0 14 0C19 11 15.8 7.4 12 1.5z"/>',
+ people:'<path d="M8 3a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm9 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM1 21q0-9 7-9t7 9zm15 0q0-4-2-7 2-1 3-1 6 0 6 8z"/>'};
+function icon(k,sz,col){return '<svg class="ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24"><g fill="'+(col||INK)+'">'+IC[k||'people']+'</g></svg>'}
+// completion mark: filled blue circle + navy tick (palette only)
+function done(sz){return '<svg class="ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="'+ACC+'"/><path d="M7.5 14.5l4.5 4.5 8.5-9.5" fill="none" stroke="'+BG+'" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+// step number: SVG ring + 18px digit (an HTML digit in a 20px ring overflows its line box)
+function num(n,sz,cur){var w=cur?3:2,c=cur?ACC:LINE;return '<svg class="ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+(sz-w)/2+'" fill="'+BG+'" stroke="'+c+'" stroke-width="'+w+'"/>'+
+ '<text x="'+sz/2+'" y="'+(sz/2+6.5)+'" text-anchor="middle" font-size="18" font-weight="700" fill="'+(cur?ACC:INK)+'">'+n+'</text></svg>'}
+function mark(s,sz){return s.n<CUR?done(sz):num(s.n,sz,s.n===CUR)}
+function xbtn(sz){return '<div class="btn b22" data-x="1" style="width:'+sz+'px;height:'+sz+'px">×</div>'}
+var POP=LAYOUT.scene.pop+' / '+LAYOUT.scene.target,h='',box;
+// ================= A: left column checklist, all 6 steps =================
+if(v==='A'){var RH=SM?25:44,rows='';
+ S.forEach(function(s){var c=s.n===CUR,dn=s.n<CUR;
+  var right=s.n===6?'<span class="t18" style="flex:none">'+POP+'</span>':'';
+  var bar=c&&SM?'<div style="position:absolute;left:0;top:2px;bottom:2px;width:4px;background:'+ACC+'"></div>':'';
+  rows+='<div class="row" style="position:relative;height:'+RH+'px;gap:'+(SM?8:12)+'px;flex:none;padding:0 '+(SM?6:10)+'px 0 '+(SM?10:8)+'px'+(c&&!SM?';border:2px solid '+ACC+';border-radius:6px':'')+'">'+bar+mark(s,SM?20:28)+
+   '<span class="'+(SM?'t18':'t20')+' fill'+(c?' acc':'')+'" style="'+(c?'font-weight:700':'')+'">'+s.goal+'</span>'+right+'</div>'});
+ var head='<div class="row" style="height:40px;gap:10px;flex:none;padding-left:'+(SM?4:6)+'px"><span class="b22">첫 목표</span><span class="t20 fill">'+(CUR-1)+' / '+S.length+'</span>'+xbtn(40)+'</div>';
+ box=L.A;h+=el('panel colm',box,head+(SM?'':'<div class="hr"></div>')+rows,'tut',SM?'padding:4px 4px 4px 4px;gap:0':'padding:10px;gap:6px')}
+// ================= B: small card, current step only + progress dots =================
+if(v==='B'){var dots='';
+ S.forEach(function(s){var c=s.n===CUR,dn=s.n<CUR;
+  dots+=dn?done(24):'<div style="width:24px;height:24px;border-radius:12px;flex:none;'+(c?'border:3px solid '+ACC+';background:'+BG:'background:'+LINE)+'"></div>'});
+ var s=S[CUR-1];
+ var head='<div class="row" style="height:40px;gap:'+(SM?6:8)+'px;flex:none">'+dots+'<span class="t20 fill" style="margin-left:8px">'+CUR+' / '+S.length+'</span>'+xbtn(40)+'</div>';
+ var goal='<div class="row" data-goalrow="1" style="height:44px;gap:10px;flex:none"><div class="btn" style="width:44px;height:44px">'+icon(s.menu,26,ACC)+'</div><span class="'+(SM?'b20':'b22')+' fill" data-goal="1">'+s.goal+'</span></div>';
+ box=L.B;h+=el('panel colm',box,head+goal,'tut','padding:10px 10px 10px 12px;gap:10px;border-color:'+ACC)}
+// ================= C: horizontal strip above the drawer line + blue ring on the dock menu button =================
+if(v==='C'){var ch='';
+ if(!SM)ch+='<span class="b22" style="flex:none;margin:0 6px 0 4px">첫 목표</span>';
+ S.forEach(function(s){var c=s.n===CUR,dn=s.n<CUR;
+  if(c){ch+='<div class="chip cur">'+num(s.n,26,true)+'<span class="b20" data-goal="1">'+s.goal+'</span></div>';return}
+  // 1280: steps still to come shrink to their number (40 px round chip) so the longest goal fits
+  if(SM&&!dn){ch+='<div class="chip" style="width:40px;padding:0;justify-content:center">'+num(s.n,26,false)+'</div>';return}
+  ch+='<div class="chip">'+(dn?done(26):num(s.n,26,false))+'<span class="t18">'+s.short+'</span></div>'});
+ ch+='<div class="fill" data-filler="1"></div>'+xbtn(40);
+ box=L.C;h+=el('panel row',box,ch,'tut','padding:0 6px 0 8px;gap:6px');
+ h+='<div class="hl layer" data-hl="1" style="'+st(L.hl)+';height:'+L.hl[3]+'px"></div>'}
+h+='<div class="tag" data-top="vtag" style="left:16px;top:'+(H-322)+'px"><b>'+VN[v]+'</b>배경 = 실제 캡처 (F6b 알림 4줄 · 전기 보기 · '+W+'×'+H+')</div>';
+ui.innerHTML=h;
+// ================= self-check =================
+function hex(x){return 'rgb('+parseInt(x.substr(1,2),16)+', '+parseInt(x.substr(3,2),16)+', '+parseInt(x.substr(5,2),16)+')'}
+var ALLOW=['#142b37','#38515e','#edf4f5','#36b7ff'].map(hex);
+function okc(c){return c==='rgba(0, 0, 0, 0)'||c==='none'||ALLOW.indexOf(c)>=0}
+function rr(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}
+function hit(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
+function xy(r){return [r[0],r[1],r[0]+r[2],r[1]+r[3]]}
+var cv=document.createElement('canvas').getContext('2d');
+function tw(e,t){var cs=getComputedStyle(e);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;return Math.ceil(cv.measureText(t).width)}
+function check(){
+ var issues=[],info={bg:BGF.split('/').pop()};
+ document.querySelectorAll('#ui *').forEach(function(e){
+  var tn=e.tagName.toLowerCase();if(tn==='g')return;
+  var cs=getComputedStyle(e),cl=(e.getAttribute('class')||tn),hasT=false;
+  e.childNodes.forEach(function(nd){if(nd.nodeType===3&&nd.textContent.trim())hasT=true});
+  var tx=(e.textContent||'').trim().slice(0,14);
+  if(hasT&&parseFloat(cs.fontSize)<18)issues.push('font '+cs.fontSize+' '+tx);
+  if(hasT&&!okc(cs.color))issues.push('color '+cs.color+' '+cl);
+  if(!okc(cs.backgroundColor))issues.push('bg '+cs.backgroundColor+' '+cl);
+  ['Top','Right','Bottom','Left'].forEach(function(s){if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!okc(cs['border'+s+'Color']))issues.push('border '+cs['border'+s+'Color']+' '+cl)});
+  if(e instanceof SVGElement&&tn!=='svg'&&(!okc(cs.fill)||!okc(cs.stroke)))issues.push('svg '+tn+' '+cs.fill+'/'+cs.stroke);
+  if(parseFloat(cs.opacity)<1||(e instanceof SVGElement&&(parseFloat(cs.fillOpacity)<1||parseFloat(cs.strokeOpacity)<1)))issues.push('opacity '+cl);
+  if(cs.boxShadow!=='none')issues.push('shadow '+cl);
+  if(/rgba\(/.test(cs.color)||(/rgba\(/.test(cs.backgroundColor)&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'))issues.push('alpha '+cl);
+  if(!(e instanceof SVGElement)&&e.clientWidth>0&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1))issues.push('overflow '+cl+' '+e.scrollWidth+'x'+e.scrollHeight+'>'+e.clientWidth+'x'+e.clientHeight+' '+tx);
+  if(e.matches('.btn')&&(e.getBoundingClientRect().height<40||e.getBoundingClientRect().width<40))issues.push('button<40 '+tx);
+  var p=e.parentElement;if(p&&p.id!=='ui'&&!(e instanceof SVGElement)){var a=rr(e),b=rr(p);if(a[0]<b[0]-1||a[1]<b[1]-1||a[2]>b[2]+1||a[3]>b[3]+1)issues.push('outside parent '+cl+' '+tx)}
+  if(!(e instanceof SVGElement)||tn==='svg'){var a2=rr(e);if(e.getBoundingClientRect().width>0&&(a2[0]<0||a2[1]<0||a2[2]>W||a2[3]>H))issues.push('outside window '+cl+' '+tx)}
+ });
+ document.querySelectorAll('#ui, #ui *').forEach(function(p){
+  if(p instanceof SVGElement)return;
+  var ks=[].filter.call(p.children,function(c){return !(c instanceof SVGElement)&&!c.classList.contains('layer')&&getComputedStyle(c).display!=='none'&&getComputedStyle(c).position!=='absolute'||p.id==='ui'&&!c.classList.contains('layer')});
+  for(var i=0;i<ks.length;i++)for(var j=i+1;j<ks.length;j++){if(hit(rr(ks[i]),rr(ks[j])))issues.push('overlap '+(ks[i].getAttribute('data-top')||ks[i].className)+' / '+(ks[j].getAttribute('data-top')||ks[j].className))}});
+ // the goal box must stay clear of every other HUD part (worst case: 4 alert rows, 4 event rows / F5b band, view bar + legend, open drawer)
+ var bx=document.querySelector('[data-top="tut"]'),r=rr(bx);info.box=[r[0],r[1],r[2]-r[0],r[3]-r[1]];
+ info.zone_gap={};Object.keys(L.zones).forEach(function(k){var z=xy(L.zones[k]);if(hit(r,z))issues.push('zone overlap '+k);
+  var dx=Math.max(z[0]-r[2],r[0]-z[2],0),dy=Math.max(z[1]-r[3],r[1]-z[3],0);info.zone_gap[k]=Math.max(dx,dy)});
+ info.map_cover_px=(r[2]-r[0])*(r[3]-r[1]);info.map_cover_pct=Math.round(1000*info.map_cover_px/(W*(H-196)))/10;
+ // longest goal text must fit where the current goal is shown (B card, C current chip); A shows all six already
+ var g=document.querySelector('[data-goal]');
+ if(g){var mx=0,mt='';S.forEach(function(s){var w=tw(g,s.goal);if(w>mx){mx=w;mt=s.goal}});
+  var fl=document.querySelector('[data-filler]'),slack=v==='C'?(fl?fl.getBoundingClientRect().width:0):(g.getBoundingClientRect().width-tw(g,g.textContent));
+  var need=mx-tw(g,g.textContent);info.longest_goal={text:mt,px:mx,extra_needed:need,slack:Math.floor(slack)};
+  if(need>slack)issues.push('longest goal does not fit: '+mt+' needs '+need+' > '+Math.floor(slack))}
+ if(v==='C'){var hl=rr(document.querySelector('[data-hl]')),zb=xy(L.zone_btn);if(!(hl[0]<=zb[0]&&hl[1]<=zb[1]&&hl[2]>=zb[2]&&hl[3]>=zb[3]))issues.push('ring does not enclose 구획 button');
+  if(hl[1]<H-196)issues.push('ring above dock')}
+ info.close_btn=rr(document.querySelector('[data-x]'));
+ document.getElementById('selfcheck').textContent='SELFCHECK '+JSON.stringify({v:v,size:key,issues:issues,info:info})+' ENDCHECK';
+}
+function loaded(src){return new Promise(function(r){var i=new Image();i.onload=r;i.onerror=function(){r('error '+src)};i.src=src})}
+Promise.all([document.fonts.ready,loaded(BGF)]).then(function(){setTimeout(function(){try{check()}catch(err){document.getElementById('selfcheck').textContent='SELFCHECK_ERROR '+err+' '+err.stack}},200)},function(err){document.getElementById('selfcheck').textContent='SELFCHECK_ERROR ready '+err});
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Underground view (user rule 2026-11-19, ASSET_REQUEST_ELEVATED_TUNNEL_KO.md 8항: "지하보기에서는
 ## 지하에있는 도로,철도,지하철만 보여야해") in the actual main scene, with real keys and clicks.
-## Display: every entry path (road tool below 0m, rail tool below 0m, metro tool, bulldozer PgDn)
+## Display: every entry path (road tool at -10m or deeper (-5m is the surface trench), rail tool below 0m, metro tool, bulldozer PgDn)
 ## hides the ground layers as whole parents (zoning, grid, ground roads and rails, WorldActors with
 ## buildings, decks, stations, catenary and ground cars, power and water) and shows the underground
 ## layer, trenches and portals; the terrain stays, desaturated and not darker. The ground view returns
@@ -270,9 +270,17 @@ func display(c):
  # 1. Road tool below 0m (real PgDn/PgUp).
  game.select_category("road");game.activate_tool("road");await settle()
  var before:=ground_baseline("road tool")
+ # Since 8085d9c (TRENCH_ROAD_MINUS5_KO.md rule 1) a -5m road is the open surface trench: the first PgDn
+ # selects it and keeps the ground view. The underground view (only underground roads, rails and metro)
+ # starts at -10m, so the second PgDn must enter it.
  await key(KEY_PAGEDOWN)
- check(game.mode=="road" and game.road_drawer.target_height_m<0,"road tool: PgDn steps below 0m: %.1fm"%game.road_drawer.target_height_m)
+ var trench_now:=states();var trench_changed:Array=before.keys().filter(func(k):return trench_now[k]!=before[k])
+ check(game.mode=="road" and is_equal_approx(game.road_drawer.target_height_m,-5) and not game.transit_view.underground and trench_changed.is_empty(),"road tool: the first PgDn selects the open -5m trench in the ground view: %.1fm changed=%s"%[game.road_drawer.target_height_m,str(trench_changed)])
+ await key(KEY_PAGEDOWN)
+ check(game.mode=="road" and game.road_drawer.target_height_m<=-10,"road tool: the second PgDn steps to -10m or deeper: %.1fm"%game.road_drawer.target_height_m)
  underground_layers("road tool")
+ await key(KEY_PAGEUP)
+ check(is_equal_approx(game.road_drawer.target_height_m,-5) and not game.transit_view.underground,"road tool: PgUp from -10m returns to the -5m trench and the ground view: %.1fm"%game.road_drawer.target_height_m)
  await key(KEY_PAGEUP)
  restored("road tool",before)
  # 2. Rail tool below 0m.

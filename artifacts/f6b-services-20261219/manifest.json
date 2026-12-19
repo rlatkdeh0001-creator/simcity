@@ -1,0 +1,106 @@
+{
+  "stage": "F6b service range views (police, fire, health, education) and problem notices",
+  "branch": "feature/f6-views",
+  "spec": "docs/concepts/info-views-20261209/DECISION_KO.md",
+  "tests": [
+    "test_f6b_services_alerts exit=0 134/134 (F6B_SERVICES checks=134 failures=0)",
+    "f6b_services_capture (GL) exit=0 62/62 (F6B_CAPTURE checks=62 failed=0)",
+    "test_f6a_views exit=0 135/135 (F6A_VIEWS checks=135 failures=0)",
+    "f6a_views_capture (GL) exit=0 71/71 (F6A_CAPTURE checks=71 failed=0)",
+    "test_f5b_bankruptcy exit=0 128/128 (F5B_BANKRUPTCY checks=128 failed=0)",
+    "test_bottom_ui exit=1 43/48 (baseline 43/48, unchanged)",
+    "test_main_bottom_ui exit=1 144/149 (baseline 144/149, unchanged)",
+    "test_review_fix_underground_view exit=1 68/73 (baseline 68/73, unchanged)",
+    "test_service_assets exit=1 8/9 (failing check: service_assets_showcase.tscn gallery GLB load; no F6b file involved, not re-run on the base commit)"
+  ],
+  "capture": [
+    "F6B_CAPTURE checks=62 failed=0"
+  ],
+  "baseline_failures_unchanged": {
+    "test_bottom_ui": "43/48",
+    "test_main_bottom_ui": "144/149",
+    "test_review_fix_underground_view": "68/73"
+  },
+  "files": [
+    {
+      "file": "f6a_views_capture.log",
+      "bytes": 6257,
+      "sha256": "2b690dc973e9276731c9643a4273ac8a250b1dd9cd80910c711de132b7572af0"
+    },
+    {
+      "file": "f6b_services_capture.log",
+      "bytes": 4943,
+      "sha256": "604101ffeb141b8a232ec10c3873753641532f36d12a6785147774b95440b34f"
+    },
+    {
+      "file": "fire-1280.png",
+      "bytes": 165485,
+      "sha256": "bccf6431c56997b36a027c719ed818ca568d1d261164b849d6d8cd101577a872"
+    },
+    {
+      "file": "fire-1920.png",
+      "bytes": 262635,
+      "sha256": "c026ce4cdb85c3dc830811b9bf7d3c9afaa5223c9f07437ccfbffc436f1cafdb"
+    },
+    {
+      "file": "fire-close-1280.png",
+      "bytes": 124171,
+      "sha256": "bb38548e64f91262d92761cd90c8038082e375bceb0c17f519b8da0813ca09f8"
+    },
+    {
+      "file": "notice-power-1280.png",
+      "bytes": 124069,
+      "sha256": "21fce47bf2b07596ab4f1edd9a82bd9e39040f4c38d9f431c0f1c269adb840b7"
+    },
+    {
+      "file": "notice-power-1920.png",
+      "bytes": 211247,
+      "sha256": "25812e7b87bb5802c55441eb4f97fd1d449722993eb15c69534ad2feff57bbbc"
+    },
+    {
+      "file": "REVIEW_NOTES.md",
+      "bytes": 8109,
+      "sha256": "c30c47383696af99fd55051b127c68a8eaf32913e25c125811a3dbf8f81c9123"
+    },
+    {
+      "file": "test_bottom_ui.log",
+      "bytes": 5765,
+      "sha256": "326221662769ce7ebf3eecea925a2feefeeb035fb732b4ddf635a96cc88070a2"
+    },
+    {
+      "file": "test_f5b_bankruptcy.log",
+      "bytes": 12274,
+      "sha256": "9d20df340eed92401b24e81706fc1d4d06a232e4ad4c714320d1417dc74a879a"
+    },
+    {
+      "file": "test_f6a_views.log",
+      "bytes": 4302,
+      "sha256": "10fd0c286f1a4c4231636d764b21cfe48b0a365ad77e5fbb03a39b6ebd261b40"
+    },
+    {
+      "file": "test_f6b_services_alerts.log",
+      "bytes": 7196,
+      "sha256": "992235c9db5a092e18c10fca734f32155d0591591caaac1930308b67f8f5ac66"
+    },
+    {
+      "file": "test_main_bottom_ui.log",
+      "bytes": 10852,
+      "sha256": "02ba3ac729336f8097b4a119a9c56a81b06ca87bd1fdbf2c096b8dcd9848a010"
+    },
+    {
+      "file": "test_review_fix_underground_view.log",
+      "bytes": 14522,
+      "sha256": "6b6efe00ba95c78594bbae85fef6a2cbeb4b6043556c998d800506ee30120fba"
+    },
+    {
+      "file": "test_service_assets.log",
+      "bytes": 782,
+      "sha256": "fdf5014fd07c15312dbfd5f669d8a4409cebf86e8ac7502f50980a95264f45ac"
+    },
+    {
+      "file": "tests_summary.txt",
+      "bytes": 696,
+      "sha256": "77f368d3ecb8935452204a5eca340e4c4c05beb929bd13526d789277c7e62660"
+    }
+  ]
+}
