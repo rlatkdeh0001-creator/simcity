@@ -57,6 +57,7 @@ var rejected_card: WeakRef
 var asset_info: PanelContainer
 var hovered_card: WeakRef
 var info_view # F6a: core/info_view.gd (map paint) and core/info_view_bar.gd (B2 bar + legend)
+var problem_alerts # F6b: core/problem_alerts.gd
 var info_bar
 const NAMES := {"build":"구획","road":"도로","power":"전력","water":"수도","environment":"환경","park":"공원","transport":"교통","health":"보건","education":"교육","fire":"소방","police":"경찰"}
 const INK := Color("e4eef1")
@@ -403,11 +404,14 @@ func build_bottom_hud():
  info_bar=preload("res://core/info_view_bar.gd").new()
  root.add_child(info_bar);info_bar.setup(self);info_bar.attach_legend(root)
  info_view.changed.connect(_info_view_changed)
+ # F6b: problem notices, top-left column (DECISION_KO.md 장면 3, B2).
+ problem_alerts=preload("res://core/problem_alerts.gd").new(self)
+ root.add_child(problem_alerts);problem_alerts.attach_ring(world_renderer)
 
 ## One view at a time. The info views and the underground view never show together: opening a view
 ## leaves the underground view, and entering the underground view closes the info view (_process).
 func toggle_info_view(id:String):
- if info_view==null or bankruptcy_blocking() or id in info_view.SERVICES:return
+ if info_view==null or bankruptcy_blocking():return
  var next:="" if info_view.current==id else id
  if next!="":
   if transit_view!=null and transit_view.underground:
@@ -729,6 +733,7 @@ func bind_status_events():
   milestone_notice.reset()
   event_markers.sync([])
   event_notices.reset()
+  if problem_alerts!=null:problem_alerts.reset()
   for event in ["funds_changed","society_changed","city_name_changed","economic_changed"]:
    if observed_city.is_connected(event,refresh_status):observed_city.disconnect(event,refresh_status)
   if observed_city.clock.minute_changed.is_connected(refresh_status):observed_city.clock.minute_changed.disconnect(refresh_status)
@@ -1169,7 +1174,7 @@ func building_info_fits()->bool:
   return false
  var bounds:=info.get_global_rect()
  if not get_viewport_rect().encloses(bounds):return false
- for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices,neighbor_panel,info_bar,info_bar.legend if info_bar!=null else null]:
+ for panel:Control in [dock,transport_tabs,route_overlay.panel,road_modes,labor_panel,hud,asset_info,money_toast,event_notices,problem_alerts,neighbor_panel,info_bar,info_bar.legend if info_bar!=null else null]:
   if panel!=null and panel.is_visible_in_tree() and panel.get_global_rect().intersects(bounds):return false
  return true
 

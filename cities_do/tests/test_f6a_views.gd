@@ -122,7 +122,7 @@ func bar_and_switching():
 	var swatch:Panel=bar.legend_rows.get_child(0).get_child(0)
 	check((swatch.get_theme_stylebox("panel") as StyleBoxFlat).bg_color==Color("f2c230"),"pollution legend starts at yellow")
 	await click(bar.buttons.police)
-	check(game.info_view.current=="pollution" and bar.buttons.police.disabled,"service ranges are F6b placeholders")
+	check(game.info_view.current=="police" and not bar.buttons.police.disabled and bar.legend_rows.get_child_count()==4,"F6b: service range buttons are live")
 	game.info_view.set_view("")
 	await frames(2)
 

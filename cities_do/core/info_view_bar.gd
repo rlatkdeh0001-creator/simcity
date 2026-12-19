@@ -60,8 +60,6 @@ func setup(view)->void:
 		if ICONS.has(id):
 			icons[id]=[view.icon(ICONS[id],INK),view.icon(ICONS[id],NAVY),view.icon(ICONS[id],SLATE)]
 			button.expand_icon=true
-		# F6b fills the four service ranges; until then their places are held, disabled.
-		button.disabled=id in InfoView.SERVICES
 		button.pressed.connect(view.toggle_info_view.bind(id))
 		column.add_child(button)
 		buttons[id]=button
