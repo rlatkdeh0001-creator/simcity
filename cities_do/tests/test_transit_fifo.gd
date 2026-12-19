@@ -30,7 +30,8 @@ func run():
  check(city.transit_routes.size()==1 and city.transit_routes[0].kind=="metro","FIFO create update delete leaves metro")
  var state:Dictionary=city.simulation.export_validation_state()
  check(state.transit_routes==city.transit_routes and state.external_infrastructure.is_empty(),"worker sees FIFO routes and disconnection")
- check(city.funds==50000,"route transport does not invent construction charges")
+ # F5a: the worker charges each paid track once (rail 80m=2000, metro 80m=6000; equal-length re-edit 0, removal refunds nothing).
+ check(city.funds==50000-2000-6000,"route transport charges each track exactly once through the worker: %d"%city.funds)
  city.simulation.shutdown()
  var Adapter=load("res://core/city_simulation_worker.gd")
  var source=Model.new(100,100,19);source.population_enabled=false;source.happiness_enabled=false

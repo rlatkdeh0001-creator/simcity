@@ -1,0 +1,64 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5d_neighbors_capture.gd:43)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5d_neighbors_capture.gd:43)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5d_neighbors_capture.gd:43)
+CAPTURE D:/project/simcity-f4/artifacts/f5d-neighbors-20261218/neighbors-overview-1920.png 1920x1080
+CAPTURE D:/project/simcity-f4/artifacts/f5d-neighbors-20261218/neighbors-panel-1920.png 1920x1080
+LAYOUT (1920, 1080) panel=[P: (1406.0, 20.0), S: (496.0, 850.0)] dock=[P: (0.0, 884.0), S: (1920.0, 196.0)]
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5d_neighbors_capture.gd:43)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_end.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5d_neighbors_capture.gd:43)
+WARNING: Loaded resource as image file, this will not work on export: 'res://assets/rail/rail-track-01/strip_rails.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2766)
+   GDScript backtrace (most recent call first):
+       [0] synchronize (res://core/transit_view.gd:52)
+       [1] attach (res://core/transit_view.gd:38)
+       [2] setup (res://core/cached_world_renderer.gd:332)
+       [3] _ready (res://main.gd:178)
+       [4] _ready (res://bottom_ui.gd:83)
+       [5] run (res://tests/f5d_neighbors_capture.gd:43)
+CAPTURE D:/project/simcity-f4/artifacts/f5d-neighbors-20261218/neighbors-overview-1280.png 1280x820
+CAPTURE D:/project/simcity-f4/artifacts/f5d-neighbors-20261218/neighbors-panel-1280.png 1280x820
+LAYOUT (1280, 820) panel=[P: (826.0, 18.0), S: (436.0, 592.0)] dock=[P: (0.0, 624.0), S: (1280.0, 196.0)]
+F5D_CAPTURE checks=23 failed=0

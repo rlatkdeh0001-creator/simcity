@@ -3,6 +3,10 @@
 랜드마크,landmark.central-station.construction,중앙역 건설비,150000,D/개,설계 임시 적용,central-station,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
 랜드마크,landmark.world-expo.construction,국제 박람회장 건설비,300000,D/개,설계 임시 적용,world-expo,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
 랜드마크,landmark.sky-tower.construction,스카이타워 건설비,600000,D/개,설계 임시 적용,sky-tower,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
+랜드마크,landmark.clock-square.upkeep,시계탑 광장 월 운영비,250,doth/게임월,임시 적용 2026-12-18,clock-square,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입).
+랜드마크,landmark.central-station.upkeep,중앙역 월 운영비,750,doth/게임월,임시 적용 2026-12-18,central-station,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입). 역 안 선로 유지비는 역에 포함(선로 0).
+랜드마크,landmark.world-expo.upkeep,국제 박람회장 월 운영비,1500,doth/게임월,임시 적용 2026-12-18,world-expo,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입).
+랜드마크,landmark.sky-tower.upkeep,스카이타워 월 운영비,3000,doth/게임월,임시 적용 2026-12-18,sky-tower,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입).
 관리정보,sheet.purpose,경제 수치 통합 관리대장,단일 편집 원본,설명,참고,전체,docs/SKILL_HANDOFF_KO.md,공공시설 1B 가격·용량은 런타임이 이 CSV에서 읽음. 내보내기용 복사본은 tools/sync_public_economy.py로 동기화. 다른 분야의 제안/미정값은 적용하지 않음.
 기본설정,currency.code,재화 영문명,doth,문자,적용중,도시,cities_do/core/economy_config.gd,
 기본설정,currency.name_ko,재화 한국어 발음,도쓰,문자,적용중,도시,cities_do/core/economy_config.gd,
@@ -14,28 +18,32 @@
 구획·민간건물,private_building.commercial.cost,상업 민간 건물 자동 신축 비용,0,doth,확정,상업,docs/PRICE_PROPOSALS_KO.md,시정부 구매비 없음. 드래그 구획·임시 시간 기반 자동 신축 적용; 실제 주민·수요·입주 엔진은 미구현. core/city_model.gd paint_zones/advance_development 참조.
 구획·민간건물,zoning.industrial.cost,공업 구획 지정 비용,0,doth,확정,공업,docs/PRICE_PROPOSALS_KO.md,시정부 구매비 없음. 드래그 구획·임시 시간 기반 자동 신축 적용; 실제 주민·수요·입주 엔진은 미구현. core/city_model.gd paint_zones/advance_development 참조.
 구획·민간건물,private_building.industrial.cost,공업 민간 건물 자동 신축 비용,0,doth,확정,공업,docs/PRICE_PROPOSALS_KO.md,시정부 구매비 없음. 드래그 구획·임시 시간 기반 자동 신축 적용; 실제 주민·수요·입주 엔진은 미구현. core/city_model.gd paint_zones/advance_development 참조.
-건설비,road.local.2.construction,일반 2차로 건설비,80,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.local.2.upkeep,일반 2차로 월 유지비,1,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.local.3.construction,일반 3차로 건설비,120,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.local.3.upkeep,일반 3차로 월 유지비,2,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.local.4.construction,일반 4차로 건설비,160,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.local.4.upkeep,일반 4차로 월 유지비,2,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.local.5.construction,일반 5차로 건설비,220,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.local.5.upkeep,일반 5차로 월 유지비,3,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.local.8.construction,일반 8차로 건설비,400,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.local.8.upkeep,일반 8차로 월 유지비,5,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.highway.2.construction,고속도로 2차로 건설비,240,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.highway.2.upkeep,고속도로 2차로 월 유지비,3,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.highway.3.construction,고속도로 3차로 건설비,360,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.highway.3.upkeep,고속도로 3차로 월 유지비,4,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.highway.4.construction,고속도로 4차로 건설비,480,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.highway.4.upkeep,고속도로 4차로 월 유지비,6,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,road.highway.5.construction,고속도로 5차로 건설비,600,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,road.highway.5.upkeep,고속도로 5차로 월 유지비,8,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,rail.track.construction,철도 선로 건설비,200,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,rail.track.upkeep,철도 선로 월 유지비,2,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-건설비,metro.track.construction,지하철 선로 건설비,600,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
-유지비,metro.track.upkeep,지하철 선로 월 유지비,6,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
+건설비,road.local.2.construction,일반 2차로 건설비,80,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.local.2.upkeep,일반 2차로 월 유지비,1,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.local.3.construction,일반 3차로 건설비,120,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.local.3.upkeep,일반 3차로 월 유지비,2,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.local.4.construction,일반 4차로 건설비,160,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.local.4.upkeep,일반 4차로 월 유지비,2,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.local.5.construction,일반 5차로 건설비,220,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.local.5.upkeep,일반 5차로 월 유지비,3,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.local.6.construction,일반 6차로 건설비,280,doth/8m,임시 적용 2026-12-18,8m,docs/design/COST_HEIGHT_DEPTH_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기. 6·7차로는 5·8차로 값을 곧게 이은 임시값.
+유지비,road.local.6.upkeep,일반 6차로 월 유지비,4,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/design/COST_HEIGHT_DEPTH_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기. 6·7차로는 5·8차로 값을 곧게 이은 임시값.
+건설비,road.local.7.construction,일반 7차로 건설비,340,doth/8m,임시 적용 2026-12-18,8m,docs/design/COST_HEIGHT_DEPTH_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기. 6·7차로는 5·8차로 값을 곧게 이은 임시값.
+유지비,road.local.7.upkeep,일반 7차로 월 유지비,4,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/design/COST_HEIGHT_DEPTH_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기. 6·7차로는 5·8차로 값을 곧게 이은 임시값.
+건설비,road.local.8.construction,일반 8차로 건설비,400,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.local.8.upkeep,일반 8차로 월 유지비,5,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.highway.2.construction,고속도로 2차로 건설비,240,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.highway.2.upkeep,고속도로 2차로 월 유지비,3,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.highway.3.construction,고속도로 3차로 건설비,360,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.highway.3.upkeep,고속도로 3차로 월 유지비,4,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.highway.4.construction,고속도로 4차로 건설비,480,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.highway.4.upkeep,고속도로 4차로 월 유지비,6,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,road.highway.5.construction,고속도로 5차로 건설비,600,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,road.highway.5.upkeep,고속도로 5차로 월 유지비,8,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,rail.track.construction,철도 선로 건설비,200,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,rail.track.upkeep,철도 선로 월 유지비,2,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+건설비,metro.track.construction,지하철 선로 건설비,600,doth/8m,임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
+유지비,metro.track.upkeep,지하철 선로 월 유지비,6,doth/(8m·게임월),임시 적용 2026-12-18,8m,docs/PRICE_PROPOSALS_KO.md,F5a 임시 적용(2026-12-18): 평지 값 × 고가·지하 배수(docs/design/COST_HEIGHT_DEPTH_KO.md 3.2)로 실제 차감. 평지 값은 사용자 확인 대기.
 건설비,power.line.construction,전선 건설비,20,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
 유지비,power.line.upkeep,전선 월 유지비,1,doth/(8m·게임월),제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
 건설비,water.pipe.construction,상수도관 건설비,16,doth/8m,제안,8m,docs/PRICE_PROPOSALS_KO.md,미승인 제안이며 실제 차감 없음.
@@ -341,3 +349,16 @@
 대출,loan.bankruptcy_days,bankruptcy_days,6,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 대출,loan.slider_step,slider_step,1000,설정값,임시값·T4 적용,도시,cities_do/core/loan_config.json,단위/계산은 docs/design/LOAN_RULES_KO.md 참조
 도로,road.trench.flat_depth_factor,열린 트렌치 평탄부 비용 계수,2.00,배,R1 계수 적용,일반 양방향 도로 −5m,cities_do/core/road_height.gd,혼합 구간은 길이 가중·실제 과금 단계는 별도 (docs/design/TRENCH_ROAD_MINUS5_KO.md)
+교역,trade.price.food.base,식량 기본 단가,4,D/단위,임시 적용,food,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 정기 공급 계약 단가=기본가×계수(이웃 성향). cities_do/data/trade_goods.json
+교역,trade.price.coal.base,석탄 기본 단가,6,D/단위,임시 적용,coal,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.oil.base,석유 기본 단가,9,D/단위,임시 적용,oil,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.med.base,의료품 기본 단가,20,D/단위,임시 적용,med,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.appl.base,가전 기본 단가,35,D/단위,임시 적용,appl,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.lux.base,사치품 기본 단가,60,D/단위,임시 적용,lux,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값
+교역,trade.price.power.base,전기 기본 단가,40,D/MWh,임시 적용,power,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값. 전력망 수입·수출과는 아직 연결하지 않음
+교역,trade.price.water.base,물 기본 단가,12,D/천m3,임시 적용,water,docs/concepts/f5-economy-20261217/mock/numbers.json,F5c 계약 단가 기준값. 상수도망과는 아직 연결하지 않음
+교역,trade.factor.cheap,이웃이 싸게 파는 물자 계수,1.1,배,임시 적용,사기,docs/design/ECONOMY_LOOP_SPEC_KO.md,5-1절
+교역,trade.factor.normal,보통 사기 계수,1.4,배,임시 적용,사기,docs/design/ECONOMY_LOOP_SPEC_KO.md,5-1절. 전기·물 사기는 네 이웃 모두 이 값
+교역,trade.factor.buys,이웃이 사는 물자 계수,0.9,배,임시 적용,팔기,docs/design/ECONOMY_LOOP_SPEC_KO.md,5-1절. 전기·물 팔기는 네 이웃 모두 이 값
+교역,trade.contract.penalty,계약 해지 위약금,1,달치 금액,확정,계약,docs/concepts/f5-economy-20261217/DECISION_KO.md,사용자 확정 2026-12-18. 한 번만 청구
+교역,trade.contract.max_months,계약 기간 최대,24,달,임시 적용,계약,cities_do/data/trade_goods.json,기간 슬라이더 1~24달(기본 6달)

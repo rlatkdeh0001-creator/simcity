@@ -1,0 +1,109 @@
+{
+ "contracts": [
+  {
+   "n": "iron",
+   "name": "Ironfield",
+   "g": "food",
+   "gn": "식량",
+   "unit": "",
+   "side": "buy",
+   "q": 300,
+   "p": 4.4,
+   "amt": 1320,
+   "penalty": 1320
+  },
+  {
+   "n": "iron",
+   "name": "Ironfield",
+   "g": "coal",
+   "gn": "석탄",
+   "unit": "",
+   "side": "buy",
+   "q": 80,
+   "p": 6.6,
+   "amt": 528,
+   "penalty": 528
+  },
+  {
+   "n": "fair",
+   "name": "Fairwater",
+   "g": "oil",
+   "gn": "석유",
+   "unit": "",
+   "side": "buy",
+   "q": 120,
+   "p": 9.9,
+   "amt": 1188,
+   "penalty": 1188
+  },
+  {
+   "n": "bright",
+   "name": "Brightvale",
+   "g": "med",
+   "gn": "의료품",
+   "unit": "",
+   "side": "buy",
+   "q": 40,
+   "p": 22.0,
+   "amt": 880,
+   "penalty": 880
+  },
+  {
+   "n": "kind",
+   "name": "Kindbrook",
+   "g": "power",
+   "gn": "전기",
+   "unit": "MWh",
+   "side": "sell",
+   "q": 30,
+   "p": 36.0,
+   "amt": 1080,
+   "penalty": 1080
+  }
+ ],
+ "spend": 3916,
+ "earn": 1080,
+ "net": -2836,
+ "draft": {
+  "n": "fair",
+  "name": "Fairwater",
+  "g": "coal",
+  "gn": "석탄",
+  "side": "buy",
+  "q": 100,
+  "p": 8.4,
+  "amt": 840
+ },
+ "bank": {
+  "months": [
+   -1640,
+   -4996,
+   -8472,
+   -12068,
+   -15784,
+   -19620
+  ],
+  "funds": -19620,
+  "warn_funds": -8472,
+  "loan": 112400,
+  "limit": 112400,
+  "monthly": -3836,
+  "pop": 3120,
+  "date_warn": "1년 4일",
+  "date_bank": "1년 7일",
+  "saves": [
+   {
+    "name": "자동 저장",
+    "date": "1년 6일"
+   },
+   {
+    "name": "자동 저장",
+    "date": "1년 3일"
+   },
+   {
+    "name": "내 도시 1",
+    "date": "1년 2일"
+   }
+  ]
+ }
+}

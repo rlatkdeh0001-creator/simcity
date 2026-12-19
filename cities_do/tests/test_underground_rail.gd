@@ -245,12 +245,12 @@ func test_line_and_joints():
 func test_cost_and_grid_off():
  var city=ramp_city()
  var config:Dictionary=Height.config.get("rail_depth_cost",{})
- check(not config.is_empty() and config.get("enabled",true)==false and str(config.get("approval_status","")).contains("pending"),"rail depth cost is a disabled, pending reversible placeholder")
+ check(not config.is_empty() and config.get("enabled",false)==true and str(config.get("approval_status","")).contains("approved"),"rail depth cost uses the user-approved F5a rule")
  var factors:Array=[]
  for level in [0,-10,-20]:
   var plan:Dictionary=city.add_transit_route(path([Vector2(20,50),Vector2(80,50)]),"rail",false,heights([level,level]))
   factors.append(float(plan.get("height_cost_factor",-1)))
- check(is_equal_approx(factors[0],1.0) and factors[1]>factors[0] and factors[2]-factors[1]>factors[1]-factors[0],"placeholder factor grows non-linearly with depth: "+str(factors))
+ check(is_equal_approx(factors[0],1.0) and is_equal_approx(factors[1],3.0) and is_equal_approx(factors[2],5.0),"approved tunnel factor adds 1.0 per 5m: "+str(factors))
  var points:=path([Vector2(20.37,30.11),Vector2(92.37,30.11),Vector2(110.91,30.73)])
  var levels:=heights(DOWN)
  check(city.add_transit_route(points,"rail",true,levels).ok,"off-grid rail tunnel commit")

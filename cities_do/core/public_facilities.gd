@@ -37,7 +37,7 @@ func price(id: String) -> float:
  return float(entries[id].construction_default) if entries[id].has("construction_default") else balance.number(entries[id].price_key)
 func upkeep(id: String) -> float:
  if not entries.has(id):return NAN
- if entries[id].engine=="landmark":return 0.0 # No approved operating price yet; never invent a charge.
+ if entries[id].engine=="landmark":return balance.number(entries[id].get("upkeep_key","")) # F5e temporary: 0.5% of construction/month; station track stays 0.
  return float(entries[id].upkeep_default) if entries[id].has("upkeep_default") else balance.number(entries[id].upkeep_key)
 func active_landmark(id:String)->bool:
  for row:Dictionary in lots:
@@ -227,7 +227,8 @@ func bill_months(previous: int,current: int):
  if city.simulation!=null:return # Worker clock already bills; public clock is display only.
  var crossed:=maxi(0,current-previous)
  if crossed>0:
-  var charge:=monthly_upkeep()
+  # F5a: priced roads/track share the facility upkeep line (no new budget row).
+  var charge:int=monthly_upkeep()+int(city.infrastructure_upkeep())
   city._upkeep_day=current;city._upkeep_per_day=float(charge)
   city.funds-=crossed*charge
 func remove(id: int) -> bool:

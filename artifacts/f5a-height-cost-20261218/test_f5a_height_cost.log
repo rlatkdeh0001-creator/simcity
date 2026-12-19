@@ -1,0 +1,72 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS flat 0m factor 1.00 (road 1.0000, rail 1.0000)
+PASS flat 5m factor 1.50 (road 1.5000, rail 1.5000)
+PASS flat 10m factor 2.00 (road 2.0000, rail 2.0000)
+PASS flat 15m factor 2.50 (road 2.5000, rail 2.5000)
+PASS flat 20m factor 3.00 (road 3.0000, rail 3.0000)
+PASS flat 25m factor 3.50 (road 3.5000, rail 3.5000)
+PASS flat -5m factor 2.00 (road 2.0000, rail 2.0000)
+PASS flat -10m factor 3.00 (road 3.0000, rail 3.0000)
+PASS flat -15m factor 4.00 (road 4.0000, rail 4.0000)
+PASS flat -20m factor 5.00 (road 5.0000, rail 5.0000)
+PASS flat -25m factor 6.00 (road 6.0000, rail 6.0000)
+PASS road trench descent 0~-6m = 1.60
+PASS road covered descent -6~-10m = 2.60
+PASS rail trench descent 0~-7m = 1.70
+PASS rail covered descent -7~-10m = 2.70
+PASS 0->10m ramp in 1 spans = 1.50
+PASS 0->10m ramp in 2 spans = 1.50
+PASS 0->10m ramp in 4 spans = 1.50
+PASS 0->10m ramp in 16 spans = 1.50
+PASS 0->-10m ramp mid-average = 2.00
+PASS span crossing 0m is split at ground level
+PASS ground roads, with or without heights, stay 1.00
+PASS 8m construction row matches doc 3.3: ["local", 2]
+PASS 8m upkeep row matches doc 3.3: ["local", 2]
+PASS 8m construction row matches doc 3.3: ["local", 3]
+PASS 8m upkeep row matches doc 3.3: ["local", 3]
+PASS 8m construction row matches doc 3.3: ["local", 4]
+PASS 8m upkeep row matches doc 3.3: ["local", 4]
+PASS 8m construction row matches doc 3.3: ["local", 5]
+PASS 8m upkeep row matches doc 3.3: ["local", 5]
+PASS 8m construction row matches doc 3.3: ["local", 8]
+PASS 8m upkeep row matches doc 3.3: ["local", 8]
+PASS 8m construction row matches doc 3.3: ["highway", 2]
+PASS 8m upkeep row matches doc 3.3: ["highway", 2]
+PASS 8m construction row matches doc 3.3: ["highway", 4]
+PASS 8m upkeep row matches doc 3.3: ["highway", 4]
+PASS 8m construction row matches doc 3.3: ["rail", 1]
+PASS 8m upkeep row matches doc 3.3: ["rail", 1]
+PASS 6/7-lane temporary flat prices 280/340
+PASS metro track is not multiplied (600 per 8m)
+PASS one-way 1-lane uses the 2-lane price
+PASS cross one street local-2: raised 4480 (doc 4480), sunken 6080 (doc 6080)
+PASS cross one street local-4: raised 8960 (doc 8960), sunken 12160 (doc 12160)
+PASS cross one street highway-4: raised 39840 (doc 39840), sunken 53760 (doc 53760)
+PASS cross one street rail-1: raised 23200 (doc 23200), sunken 31200 (doc 31200)
+PASS authored scenario roads stay free and unpriced
+PASS player stroke 80m 2-lane pays 800: 800
+PASS +10m preview prices 128m ramp x1.5 + 112m deck x2.0 = 4160 without charging: 4160
+PASS one doth short: refused, no charge, no road
+PASS exact funds build the +10m road and reach 0
+PASS negative funds refuse a paid road
+PASS -10m: 128m x2.0 + 112m x3.0 = 5920 charged: 5920
+PASS a failed (overlapping) build charges nothing
+PASS bankrupt city cannot pay for roads
+PASS demolition refunds nothing (no refund rule exists)
+PASS 160m ground rail pays 4000: 4000
+PASS re-edit pays only the added 80m: 2000
+PASS rail +10m: 128m x1.5 + 112m x2.0 at 25/m = 10400: 10400
+PASS rail -10m: 128m x2.0 + 112m x3.0 at 25/m = 14800: 14800
+PASS rail one doth short: refused, no charge
+PASS rail exact funds: built
+PASS priced +10m road
+PASS priced -10m road
+PASS priced ground rail
+PASS monthly upkeep applies the same factor: 186
+PASS one month boundary bills 186 on the upkeep line
+PASS save->load: no construction charge, same priced upkeep
+PASS legacy save loads without any charge or upkeep
+PASS legacy roads are not billed at the month boundary
+RESULT 69/69 F5a height cost checks passed

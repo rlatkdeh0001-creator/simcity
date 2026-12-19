@@ -3,6 +3,13 @@ extends Control
 const PolicyPanel=preload("res://core/policy_panel.gd")
 const Money=preload("res://core/currency_label.gd")
 const Economy=preload("res://core/economy_config.gd")
+const TradePanel=preload("res://core/trade_panel.gd")
+const Trade=preload("res://core/trade_contracts.gd")
+const TRADE_ROWS:=["trade_sales","trade_export_income","trade_purchase","trade_export_purchase","trade_penalty"]
+var trade_panel:TradePanel
+var main_box:VBoxContainer
+var mode:="예산"
+var rows:Dictionary={}
 const COLORS=[Color("3fbf6a"),Color("36b7ff"),Color("f2c14e"),Color("9fb3bb"),Color("ff7a7a"),Color("b85c5c")]
 signal closed
 var city
@@ -52,9 +59,9 @@ func _ready():
  var frame:=HBoxContainer.new();frame.add_theme_constant_override("separation",20);panel.add_child(frame)
  var navigation:=VBoxContainer.new();navigation.custom_minimum_size.x=120;navigation.add_theme_constant_override("separation",8);frame.add_child(navigation)
  for caption in ["예산","교역","물자","정책"]:
-  var button:=Button.new();button.text=caption;button.custom_minimum_size.y=52;button.disabled=caption not in ["예산","정책"];navigation.add_child(button);tabs.append(button)
+  var button:=Button.new();button.text=caption;button.custom_minimum_size.y=52;button.disabled=caption=="물자";navigation.add_child(button);tabs.append(button)
   button.add_theme_font_size_override("font_size",20)
-  if not button.disabled:button.pressed.connect(show_policy.bind(caption=="정책"))
+  if not button.disabled:button.pressed.connect(show_tab.bind(caption))
  frame.add_child(VSeparator.new())
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",18);frame.add_child(main)
  var header:=HBoxContainer.new();header.add_theme_constant_override("separation",16);main.add_child(header)
@@ -67,6 +74,8 @@ func _ready():
  close_button=Button.new();close_button.name="CloseBudget";close_button.text="×";close_button.add_theme_font_size_override("font_size",20);close_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER;close_button.tooltip_text="닫기 (Esc)";close_button.custom_minimum_size=Vector2(46,46);header.add_child(close_button);close_button.pressed.connect(close)
  divider=HSeparator.new();main.add_child(divider)
  main.add_child(policy)
+ trade_panel=TradePanel.new();main.add_child(trade_panel);trade_panel.hide();trade_panel.changed.connect(refresh)
+ main_box=main
  scroll=ScrollContainer.new();scroll.follow_focus=true;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;main.add_child(scroll)
  var body:=HBoxContainer.new();body.add_theme_constant_override("separation",24);body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(body)
  var grid:=GridContainer.new();grid.columns=4;grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL;grid.add_theme_constant_override("h_separation",18);grid.add_theme_constant_override("v_separation",28);body.add_child(grid)
@@ -84,35 +93,44 @@ func _ready():
  body.add_child(VSeparator.new())
  var side:=VBoxContainer.new();side.custom_minimum_size.x=300;side.add_theme_constant_override("separation",10);body.add_child(side)
  text(side,"수입",20);composition(side,"income",[0,1,2,3,0])
- for item in [["residential","주거세"],["commercial","상업세"],["industrial","공업세"],["utility_income","전기·수도"],["recycling_income","재활용 자재 판매"],["income","합계"]]:value_row(side,item[0],item[1])
+ for item in [["residential","주거세"],["commercial","상업세"],["industrial","공업세"],["utility_income","전기·수도"],["recycling_income","재활용 자재 판매"],["trade_sales","수입품 판매"],["trade_export_income","수출 대금"],["income","합계"]]:value_row(side,item[0],item[1])
  side.add_child(HSeparator.new());text(side,"지출",20);composition(side,"expenses",[4,3,5,2])
- for item in [["upkeep","시설 유지비"],["utility_expense","전기·수도"],["interest","대출 이자"],["waste_expense","쓰레기 반출"],["expenses","합계"]]:value_row(side,item[0],item[1])
+ for item in [["upkeep","시설 유지비"],["utility_expense","전기·수도"],["interest","대출 이자"],["waste_expense","쓰레기 반출"],["trade_purchase","계약 수입품 구입"],["trade_export_purchase","수출품 매입"],["trade_penalty","계약 위약금"],["expenses","합계"]]:value_row(side,item[0],item[1])
  side.add_child(HSeparator.new());value_row(side,"loan","대출")
  loan=HSlider.new();loan.custom_minimum_size.y=36;loan.value_changed.connect(change_loan);loan.gui_input.connect(loan_input);loan.scrollable=false;side.add_child(loan)
  loan_limit=money(side)
  hide()
  show_policy(false)
 func show_policy(enabled:bool):
+ show_tab("정책" if enabled else "예산")
+func show_tab(caption:String):
+ mode=caption
+ var enabled:=caption=="정책"
  policy.visible=enabled;policy.slot_bar.visible=enabled
- scroll.visible=not enabled;divider.visible=not enabled;net.visible=not enabled
- heading.text="정책" if enabled else "예산"
- for tab in [tabs[0],tabs[3]]:
-  var selected:bool=tab==tabs[3 if enabled else 0]
+ trade_panel.visible=caption=="교역"
+ scroll.visible=caption=="예산";divider.visible=not enabled;net.visible=not enabled
+ main_box.add_theme_constant_override("separation",8 if caption=="교역" else 18)
+ heading.text=caption
+ for tab in [tabs[0],tabs[1],tabs[3]]:
+  var selected:bool=tab.text==caption
   for state in ["normal","hover","pressed","hover_pressed"]:
    if selected:tab.add_theme_stylebox_override(state,skin(Color("36b7ff")))
    else:tab.remove_theme_stylebox_override(state)
   for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color"]:
    if selected:tab.add_theme_color_override(state,Color("142b37"))
    else:tab.remove_theme_color_override(state)
- refresh()
+ snapshot.clear();refresh()
  update_focus()
 func change_card(index:int,id:String):
  if visible and policy.visible and city!=null:city.set_policy_card(index,id)
 func update_focus():
- var focusable:Array=[tabs[0],tabs[3],close_button]
+ var focusable:Array=[tabs[0],tabs[1],tabs[3],close_button]
  if policy.visible:
   for button in policy.slot_bar.get_children()+policy.cards.values():
    if not button.disabled:focusable.append(button)
+ elif trade_panel.visible:
+  for control in trade_panel.focusables():
+   if not (control is BaseButton and control.disabled):focusable.append(control)
  else:
   focusable.append_array(sliders);focusable.append(loan)
  for i in range(focusable.size()):
@@ -121,7 +139,7 @@ func update_focus():
   focusable[i].focus_neighbor_left=focusable[i].get_path() if focusable[i] is HSlider else focusable[i].focus_previous
   focusable[i].focus_neighbor_right=focusable[i].get_path() if focusable[i] is HSlider else focusable[i].focus_next
 func value_row(parent:Node,key:String,caption:String):
- var row:=HBoxContainer.new();parent.add_child(row);text(row,caption).size_flags_horizontal=Control.SIZE_EXPAND_FILL;values[key]=money(row)
+ var row:=HBoxContainer.new();parent.add_child(row);text(row,caption).size_flags_horizontal=Control.SIZE_EXPAND_FILL;values[key]=money(row);rows[key]=row
 func composition(parent:Node,key:String,colors:Array):
  var background:=PanelContainer.new();background.add_theme_stylebox_override("panel",skin(Color("1c3846")));parent.add_child(background)
  # Zero-margin bar background keeps a genuine zero total empty, not a fake segment.
@@ -132,6 +150,7 @@ func composition(parent:Node,key:String,colors:Array):
 func bind_model(model):
  if city==model:return
  disconnect_model();city=model;policy.reset();pending_rates.clear();pending_publication_tick=0;pending_loan=null;pending_loan_tick=0;snapshot.clear()
+ trade_panel.bind(model)
  if city!=null:
   city.economic_changed.connect(refresh);city.society_changed.connect(refresh);city.transit_changed.connect(refresh);city.milestone_reached.connect(refresh_stage)
  refresh()
@@ -190,9 +209,15 @@ func refresh():
  # The fence includes every queued financing barrier, so reaching it also
  # reconciles an authoritative rejection/adjustment; older equal values cannot ack.
  if not pending_rates.is_empty() and (city.simulation==null or city.simulation.get_published_tick()>=pending_publication_tick):pending_rates.clear()
- var state:Dictionary={"tax":tax,"economic":economic,"pending":pending_rates.duplicate(),"debt":debt,"pending_loan":pending_loan}
+ var state:Dictionary={"tax":tax,"economic":economic,"pending":pending_rates.duplicate(),"debt":debt,"pending_loan":pending_loan,"mode":mode,"trade":city.trade}
  if state==snapshot:return
  snapshot=state.duplicate(true);refresh_count+=1
+ if trade_panel.visible:
+  trade_panel.refresh();update_focus()
+  var month:Dictionary=city.trade_month()
+  put(net,"—" if month.is_empty() else ("−" if roundi(Trade.net(month))<0 else "+")+Economy.format_amount(absi(roundi(Trade.net(month))))+"/월")
+  net.add_theme_color_override("font_color",Color("edf4f5") if month.is_empty() else (COLORS[4] if Trade.net(month)<0 else COLORS[0]))
+  return
 
  for i in range(9):
   var valid:=rates.size()==9
@@ -214,8 +239,12 @@ func refresh():
   entries.utility_income=economic.power_revenue+economic.water_revenue;entries.utility_expense=economic.power_expense+economic.water_expense
   entries.upkeep=economic.facility_upkeep+economic.get("policy_upkeep",0);entries.interest=economic.interest
   entries.recycling_income=economic.get("recycling_income",0.0);entries.waste_expense=economic.get("waste_expense",0.0)
-  entries.income=economic.tax_collected+entries.utility_income+entries.recycling_income
-  entries.expenses=entries.upkeep+entries.utility_expense+entries.interest+entries.waste_expense
+  for key in TRADE_ROWS:entries[key]=economic.get(key,0.0)
+  entries.income=economic.tax_collected+entries.utility_income+entries.recycling_income+entries.trade_sales+entries.trade_export_income
+  entries.expenses=entries.upkeep+entries.utility_expense+entries.interest+entries.waste_expense+entries.trade_purchase+entries.trade_export_purchase+entries.trade_penalty
+ # Contract rows appear once the city has traded; they read the same settled month as the trade tab.
+ var trading:bool=Trade.active(city.trade)
+ for key in TRADE_ROWS:rows[key].visible=trading
  for key in values:put(values[key],amount(entries.get(key)))
  put(values.loan,amount(debt.principal));put(loan_limit,amount(debt.limit))
  loan.editable=not debt.bankrupt

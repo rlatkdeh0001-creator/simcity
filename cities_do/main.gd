@@ -80,6 +80,24 @@ var origin := Vector2(650, 130)
 var tile := Vector2(14, 7)
 var traffic_road_city_id := 0
 var traffic_road_revision := -1
+## F5d neighbour towns: silhouettes view, and the HUD panel (set by bottom_ui; null in bare main).
+const NeighborTowns = preload("res://core/neighbor_towns.gd")
+var neighbor_view
+var neighbor_panel
+
+## Town id whose outside region contains this screen point; "" inside the map, in the
+## underground view (silhouettes hidden) or outside the select tool.
+func neighbor_at(position: Vector2) -> String:
+	if mode != "select" or showcase_view or (transit_view != null and transit_view.underground): return ""
+	return NeighborTowns.id_for_edge(NeighborTowns.edge_at(world(position), city.width, city.height))
+
+func open_neighbor(id: String) -> void:
+	if neighbor_view != null: neighbor_view.selected = id
+	if neighbor_panel != null: neighbor_panel.open(city, id)
+
+func close_neighbor() -> void:
+	if neighbor_view != null: neighbor_view.selected = ""
+	if neighbor_panel != null and neighbor_panel.visible: neighbor_panel.close()
 
 func screen(p: Vector2) -> Vector2:
 	return origin + Vector2((p.x - p.y) * tile.x, (p.x + p.y) * tile.y) * map_zoom
@@ -158,6 +176,9 @@ func _ready():
 	world_renderer=preload("res://core/cached_world_renderer.gd").new()
 	add_child(world_renderer)
 	world_renderer.setup(self)
+	# F5d: neighbour town silhouettes outside the map (below the world renderer, z -11).
+	neighbor_view=preload("res://core/neighbor_towns_view.gd").new()
+	add_child(neighbor_view);neighbor_view.setup(self)
 	# The metro layer shares main's effective z, and otherwise covers main's station hover tint.
 	metro_station_hover_layer=Node2D.new()
 	metro_station_hover_layer.name="MetroStationHover"
@@ -683,6 +704,11 @@ func _unhandled_input(event):
 				zoning_drag=true
 			else:
 				var b: Dictionary = pick_rendered_building(event.position)
+				# F5d: a press outside the map diamond (and on no building sprite) opens that town.
+				var town := neighbor_at(event.position) if b.is_empty() else ""
+				if town != "":
+					open_neighbor(town)
+					return
 				selected = b.get("id", -1)
 			refresh()
 		elif zoning_drag:
