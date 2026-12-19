@@ -6,6 +6,7 @@ extends SceneTree
 ## writes the 1920x1080 / 1280x820 captures.
 const Slots=preload("res://core/save_slots.gd")
 const Text=preload("res://core/menu_text.gd")
+const Settings=preload("res://core/game_settings.gd")
 const DIR:="user://f7a-menus-test"
 const PALETTE:=["142b37","38515e","edf4f5","36b7ff","d63a2f"]
 var checks:=0
@@ -103,6 +104,8 @@ func run():
  if not output.is_empty():DirAccess.make_dir_recursive_absolute(output)
  root.size=Vector2i(1920,1080)
  Slots.directory=DIR
+ # F7b: settings file in the test folder too (the real user://settings.cfg is never read or written).
+ Settings.path=DIR.path_join("settings.cfg");Settings.loaded=false;Settings.started=false
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR));clean()
  # --- start scene: main menu, empty saves ---
  var start:String=ProjectSettings.get_setting("application/run/main_scene")
@@ -114,11 +117,11 @@ func run():
  var order:Array=menu.new_button.get_parent().get_children().map(func(b):return b.text)
  check(order==["새 도시","이어하기","불러오기","설정","종료"],"menu order 새 도시 first: %s"%[order])
  check(menu.continue_button.disabled and menu.new_button.has_focus(),"no save: 이어하기 disabled, focus on 새 도시")
- check(menu.settings_button.disabled,"설정 is a disabled placeholder until F7b")
+ check(not menu.settings_button.disabled,"설정 is enabled (F7b settings card)")
  check(menu.logo.text=="CITIES_DO","logo is the text CITIES_DO")
  check(menu.card.size==Vector2(880,416),"menu card 880x416: %s"%menu.card.size)
  await layout_checks(menu,"main menu (empty)")
- for key_name in Text.T:check(Text.T[key_name] is String,"text table entry "+key_name)
+ for key_name in Text.KO:check(Text.KO[key_name] is String,"text table entry "+key_name)
  # --- 새 도시 -> official-map game scene ---
  await press(menu.new_button)
  var game=await wait_game(menu)
@@ -148,7 +151,7 @@ func run():
  check(game.pause_menu_open(),"Esc with nothing to cancel opens the Esc menu")
  var menu_titles:Array=game.pause_menu.resume_button.get_parent().get_children().filter(func(n):return n is Button).map(func(b):return b.text)
  check(menu_titles==["계속","저장","불러오기","설정","메인 메뉴로","종료"],"Esc menu buttons: %s"%[menu_titles])
- check(game.pause_menu.settings_button.disabled,"Esc menu 설정 is a disabled placeholder")
+ check(not game.pause_menu.settings_button.disabled,"Esc menu 설정 is enabled (F7b settings card)")
  var frozen:float=game.city.clock.game_seconds
  game._process(100.0);await frames(5)
  check(game.city.clock.game_seconds==frozen and not game.paused,"Esc menu stops time without touching the pause button")

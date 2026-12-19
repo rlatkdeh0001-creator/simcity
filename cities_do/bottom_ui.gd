@@ -5,6 +5,7 @@ var bankruptcy
 var pause_menu
 var autosave_elapsed := 0.0
 const SaveSlots = preload("res://core/save_slots.gd")
+const GameSettings = preload("res://core/game_settings.gd")
 var economy_button: Button
 var dock: PanelContainer
 var drawer: PanelContainer
@@ -459,7 +460,7 @@ func autosave_ready()->bool:
 
 func autosave_now()->Dictionary:
  var result:Dictionary=SaveSlots.save(city,game_view(),SaveSlots.next_auto_slot(),city.city_name,SaveSlots.capture_image(get_viewport(),thumbnail_bottom()))
- autosave_elapsed=0.0 if result.ok else SaveSlots.AUTOSAVE_SECONDS-30.0
+ autosave_elapsed=0.0 if result.ok else maxf(GameSettings.autosave_seconds()-30.0,0.0)
  return result
 
 ## Leaving the game (Esc menu or window close) writes the 이어하기 slot first.
@@ -1200,7 +1201,9 @@ func _process(delta: float):
  var simulated_delta := 0.0 if paused or pause_menu_open() else delta*simulation_speed
  if menu_session_active() and not pause_menu_open() and not bankruptcy_blocking() and get_tree().current_scene==self:
   autosave_elapsed+=delta
-  if autosave_elapsed>=SaveSlots.AUTOSAVE_SECONDS and autosave_ready():autosave_now()
+  # F7b: interval from the applied settings (끔 = 0 never saves).
+  var interval:float=GameSettings.autosave_seconds()
+  if interval>0.0 and autosave_elapsed>=interval and autosave_ready():autosave_now()
  super._process(simulated_delta)
  event_notices.sync(city.service_events.notices,Time.get_ticks_msec())
 

@@ -11,7 +11,7 @@ const Text = preload("res://core/menu_text.gd")
 const EXTENSION := ".cdsave"
 const AUTO_SLOTS := 3
 const MANUAL_LIMIT := 10
-const AUTOSAVE_SECONDS := 600.0 # Temporary default until the F7b settings card (끔/5/10/30분).
+const AUTOSAVE_SECONDS := 600.0 # Default interval (10분); the player's choice is GameSettings.autosave_minutes (F7b).
 const EXIT_SLOT := "exit"
 const THUMB_SIZE := Vector2i(528, 297)
 ## Tests point this at their own folder so user://saves stays clean.

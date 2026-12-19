@@ -1,7 +1,10 @@
 extends RefCounted
-## F7a: every on-screen string of the main menu, Esc menu and save/load card, in one table
-## so the F7b translation pass can swap this file (DECISION_KO.md B, user choice 2026-12-09).
-const T := {
+## F7a/F7b: every on-screen string of the main menu, Esc menu, save/load card and settings
+## card, in one table per language (DECISION_KO.md B, roadmap F7 "번역 틀").
+## The settings value `language` picks the table (GameSettings.apply sets `language`).
+## Only Korean is filled in; the English column is the frame for the F10 translation pass:
+## an empty or missing entry falls back to Korean.
+const KO := {
 	"logo":"CITIES_DO",
 	"new_city":"새 도시",
 	"continue":"이어하기",
@@ -32,7 +35,43 @@ const T := {
 	"load_failed":"저장한 도시를 열지 못했습니다.",
 	"new_city_failed":"새 도시를 시작하지 못했습니다.",
 	"default_name":"도시",
+	# F7b settings card (s2-B)
+	"tab_display":"화면",
+	"tab_sound":"소리",
+	"tab_game":"게임",
+	"resolution":"해상도",
+	"window_mode":"화면 모드",
+	"windowed":"창 모드",
+	"fullscreen":"전체화면",
+	"vsync":"VSync",
+	"off":"끔",
+	"on":"켬",
+	"fps_limit":"FPS 제한",
+	"no_limit":"제한 없음",
+	"volume_master":"전체 음량",
+	"volume_music":"음악",
+	"volume_sfx":"효과음",
+	"autosave":"자동 저장 주기",
+	"minutes":"%d분",
+	"language":"언어",
+	"defaults":"기본값",
+	"apply":"적용",
+	"settings_save_failed":"설정을 저장하지 못했습니다.",
 }
+## Same keys as KO once translated; a missing or empty entry shows the Korean text.
+## Filled before F10 (Steam); not translated in F7b.
+const EN := {}
+const T := {"ko":KO, "en":EN}
+## Language names are shown in their own language, outside the per-language tables.
+const LANGUAGES := [["ko", "한국어"], ["en", "English"]]
+## Languages the settings card lets the player pick now (English stays disabled until filled).
+const ENABLED := ["ko"]
+
+static var language := "ko"
+
+static func table(code: String = language) -> Dictionary:
+	return T.get(code, KO)
 
 static func text(key: String) -> String:
-	return T.get(key, key)
+	var value: String = str(table().get(key, ""))
+	return value if not value.is_empty() else str(KO.get(key, key))

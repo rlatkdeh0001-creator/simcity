@@ -7,6 +7,9 @@ const Style = preload("res://core/menu_style.gd")
 const Text = preload("res://core/menu_text.gd")
 const Slots = preload("res://core/save_slots.gd")
 const SaveLoadPanel = preload("res://core/save_load_panel.gd")
+const SettingsPanel = preload("res://core/settings_panel.gd")
+const Settings = preload("res://core/game_settings.gd")
+const Music = preload("res://core/music_player.gd")
 const CARD := Vector2(880, 416)
 
 var logo: Label
@@ -21,6 +24,7 @@ var preview_thumb: TextureRect
 var preview_name: Label
 var preview_line: Label
 var save_load: Control
+var settings: Control
 var status_label: Label
 var latest: Dictionary = {}
 
@@ -32,6 +36,9 @@ func _ready():
 			get_tree().change_scene_to_file.call_deferred("res://new_game.tscn")
 			return
 	Slots.menu_session = true
+	# F7b: saved settings (volume, window) once per run, then the shared music player.
+	Settings.startup(get_tree())
+	Music.ensure(get_tree())
 	name = "MainMenu"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new(); background.name = "Background"; background.color = Style.BG; background.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,11 +55,11 @@ func _ready():
 	continue_button = Style.button(buttons, Text.text("continue"), 64, "primary"); continue_button.name = "Continue"
 	load_button = Style.button(buttons, Text.text("load"), 64); load_button.name = "Load"
 	settings_button = Style.button(buttons, Text.text("settings"), 64); settings_button.name = "Settings"
-	settings_button.disabled = true # F7b builds the settings card; the slot is kept here.
 	quit_button = Style.button(buttons, Text.text("quit"), 64); quit_button.name = "Quit"
 	new_button.pressed.connect(start_new_city)
 	continue_button.pressed.connect(continue_latest)
 	load_button.pressed.connect(open_load)
+	settings_button.pressed.connect(open_settings)
 	quit_button.pressed.connect(func(): get_tree().quit())
 	preview = Style.card(row, Style.ACCENT, 16); preview.name = "ContinuePreview"; preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var info := VBoxContainer.new(); info.add_theme_constant_override("separation", 8); preview.add_child(info)
@@ -65,6 +72,10 @@ func _ready():
 	save_load.closed.connect(func():
 		refresh()
 		load_button.grab_focus())
+	settings = SettingsPanel.new(); add_child(settings)
+	settings.closed.connect(func():
+		$Stack.show()
+		settings_button.grab_focus())
 	refresh()
 	center.call_deferred()
 	get_viewport().size_changed.connect(center)
@@ -91,8 +102,9 @@ func refresh():
 		new_button.grab_focus()
 
 func _unhandled_key_input(event):
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and save_load.visible:
-		save_load.back()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and (save_load.visible or settings.visible):
+		if settings.visible: settings.back()
+		else: save_load.back()
 		get_viewport().set_input_as_handled()
 
 func start_new_city():
@@ -103,6 +115,11 @@ func continue_latest():
 	if latest.is_empty(): return
 	var result := Slots.open(get_tree(), latest.path)
 	if not result.ok: show_error(result.error)
+
+func open_settings():
+	status_label.text = ""
+	$Stack.hide()
+	settings.open()
 
 func open_load():
 	status_label.text = ""

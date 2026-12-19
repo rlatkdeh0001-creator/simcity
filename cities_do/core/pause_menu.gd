@@ -6,6 +6,7 @@ const Style = preload("res://core/menu_style.gd")
 const Text = preload("res://core/menu_text.gd")
 const Slots = preload("res://core/save_slots.gd")
 const SaveLoadPanel = preload("res://core/save_load_panel.gd")
+const SettingsPanel = preload("res://core/settings_panel.gd")
 const WIDTH := 440.0
 
 var game: Node
@@ -18,6 +19,7 @@ var settings_button: Button
 var menu_button: Button
 var quit_button: Button
 var save_load: Control
+var settings: Control
 var image: Image = null
 
 func _init():
@@ -37,18 +39,22 @@ func _ready():
 	save_button = Style.button(column, Text.text("save"), 56); save_button.name = "Save"
 	load_button = Style.button(column, Text.text("load"), 56); load_button.name = "Load"
 	settings_button = Style.button(column, Text.text("settings"), 56); settings_button.name = "Settings"
-	settings_button.disabled = true # F7b builds the settings card; the slot is kept here.
 	menu_button = Style.button(column, Text.text("to_menu"), 56); menu_button.name = "ToMainMenu"
 	quit_button = Style.button(column, Text.text("quit"), 56); quit_button.name = "Quit"
 	resume_button.pressed.connect(close)
 	save_button.pressed.connect(func(): open_save_load(false))
 	load_button.pressed.connect(func(): open_save_load(true))
+	settings_button.pressed.connect(open_settings)
 	menu_button.pressed.connect(func(): game.leave_game(false))
 	quit_button.pressed.connect(func(): game.leave_game(true))
 	save_load = SaveLoadPanel.new(); root.add_child(save_load)
 	save_load.closed.connect(func():
 		card.show()
 		save_button.grab_focus())
+	settings = SettingsPanel.new(); root.add_child(settings)
+	settings.closed.connect(func():
+		card.show()
+		settings_button.grab_focus())
 	get_viewport().size_changed.connect(center)
 	visible = false
 
@@ -68,10 +74,15 @@ func open(owner_game: Node):
 	# The viewport still holds the last game frame without this card: keep it as the thumbnail.
 	image = Slots.capture_image(game.get_viewport(), game.thumbnail_bottom())
 	save_load.hide()
+	settings.hide()
 	card.show()
 	visible = true
 	center.call_deferred()
 	resume_button.grab_focus()
+
+func open_settings():
+	card.hide()
+	settings.open()
 
 func open_save_load(focus_list: bool):
 	card.hide()
@@ -79,9 +90,12 @@ func open_save_load(focus_list: bool):
 
 func close():
 	save_load.hide()
+	settings.hide()
 	visible = false
 
-## Esc while open: the save card's dialog, then the save card, then the menu itself.
+## Esc while open: the settings card (= 취소), or the save card's dialog then the save card,
+## then the menu itself.
 func back():
-	if save_load.visible: save_load.back()
+	if settings.visible: settings.back()
+	elif save_load.visible: save_load.back()
 	else: close()
