@@ -366,6 +366,8 @@ func _sync_pollution()->void:
 	for row in pollution_rows(sources.light,sources.heavy,Vector2(view.city.width,view.city.height)*4.0):
 		var quad:=PackedVector2Array([Vector2(row[2],row[0]),Vector2(row[3],row[0]),Vector2(row[3],row[1]),Vector2(row[2],row[1])])
 		for i in 4:quad[i]=renderer.iso(quad[i]/4.0)
+		# Zero-width runs cannot be triangulated by the canvas (engine error per draw): skip them.
+		if float(row[3])-float(row[2])<=0.0001 or float(row[1])-float(row[0])<=0.0001 or Geometry2D.triangulate_polygon(quad).is_empty():continue
 		pollution_runs.append([quad,row[4]])
 	redraws=0
 
