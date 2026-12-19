@@ -268,6 +268,8 @@ func _present() -> void:
 	if people_label.visible:
 		var target := int(Milestones.data[1].residents)
 		var residents := int(view.city.population.stats().population)
+		# Milestone 1 reached means the 500 was met; the stats may still hold the older count.
+		if int(view.city.progress.stage) >= 1: residents = maxi(residents, target)
 		people_label.text = Text.text("tutorial_population") % [view.city.Economy.format_number(mini(residents, target)), view.city.Economy.format_number(target)]
 	dots.queue_redraw()
 

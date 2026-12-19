@@ -344,6 +344,8 @@ func hud():
 	c.announce_milestones(0)
 	await frames(3)
 	check(int(c.progress.stage)>=1 and game.milestone_notice.visible,"milestone 1 notice shows (stage %d)"%int(c.progress.stage))
+	# No tick yet: the milestone signal itself re-judges the card (smoke showed '490 / 500').
+	check(tg.visible and tg.done[5] and tg.count_label.text=="6 / 6" and tg.people_label.text.begins_with("500") and tg.people_label.text.ends_with("500"),"milestone signal updates the card at once: %s %s"%[tg.count_label.text,tg.people_label.text])
 	await tick()
 	check(tg.visible and tg.done[5] and tg.count_label.text=="6 / 6","under the notice: all six checked")
 	await click(game.milestone_notice.confirm)

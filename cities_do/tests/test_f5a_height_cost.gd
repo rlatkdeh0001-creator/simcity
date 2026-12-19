@@ -51,7 +51,7 @@ func test_eight_metre_tables():
  # Doc 3.3 construction per 8m: flat,+5,+10,+15,+20,-5,-10,-15,-20 (-1 = cannot be flat there).
  var levels:=[0,5,10,15,20,-5,-10,-15,-20]
  var build:={["local",2]:[80,120,160,200,240,-1,240,320,400],["local",3]:[120,180,240,300,360,-1,360,480,600],["local",4]:[160,240,320,400,480,-1,480,640,800],["local",5]:[220,330,440,550,660,-1,660,880,1100],["local",8]:[400,600,800,1000,1200,-1,1200,1600,2000],["highway",2]:[240,360,480,600,720,-1,720,960,1200],["highway",4]:[480,720,960,1200,1440,-1,1440,1920,2400],["rail",1]:[200,300,400,500,600,400,600,800,1000]}
- var upkeep:={["local",2]:[1,1.5,2,2.5,3,-1,3,4,5],["local",3]:[2,3,4,5,6,-1,6,8,10],["local",4]:[2,3,4,5,6,-1,6,8,10],["local",5]:[3,4.5,6,7.5,9,-1,9,12,15],["local",8]:[5,7.5,10,12.5,15,-1,15,20,25],["highway",2]:[3,4.5,6,7.5,9,-1,9,12,15],["highway",4]:[6,9,12,15,18,-1,18,24,30],["rail",1]:[2,3,4,5,6,4,6,8,10]}
+ var upkeep:={["local",2]:[1,1.5,2,2.5,3,-1,3,4,5],["local",3]:[2,3,4,5,6,-1,6,8,10],["local",4]:[2,3,4,5,6,-1,6,8,10],["local",5]:[3,4.5,6,7.5,9,-1,9,12,15],["local",8]:[5,7.5,10,12.5,15,-1,15,20,25],["highway",2]:[1,1.5,2,2.5,3,-1,3,4,5],["highway",4]:[1,1.5,2,2.5,3,-1,3,4,5],["rail",1]:[2,3,4,5,6,4,6,8,10]}
  var balance=preload("res://core/public_balance.gd").new()
  for key:Array in build:
   var built_ok:=true;var upkeep_ok:=true
@@ -65,6 +65,13 @@ func test_eight_metre_tables():
  check(Cost.construction_cost([rec("local",6,[0,2],[0,0])],balance)==280 and Cost.construction_cost([rec("local",7,[0,2],[0,0])],balance)==340,"6/7-lane temporary flat prices 280/340")
  check(Cost.construction_cost([rec("metro",1,[0,2],[-12.7,-12.7])],balance)==600,"metro track is not multiplied (600 per 8m)")
  check(Cost.construction_cost([rec("local",1,[0,2],[0,0])],balance)==80,"one-way 1-lane uses the 2-lane price")
+ # Temporary 2026-12-19 (start-deficit guard): the official map's own highway + interchanges
+ # still pay upkeep, but about 1,660/month instead of 8,720 (highway 2-4 lanes 1/8m, 5 lanes 2/8m).
+ var map_data:Dictionary=preload("res://core/city_map.gd").data
+ var map_roads:=preload("res://core/map_highway.gd").plan(int(map_data.size_cells),int(map_data.size_cells),map_data)
+ var map_upkeep:=Cost.monthly_upkeep(map_roads,[],balance)
+ check(not map_roads.is_empty() and map_upkeep>0 and map_upkeep<=1700,"official map highway+interchange upkeep %d/month (paid, <=1700)"%map_upkeep)
+ check(balance.number("road.highway.5.upkeep")==2.0 and balance.number("road.local.2.upkeep")==1.0 and balance.number("road.local.4.upkeep")==2.0,"highway 5-lane upkeep 2/8m, local roads unchanged")
 
 func test_crossing_one_street():
  # Doc 4.2: two ramps plus a flat 32m deck/tunnel at +-10m.

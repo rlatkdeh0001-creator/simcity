@@ -835,6 +835,9 @@ func bind_status_events():
 
 func on_milestone_reached(stage:int,_title:String,_grant:int):
  milestone_notice.enqueue(stage)
+ # F9 card: judge at once so it reads 6/6 and 500/500 under the notice, not the residents of
+ # the last once-a-second check (play smoke 2026-12-19 showed '490 / 500' beside the notice).
+ if tutorial_goals!=null:tutorial_goals.sync(Time.get_ticks_msec(),true)
  refresh_status()
 
 func refresh_status():

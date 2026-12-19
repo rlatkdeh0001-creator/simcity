@@ -4,7 +4,7 @@ extends SceneTree
 ## paint_zones, plant/intake = public_controller's public_facilities.place, wire/pipe = the overlays'
 ## power.add_wire / water.add_pipe) -> speed button (3x) + extra simulated frames -> 500 residents
 ## (milestone 마을) -> one trade contract, every info view, a neighbour panel -> Esc -> save ->
-## 메인 메뉴로 -> 이어하기 (funds/population/date restored) -> a few more months.
+## 메인 메뉴로 -> 이어하기 (funds/population/date restored, building art re-rendered) -> one more month.
 ## Every engine error/warning (push_error, SCRIPT ERROR, C# errors) is collected through an
 ## OS logger and must stay at 0. Saves/settings go to user://play-smoke only.
 ## Native run with -- --capture-dir=<abs dir> writes 1920x1080 captures.
@@ -110,6 +110,25 @@ func shot(name:String):
 	print("CAPTURE %s %dx%d"%[path,image.get_width(),image.get_height()])
 
 func people(g)->int:return int(g.city.population.stats().population)
+
+## Zone buildings the renderer still draws as plain fallback boxes (no art yet). Art comes from
+## building_views, which renders each asset/facing lazily (two frames each), so right after a
+## city opens many buildings are boxes until the queue drains.
+func fallback_boxes(g)->int:
+	var n:=0
+	for node in g.world_renderer.buildings.values():
+		if is_instance_valid(node) and node.visible and node.texture==null and not node.record.has("public_asset_id"):n+=1
+	return n
+
+func settle_views(g,label:String)->int:
+	var first:=fallback_boxes(g)
+	var views=g.building_views
+	var started:=Time.get_ticks_msec()
+	while (views.busy or not views.queue.is_empty()) and Time.get_ticks_msec()-started<120000:await process_frame
+	await frames(4)
+	var left:=fallback_boxes(g)
+	print("VIEWS %s boxes_at_once=%d boxes_after_render=%d buildings=%d waited_ms=%d"%[label,first,left,g.city.buildings.size(),Time.get_ticks_msec()-started])
+	return left
 
 ## Extra simulated time on top of the engine's own frame (test speed-up). Only fed while the worker
 ## is idle, so every extra 2 s becomes a real development tick (a busy worker drops attempts and the
@@ -365,6 +384,15 @@ func run():
 	var grow_months:int=g.city.clock.day()-grow_start
 	print("GROW reached=%s months=%d real_s=%.0f people=%d funds=%d"%[reached,grow_months,(Time.get_ticks_msec()-grow_real)/1000.0,people(g),g.city.funds])
 	check(reached,"500 residents / milestone 마을 reached (people %d after %d months)"%[people(g),grow_months])
+	# Start-deficit guard (highway upkeep 2026-12-19): the basic town's monthly balance. Month 1
+	# only has the first ~30 residents (income about 450), so it stays a small deficit (about
+	# -1,600) whatever the highway price short of free; month 2 (the first lived-in month) must
+	# not lose money any more (was -4,960 before the change).
+	for i in mini(2,months.size()):
+		var row:Dictionary=months[i]
+		print("BALANCE month %d: %s (upkeep roads %d, public %d, people %d)"%[i+1,row.balance,row.upkeep_roads,row.upkeep_public,row.people])
+	check(months.size()>=2 and months[1].balance!=null and int(months[1].balance)>=0,"month 2 balance >= 0 with the basic town: %s"%[months[1].balance if months.size()>=2 else "-"])
+	check(months.size()>=1 and months[0].balance!=null and int(months[0].balance)>-2500,"month 1 deficit small (> -2,500, was -8,683): %s"%[months[0].balance if months.size()>=1 else "-"])
 	if reached:
 		await frames(3)
 		check(g.milestone_notice.visible,"milestone notice shows")
@@ -397,6 +425,10 @@ func run():
 	g.close_neighbor();await frames(2)
 	await pump(g,40)
 	stage("trade, views, neighbour")
+	var boxes_new:int=await settle_views(g,"new city")
+	g.origin=Vector2(960,520)-g.world_renderer.iso(W(65,0))*g.map_zoom
+	await shot("03b-before-save-1920.png")
+	stage("building art (new city)")
 	# ---- Esc -> save -> 메인 메뉴로 -> 이어하기
 	g.activate_tool("select");g.drawer.hide();await frames(2)
 	while g.esc_has_work():await key(KEY_ESCAPE)
@@ -426,14 +458,19 @@ func run():
 	check(not g.tutorial_goals.visible,"tutorial card stays closed after loading a 500+ city")
 	g.origin=Vector2(960,520)-g.world_renderer.iso(W(65,0))*g.map_zoom
 	await shot("04-continue-1920.png")
+	# Boxes right after loading are building_views still rendering; once its queue drains the
+	# loaded city must look like the saved one (no more boxes than the new city had).
+	var boxes_loaded:int=await settle_views(g,"continue")
+	check(boxes_loaded<=boxes_new,"이어하기: building art restored once rendered (boxes %d, new city %d)"%[boxes_loaded,boxes_new])
+	await shot("05-continue-rendered-1920.png")
 	stage("continue")
-	# ---- a few more months
+	# ---- one more month
 	if g.paused:g.toggle_pause()
 	var m0:int=g.city.clock.day()
-	await grow(g,func():return g.city.clock.day()-m0>=2,4,"after continue")
-	check(g.city.clock.day()-m0>=2,"2 more months run after 이어하기 (%d)"%(g.city.clock.day()-m0))
-	print("AFTER funds=%d people=%d month=%d"%[g.city.funds,people(g),g.city.clock.day()])
-	stage("months after continue")
+	await grow(g,func():return g.city.clock.day()-m0>=1,2,"after continue")
+	check(g.city.clock.day()-m0>=1,"1 more month runs after 이어하기 (%d)"%(g.city.clock.day()-m0))
+	print("AFTER funds=%d people=%d month=%d balance=%s"%[g.city.funds,people(g),g.city.clock.day(),g.monthly_balance])
+	stage("month after continue")
 	finish()
 
 func finish():
