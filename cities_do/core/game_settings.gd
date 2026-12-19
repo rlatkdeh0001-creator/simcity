@@ -13,6 +13,7 @@ const DEFAULTS := {
 	"fullscreen":false, "resolution":"1280x820", "vsync":true, "fps_limit":0,
 	"volume_master":80, "volume_music":70, "volume_sfx":80,
 	"autosave_minutes":10, "language":"ko",
+	"tutorial_goals":true, # F9 first-goals card (× turns it off, 설정 > 게임 turns it back on)
 }
 static var path := "user://settings.cfg"
 static var current: Dictionary = {}
@@ -42,7 +43,7 @@ static func sanitize(raw: Dictionary) -> Dictionary:
 		if not raw.has(key): continue
 		var value: Variant = raw[key]
 		match key:
-			"fullscreen", "vsync":
+			"fullscreen", "vsync", "tutorial_goals":
 				if value is bool: clean[key] = value
 			"resolution":
 				for size in RESOLUTIONS:
@@ -73,6 +74,15 @@ static func save_file(data: Dictionary) -> bool:
 	var file := ConfigFile.new()
 	for key in DEFAULTS: file.set_value(SECTION, key, data.get(key, DEFAULTS[key]))
 	return file.save(path) == OK
+
+## One value changed outside the settings card (F9 goal card ×): keep it current and write the
+## file, without pushing window/audio values again.
+static func set_value(key: String, value: Variant) -> bool:
+	if not loaded: load_file()
+	var data: Dictionary = current.duplicate()
+	data[key] = value
+	current = sanitize(data)
+	return save_file(current)
 
 ## [적용]: push every value to the engine, keep it as current and write the file.
 static func apply(data: Dictionary, tree: SceneTree = null) -> bool:

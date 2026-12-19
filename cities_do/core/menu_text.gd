@@ -57,6 +57,16 @@ const KO := {
 	"defaults":"기본값",
 	"apply":"적용",
 	"settings_save_failed":"설정을 저장하지 못했습니다.",
+	# F9 first-goals card (docs/concepts/f9-tutorial-20261219, B): one short goal line each.
+	"tutorial_goals":"튜토리얼 안내",
+	"tutorial_step_1":"도로를 고속도로에 잇기",
+	"tutorial_step_2":"주거 구획 칠하기",
+	"tutorial_step_3":"상업·공업 구획 칠하기",
+	"tutorial_step_4":"발전소 짓고 전력선 잇기",
+	"tutorial_step_5":"취수장·상하수관 잇기",
+	"tutorial_step_6":"인구 500 · 마을",
+	"tutorial_progress":"%d / %d",
+	"tutorial_population":"%s / %s",
 }
 ## Same keys as KO once translated; a missing or empty entry shows the Korean text.
 ## Filled before F10 (Steam); not translated in F7b.

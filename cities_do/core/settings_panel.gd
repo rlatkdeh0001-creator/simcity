@@ -80,6 +80,7 @@ func _ready():
 	for m in Settings.AUTOSAVE_MINUTES: minutes.append([m, Text.text("minutes") % m if m > 0 else Text.text("off")])
 	segment(pages[2], "autosave_minutes", "autosave", minutes)
 	segment(pages[2], "language", "language", Text.LANGUAGES)
+	segment(pages[2], "tutorial_goals", "tutorial_goals", [[false, Text.text("off")], [true, Text.text("on")]])
 	for pair in segments.language:
 		pair[1].disabled = not (pair[0] in Text.ENABLED)
 	# 기본값 · 취소 · 적용

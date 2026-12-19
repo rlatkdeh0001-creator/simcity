@@ -62,6 +62,7 @@ var asset_info: PanelContainer
 var hovered_card: WeakRef
 var info_view # F6a: core/info_view.gd (map paint) and core/info_view_bar.gd (B2 bar + legend)
 var problem_alerts # F6b: core/problem_alerts.gd
+var tutorial_goals # F9: core/tutorial_goals.gd
 var info_bar
 const NAMES := {"build":"구획","road":"도로","power":"전력","water":"수도","environment":"환경","park":"공원","transport":"교통","health":"보건","education":"교육","fire":"소방","police":"경찰"}
 const INK := Color("e4eef1")
@@ -415,6 +416,11 @@ func build_bottom_hud():
  # F6b: problem notices, top-left column (DECISION_KO.md 장면 3, B2).
  problem_alerts=preload("res://core/problem_alerts.gd").new(self)
  root.add_child(problem_alerts);problem_alerts.attach_ring(world_renderer)
+ # F9: first goals card under the notice column + its blue ring; both under the budget window and
+ # the milestone notice (and the bankruptcy / Esc menu layers), which may cover them.
+ tutorial_goals=preload("res://core/tutorial_goals.gd").new(self)
+ root.add_child(tutorial_goals);root.move_child(tutorial_goals,budget_window.get_index())
+ tutorial_goals.attach_highlight(root,budget_window.get_index())
 
 ## One view at a time. The info views and the underground view never show together: opening a view
 ## leaves the underground view, and entering the underground view closes the info view (_process).
@@ -813,6 +819,7 @@ func bind_status_events():
   event_markers.sync([])
   event_notices.reset()
   if problem_alerts!=null:problem_alerts.reset()
+  if tutorial_goals!=null:tutorial_goals.reset()
   for event in ["funds_changed","society_changed","city_name_changed","economic_changed"]:
    if observed_city.is_connected(event,refresh_status):observed_city.disconnect(event,refresh_status)
   if observed_city.clock.minute_changed.is_connected(refresh_status):observed_city.clock.minute_changed.disconnect(refresh_status)
