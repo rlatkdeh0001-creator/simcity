@@ -1,0 +1,194 @@
+{
+ "1920-s1-A": {
+  "v": "A",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-1920.png",
+   "box": [
+    16,
+    280,
+    360,
+    372
+   ],
+   "zone_gap": {
+    "alerts": 16,
+    "top_centre": 284,
+    "views_legend": 1126,
+    "drawer_dock": 98
+   },
+   "map_cover_px": 133920,
+   "map_cover_pct": 7.9,
+   "close_btn": [
+    324,
+    292,
+    364,
+    332
+   ]
+  }
+ },
+ "1920-s1-B": {
+  "v": "B",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-1920.png",
+   "box": [
+    16,
+    280,
+    360,
+    118
+   ],
+   "zone_gap": {
+    "alerts": 16,
+    "top_centre": 284,
+    "views_legend": 1126,
+    "drawer_dock": 352
+   },
+   "map_cover_px": 42480,
+   "map_cover_pct": 2.5,
+   "longest_goal": {
+    "text": "발전소 짓고 전력선 잇기",
+    "px": 244,
+    "extra_needed": 74,
+    "slack": 110
+   },
+   "close_btn": [
+    324,
+    292,
+    364,
+    332
+   ]
+  }
+ },
+ "1920-s1-C": {
+  "v": "C",
+  "size": "1920x1080",
+  "issues": [],
+  "info": {
+   "bg": "bg-1920.png",
+   "box": [
+    16,
+    682,
+    1080,
+    56
+   ],
+   "zone_gap": {
+    "alerts": 418,
+    "top_centre": 424,
+    "views_legend": 406,
+    "drawer_dock": 12
+   },
+   "map_cover_px": 60480,
+   "map_cover_pct": 3.6,
+   "longest_goal": {
+    "text": "발전소 짓고 전력선 잇기",
+    "px": 222,
+    "extra_needed": 67,
+    "slack": 183
+   },
+   "close_btn": [
+    1048,
+    690,
+    1088,
+    730
+   ]
+  }
+ },
+ "1280-s1-A": {
+  "v": "A",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-1280.png",
+   "box": [
+    16,
+    272,
+    316,
+    202
+   ],
+   "zone_gap": {
+    "alerts": 8,
+    "top_centre": 14,
+    "views_legend": 530,
+    "drawer_dock": 16
+   },
+   "map_cover_px": 63832,
+   "map_cover_pct": 8,
+   "close_btn": [
+    286,
+    278,
+    326,
+    318
+   ]
+  }
+ },
+ "1280-s1-B": {
+  "v": "B",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-1280.png",
+   "box": [
+    16,
+    272,
+    316,
+    118
+   ],
+   "zone_gap": {
+    "alerts": 8,
+    "top_centre": 14,
+    "views_legend": 530,
+    "drawer_dock": 100
+   },
+   "map_cover_px": 37288,
+   "map_cover_pct": 4.7,
+   "longest_goal": {
+    "text": "발전소 짓고 전력선 잇기",
+    "px": 222,
+    "extra_needed": 67,
+    "slack": 81
+   },
+   "close_btn": [
+    280,
+    284,
+    320,
+    324
+   ]
+  }
+ },
+ "1280-s1-C": {
+  "v": "C",
+  "size": "1280x820",
+  "issues": [],
+  "info": {
+   "bg": "bg-1280.png",
+   "box": [
+    16,
+    422,
+    830,
+    56
+   ],
+   "zone_gap": {
+    "alerts": 158,
+    "top_centre": 164,
+    "views_legend": 16,
+    "drawer_dock": 12
+   },
+   "map_cover_px": 46480,
+   "map_cover_pct": 5.8,
+   "longest_goal": {
+    "text": "발전소 짓고 전력선 잇기",
+    "px": 222,
+    "extra_needed": 67,
+    "slack": 272
+   },
+   "close_btn": [
+    798,
+    430,
+    838,
+    470
+   ]
+  }
+ }
+}
