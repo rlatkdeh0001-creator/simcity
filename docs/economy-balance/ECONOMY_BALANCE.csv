@@ -3,6 +3,10 @@
 랜드마크,landmark.central-station.construction,중앙역 건설비,150000,D/개,설계 임시 적용,central-station,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
 랜드마크,landmark.world-expo.construction,국제 박람회장 건설비,300000,D/개,설계 임시 적용,world-expo,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
 랜드마크,landmark.sky-tower.construction,스카이타워 건설비,600000,D/개,설계 임시 적용,sky-tower,docs/design/LANDMARKS_TOURISM_KO.md,도시당 하나・철거 환불 없음
+랜드마크,landmark.clock-square.upkeep,시계탑 광장 월 운영비,250,doth/게임월,임시 적용 2026-12-18,clock-square,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입).
+랜드마크,landmark.central-station.upkeep,중앙역 월 운영비,750,doth/게임월,임시 적용 2026-12-18,central-station,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입). 역 안 선로 유지비는 역에 포함(선로 0).
+랜드마크,landmark.world-expo.upkeep,국제 박람회장 월 운영비,1500,doth/게임월,임시 적용 2026-12-18,world-expo,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입).
+랜드마크,landmark.sky-tower.upkeep,스카이타워 월 운영비,3000,doth/게임월,임시 적용 2026-12-18,sky-tower,docs/design/LANDMARKS_TOURISM_KO.md,F5e 임시 적용 2026-12-18: 건설비의 0.5%/월. 관광 수입 도입 시 재조정(유지비<관광수입).
 관리정보,sheet.purpose,경제 수치 통합 관리대장,단일 편집 원본,설명,참고,전체,docs/SKILL_HANDOFF_KO.md,공공시설 1B 가격·용량은 런타임이 이 CSV에서 읽음. 내보내기용 복사본은 tools/sync_public_economy.py로 동기화. 다른 분야의 제안/미정값은 적용하지 않음.
 기본설정,currency.code,재화 영문명,doth,문자,적용중,도시,cities_do/core/economy_config.gd,
 기본설정,currency.name_ko,재화 한국어 발음,도쓰,문자,적용중,도시,cities_do/core/economy_config.gd,

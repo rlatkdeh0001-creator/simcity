@@ -37,7 +37,7 @@ func price(id: String) -> float:
  return float(entries[id].construction_default) if entries[id].has("construction_default") else balance.number(entries[id].price_key)
 func upkeep(id: String) -> float:
  if not entries.has(id):return NAN
- if entries[id].engine=="landmark":return 0.0 # No approved operating price yet; never invent a charge.
+ if entries[id].engine=="landmark":return balance.number(entries[id].get("upkeep_key","")) # F5e temporary: 0.5% of construction/month; station track stays 0.
  return float(entries[id].upkeep_default) if entries[id].has("upkeep_default") else balance.number(entries[id].upkeep_key)
 func active_landmark(id:String)->bool:
  for row:Dictionary in lots:
